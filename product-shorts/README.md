@@ -118,7 +118,7 @@ python shorts.py examples/product.json --style "20대 친구한테 말하듯, �
 
 | 옵션 | 설명 |
 |---|---|
-| `--voice` | 목소리 프리셋: `host`(밝은 여성 쇼호스트, 기본), `host2`(더 빠르고 높게), `host_m`(남성), `host_hyunsu`, `calm`(차분), `ava`·`andrew`(다국어 실험용), 또는 edge-tts 음성 이름 |
+| `--voice` | 목소리 프리셋: `host2`(빠르고 밝은 여성 쇼호스트, 기본), `host`(조금 차분한 쇼호스트), `host_m`(남성), `host_hyunsu`, `calm`(차분), `ava`·`andrew`(다국어 실험용), 또는 edge-tts 음성 이름 |
 | `--rate`, `--pitch` | 프리셋의 속도·톤 덮어쓰기 (예: `--rate +30% --pitch +10Hz`) |
 | `--bgm`, `--bgm-volume` | 배경음악 파일, 볼륨 (기본 0.12) |
 | `--tts none` | 음성 없이 자막만 (테스트용) |

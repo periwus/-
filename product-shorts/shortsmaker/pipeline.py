@@ -59,7 +59,7 @@ def upload_text(p: Product, s: Script) -> str:
 
 
 def make_short(p: Product, out_root: Path, font: str, *, ai="auto", model="claude-opus-5-5", style="",
-               voice="host", rate=None, pitch=None, tts_engine="edge", bgm: Path | None = None,
+               voice="host2", rate=None, pitch=None, tts_engine="edge", bgm: Path | None = None,
                bgm_volume=0.12, script_file: Path | None = None, clip_volume: float = 0.0) -> Path:
     out = out_root / slug(p.name)
     work = out / "work"

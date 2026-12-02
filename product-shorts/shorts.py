@@ -32,8 +32,8 @@ def main():
                     help="Claude 대본 사용 (auto: API 키 있으면 사용)")
     ap.add_argument("--model", default="claude-opus-5-5")
     ap.add_argument("--style", default="", help="대본 추가 요청 (예: '20대 말투, 유머러스하게')")
-    ap.add_argument("--voice", default="host",
-                    help="목소리 프리셋 host(기본)|host2|host_m|host_hyunsu|calm|ava|andrew, 또는 edge-tts 음성 이름")
+    ap.add_argument("--voice", default="host2",
+                    help="목소리 프리셋 host2(기본)|host|host_m|host_hyunsu|calm|ava|andrew, 또는 edge-tts 음성 이름")
     ap.add_argument("--rate", default=None, help="말하기 속도 덮어쓰기 (예: +25%%)")
     ap.add_argument("--pitch", default=None, help="톤 높이 덮어쓰기 (예: +8Hz)")
     ap.add_argument("--tts", choices=["edge", "none"], default="edge", help="none이면 무음(테스트용)")

@@ -4,6 +4,12 @@
 
 ## 1단계: 프로그램 설치 (처음 한 번, 약 15분)
 
+> **빠른 방법:** Python 설치(①)와 프로그램 내려받기(③)만 하세요. 그다음 `product-shorts` 폴더에서 PowerShell을 열고 아래 한 줄을 실행하면, ffmpeg 설치, 부품 설치, 시험 영상 만들기까지 자동으로 합니다.
+> ```powershell
+> powershell -ExecutionPolicy Bypass -File .\install_windows.ps1
+> ```
+> 끝에 나오는 **평균 음량**이 -35 dB보다 크면 음성까지 정상입니다. 오류가 나면 아래 수동 단계를 따라 하세요.
+
 ### ① Python 설치
 1. [python.org/downloads](https://www.python.org/downloads/)에서 최신 버전을 내려받아 실행합니다.
 2. 설치 첫 화면 아래의 **"Add python.exe to PATH"를 꼭 체크**하고 Install을 누릅니다.

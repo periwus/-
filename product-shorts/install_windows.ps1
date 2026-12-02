@@ -64,7 +64,9 @@ Step "5/5 예시 영상 만들기 (1~2분)"
 & py shorts.py examples\product.json -o output_test
 $mp4 = Get-ChildItem output_test -Recurse -Filter *.mp4 | Select-Object -First 1
 if (-not $mp4) { Write-Host "  영상이 만들어지지 않았습니다. 위 오류 메시지를 Claude에게 보여 주세요." -ForegroundColor Red; exit 1 }
-$vol = (& ffmpeg -hide_banner -i $mp4.FullName -af volumedetect -f null NUL 2>&1 | Select-String "mean_volume") -replace ".*mean_volume:\s*", ""
+# ffmpeg는 정보를 stderr로 내보내므로, PowerShell 5.1이 오류로 착각해 멈추지 않게 한다
+$ErrorActionPreference = "Continue"
+$vol = (& ffmpeg -hide_banner -i $mp4.FullName -af volumedetect -f null NUL 2>&1 | ForEach-Object { "$_" } | Select-String "mean_volume" | Select-Object -First 1) -replace ".*mean_volume:\s*", ""
 Ok "영상: $($mp4.FullName)"
 Write-Host "  평균 음량: $vol  (-35 dB보다 크면 음성 정상, 아주 작거나 -inf면 무음)"
 

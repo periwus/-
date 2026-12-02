@@ -38,14 +38,16 @@ class Script:
 
 # ---------------------------------------------------------------- 템플릿 대본
 # 원칙: 불편한 상황으로 시작, 낚시·과장 문구 금지, 15~25초, 영상마다 문장 구성이 달라지게.
+# (자막, 나레이션). 나레이션은 쇼호스트처럼 질문·감탄형으로 리듬을 준다 (과장 표현은 쓰지 않음).
 HOOKS_PAIN = [
-    "{pain} 때문에 고민이라면 보세요",
-    "{pain}, 이렇게 해결할 수 있어요",
-    "{pain} 신경 쓰이는 집이라면",
-    "겨울마다 {pain} 겪는 집이라면",
+    ("{pain} 때문에 고민이라면 보세요", "{pain} 때문에 고민이세요? 이거 한번 보세요!"),
+    ("{pain}, 이렇게 해결할 수 있어요", "{pain}, 이렇게 해결할 수 있어요!"),
+    ("{pain} 신경 쓰이는 집이라면", "{pain} 신경 쓰이는 집이라면, 주목해 주세요!"),
+    ("겨울마다 {pain} 겪는 집이라면", "겨울마다 {pain}, 겪고 계시죠?"),
 ]
-HOOKS_TARGET = ["{target}{iramyeon} 한 번쯤 겪는 {pain}"]
-HOOKS_PLAIN = ["{short} 실제로 쓰는 모습이에요", "{short}, 어떻게 쓰는지 보여드릴게요"]
+HOOKS_TARGET = [("{target}{iramyeon} 한 번쯤 겪는 {pain}", "{target}{iramyeon} 한 번쯤 겪는 {pain}, 다들 아시죠?")]
+HOOKS_PLAIN = [("{short} 실제로 쓰는 모습이에요", "{short}, 실제로 쓰는 모습 보여드릴게요!"),
+               ("{short}, 어떻게 쓰는지 보여드릴게요", "{short}, 어떻게 쓰는지 같이 보실까요?")]
 CONNECT = [["", "그리고 ", "또 "], ["", "게다가 ", "마지막으로 "], ["", "", ""]]
 SEASON_WORDS = ("외풍", "결로", "추위", "난방", "보온", "방한", "냉기", "웃풍", "우풍", "성에")
 
@@ -68,36 +70,36 @@ def template_script(p: Product, seed: int | None = None) -> Script:
     if pain:
         pool = list(HOOKS_PAIN)
         if not any(w in pain for w in SEASON_WORDS):
-            pool.remove("겨울마다 {pain} 겪는 집이라면")
+            pool = [h for h in pool if not h[0].startswith("겨울마다")]
         if target:
             pool += HOOKS_TARGET
-        hook = rnd.choice(pool).format(pain=pain, target=target, short=short,
-                                       iramyeon="이라면" if _has_batchim(target) else "라면")
     else:
-        hook = rnd.choice(HOOKS_PLAIN).format(short=short)
-    scenes = [Scene("hook", hook, _emph(hook, [pain, short]), 0)]
+        pool = HOOKS_PLAIN
+    fmt = dict(pain=pain, target=target, short=short, iramyeon="이라면" if _has_batchim(target) else "라면")
+    hook, hook_say = (x.format(**fmt) for x in rnd.choice(pool))
+    scenes = [Scene("hook", hook_say, _emph(hook, [pain, short]), 0)]
 
     # 사용 장면: 장점 최대 3개, 첫 장면에서 제품 이름을 함께 말한다
     conn = rnd.choice(CONNECT)
     for i, f in enumerate(p.features[:3]):
         if i == 0:
-            t = f"{_josa(short, '은', '는')} {f}."
+            t = f"{_josa(short, '은', '는')}요, {f}!"
             c = f"**{short}**\n{f}"
         else:
-            t = f"{conn[i]}{f}."
+            t = f"{conn[i]}{f}!"
             c = f
         scenes.append(Scene("feature", t, c, (i + 1) % n))
 
     # 마무리: 가격 + 프로필 링크 안내를 한 장면에
     cta = p.cta_text
-    cta_say = f"제품 정보는 {cta}에 있어요." if cta.startswith("프로필 링크") else f"{cta}."
+    cta_say = f"제품 정보는 {cta}에서 확인해 보세요!" if cta.startswith("프로필 링크") else f"{cta}!"
     if p.price:
         dr = p.discount_rate()
         if dr:
-            t = f"지금 {dr}% 할인해서 {p.price}원이에요. {cta_say}"
+            t = f"지금 {dr}% 할인해서 {p.price}원이에요! {cta_say}"
             c = f"~~{p.original_price}원~~ **{p.price}원**\n{_emph(cta, [cta])}"
         else:
-            t = f"가격은 {p.price}원이에요. {cta_say}"
+            t = f"가격은 {p.price}원! {cta_say}"
             c = f"**{p.price}원**\n{cta}"
         scenes.append(Scene("price", t, c, 0))
     else:
@@ -137,9 +139,12 @@ SYSTEM = """너는 한국 생활용품 쇼츠(유튜브 쇼츠·릴스) 대본 �
 '오해 소지가 있는 제목'과 '반복 콘텐츠'로 거절된 적이 있으니 정직하고 영상마다 다르게 쓴다.
 규칙:
 - 전체 낭독 15~25초. 장면 4~5개, 장면당 낭독 1문장(짧은 구어체).
+- narration 말투는 홈쇼핑 쇼호스트처럼 밝고 리듬감 있게: 질문형("~고민이세요?", "~아시죠?"),
+  감탄형("~해요!"), "~는요," 같은 끊어 말하기를 섞는다. 단, 과장·단정 표현은 금지 규칙을 따른다.
+  caption은 narration을 그대로 옮기지 말고 짧게 요약한다.
 - 1장면(hook)은 시청자가 겪는 불편한 상황으로 시작한다. 예: "창문 틈으로 찬바람 들어오는 집이라면".
 - 흐름: hook → feature 2~3개(첫 feature에서 제품 이름을 말함) → price(가격이 있으면) 또는 cta.
-- 마지막 장면 낭독은 반드시 cta_text를 안내한다. 예: "제품 정보는 프로필 링크 3번에 있어요."
+- 마지막 장면 낭독은 반드시 cta_text를 안내한다. 예: "제품 정보는 프로필 링크 3번에서 확인해 보세요!"
   설명란·댓글 링크로 안내하지 마라(쇼츠에서는 눌리지 않는다).
 - caption은 화면 자막: 12자 안팎 한두 줄, 핵심 단어는 **두 별표**로 감싼다. 할인 전 가격은 ~~물결~~로 감싸면 취소선이 된다. 줄바꿈은 \\n. 이모지·특수기호(✔↓👇 등)는 쓰지 마라.
 - 금지: 상품 정보에 없는 효능·수치·후기·인증·사연, "보일러보다 따뜻", "난방비 X% 절약", "이거 모르면 손해",

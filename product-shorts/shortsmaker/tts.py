@@ -8,10 +8,32 @@ import subprocess
 from pathlib import Path
 
 VOICES = {
-    "sunhi": "ko-KR-SunHiNeural",     # 여성, 밝음 (기본)
+    "sunhi": "ko-KR-SunHiNeural",     # 여성
     "injoon": "ko-KR-InJoonNeural",   # 남성
     "hyunsu": "ko-KR-HyunsuMultilingualNeural",
 }
+
+# 목소리 프리셋: (음성, 속도, 톤 높이). 속도를 올리고 톤을 살짝 높이면 쇼호스트처럼 밝게 들린다.
+# voice_test.py로 샘플을 만들어 직접 듣고 고르세요.
+PRESETS = {
+    "host":        ("ko-KR-SunHiNeural", "+22%", "+6Hz"),     # 밝은 여성 쇼호스트 (기본)
+    "host2":       ("ko-KR-SunHiNeural", "+28%", "+10Hz"),    # 더 빠르고 높게
+    "host_m":      ("ko-KR-InJoonNeural", "+18%", "+4Hz"),    # 남성 쇼호스트
+    "host_hyunsu": ("ko-KR-HyunsuMultilingualNeural", "+15%", "+2Hz"),
+    "calm":        ("ko-KR-SunHiNeural", "+12%", "+0Hz"),     # 예전 기본 (차분함)
+    # 다국어 음성: 한국어도 읽고 억양이 풍부한 편이지만 발음이 어색할 수 있음 (실험용)
+    "ava":         ("en-US-AvaMultilingualNeural", "+12%", "+0Hz"),
+    "andrew":      ("en-US-AndrewMultilingualNeural", "+12%", "+0Hz"),
+}
+
+
+def resolve(voice: str, rate: str | None = None, pitch: str | None = None) -> tuple[str, str, str]:
+    """프리셋 이름이나 음성 이름을 (음성, 속도, 톤)으로. rate/pitch를 주면 프리셋 값을 덮어쓴다."""
+    if voice in PRESETS:
+        v, r, p = PRESETS[voice]
+    else:
+        v, r, p = VOICES.get(voice, voice), "+12%", "+0Hz"
+    return v, rate or r, pitch or p
 
 
 def probe_duration(path: Path) -> float:
@@ -27,11 +49,11 @@ def _clean(text: str) -> str:
     return text.replace("✔", "").replace("👇", "").strip()
 
 
-async def _edge(text: str, voice: str, rate: str, out: Path):
+async def _edge(text: str, voice: str, rate: str, pitch: str, out: Path):
     import edge_tts
 
     proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
-    comm = edge_tts.Communicate(text, voice, rate=rate, proxy=proxy)
+    comm = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, proxy=proxy)
     await comm.save(str(out))
 
 
@@ -47,13 +69,15 @@ def silent(duration: float, out: Path) -> Path:
 _EDGE_DOWN = False
 
 
-def synth(text: str, out: Path, voice: str = "sunhi", rate: str = "+12%", engine: str = "edge") -> tuple[Path, float, bool]:
+def synth(text: str, out: Path, voice: str = "host", rate: str | None = None, engine: str = "edge",
+          pitch: str | None = None) -> tuple[Path, float, bool]:
     """음성 파일을 만들고 (경로, 길이초, 실제음성여부)를 반환."""
     global _EDGE_DOWN
     text = _clean(text)
     if engine == "edge" and not _EDGE_DOWN:
         try:
-            asyncio.run(_edge(text, VOICES.get(voice, voice), rate, out))
+            v, r, p = resolve(voice, rate, pitch)
+            asyncio.run(_edge(text, v, r, p, out))
             if out.exists() and out.stat().st_size > 1000:
                 return out, probe_duration(out), True
         except Exception as e:

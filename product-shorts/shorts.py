@@ -32,8 +32,10 @@ def main():
                     help="Claude 대본 사용 (auto: API 키 있으면 사용)")
     ap.add_argument("--model", default="claude-opus-5-5")
     ap.add_argument("--style", default="", help="대본 추가 요청 (예: '20대 말투, 유머러스하게')")
-    ap.add_argument("--voice", default="sunhi", help="sunhi | injoon | hyunsu | edge-tts 음성 이름")
-    ap.add_argument("--rate", default="+12%", help="말하기 속도 (예: +20%%)")
+    ap.add_argument("--voice", default="host",
+                    help="목소리 프리셋 host(기본)|host2|host_m|host_hyunsu|calm|ava|andrew, 또는 edge-tts 음성 이름")
+    ap.add_argument("--rate", default=None, help="말하기 속도 덮어쓰기 (예: +25%%)")
+    ap.add_argument("--pitch", default=None, help="톤 높이 덮어쓰기 (예: +8Hz)")
     ap.add_argument("--tts", choices=["edge", "none"], default="edge", help="none이면 무음(테스트용)")
     ap.add_argument("--bgm", type=Path, help="배경음악 파일 (저작권 free 음원 권장)")
     ap.add_argument("--bgm-volume", type=float, default=0.12)
@@ -74,7 +76,7 @@ def main():
             continue
         try:
             done.append(make_short(
-                p, out, font, ai=a.ai, model=a.model, style=a.style, voice=a.voice, rate=a.rate,
+                p, out, font, ai=a.ai, model=a.model, style=a.style, voice=a.voice, rate=a.rate, pitch=a.pitch,
                 tts_engine=a.tts, bgm=a.bgm, bgm_volume=a.bgm_volume, clip_volume=a.clip_volume,
                 script_file=a.script if len(products) == 1 else None,
             ))

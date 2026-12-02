@@ -5,3 +5,4 @@ edge-tts>=6.1
 anthropic>=2.14   # 선택: ANTHROPIC_API_KEY가 있을 때만 AI 대본 생성에 사용
 google-api-python-client>=2.100
 google-auth-oauthlib>=1.2
+streamlit>=1.40

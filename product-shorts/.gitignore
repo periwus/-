@@ -4,3 +4,6 @@ __pycache__/
 client_secret*.json
 token.json
 upload_result.json
+my/
+output_test/
+output_voice_test/

@@ -1,4 +1,4 @@
-# 상품쇼츠 자동화 - Windows 한 번에 설치
+﻿# 상품쇼츠 자동화 - Windows 한 번에 설치
 # 사용법: product-shorts 폴더에서 PowerShell을 열고
 #   powershell -ExecutionPolicy Bypass -File .\install_windows.ps1
 # 관리자 권한 없이 동작하도록 만들었습니다.

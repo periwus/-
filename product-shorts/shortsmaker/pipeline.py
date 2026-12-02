@@ -9,7 +9,7 @@ from PIL import Image
 
 from . import render, tts
 from .product import Product
-from .script import Script, make_script
+from .script import Script, make_script, polish
 
 COUPANG_NOTICE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
 
@@ -68,7 +68,7 @@ def make_short(p: Product, out_root: Path, font: str, *, ai="auto", model="claud
 
     # 1) 대본 (기존 script.json을 고쳐 다시 렌더링할 수도 있음)
     if script_file and script_file.exists():
-        script, src = Script.from_dict(json.loads(script_file.read_text(encoding="utf-8"))), "file"
+        script, src = polish(Script.from_dict(json.loads(script_file.read_text(encoding="utf-8")))), "file"
     else:
         script, src = make_script(p, ai, model, style)
     (out / "script.json").write_text(json.dumps(script.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")

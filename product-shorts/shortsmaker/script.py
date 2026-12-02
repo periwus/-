@@ -10,6 +10,7 @@ import random
 from dataclasses import dataclass, asdict
 
 from .product import Product
+from .speech import soften
 
 
 @dataclass
@@ -99,7 +100,7 @@ def template_script(p: Product, seed: int | None = None) -> Script:
             t = f"지금 {dr}% 할인해서 {p.price}원이에요! {cta_say}"
             c = f"~~{p.original_price}원~~ **{p.price}원**\n{_emph(cta, [cta])}"
         else:
-            t = f"가격은 {p.price}원! {cta_say}"
+            t = f"가격은 {p.price}원이에요! {cta_say}"
             c = f"**{p.price}원**\n{cta}"
         scenes.append(Scene("price", t, c, 0))
     else:
@@ -139,6 +140,8 @@ SYSTEM = """너는 한국 생활용품 쇼츠(유튜브 쇼츠·릴스) 대본 �
 '오해 소지가 있는 제목'과 '반복 콘텐츠'로 거절된 적이 있으니 정직하고 영상마다 다르게 쓴다.
 규칙:
 - 전체 낭독 15~25초. 장면 4~5개, 장면당 낭독 1문장(짧은 구어체).
+- narration은 반드시 사람이 말하는 완결된 존댓말 문장(~요)으로 끝낸다. "~없음", "~가능", "~함", "~함!" 같은
+  메모체·명사형 끝맺음은 쓰지 마라(caption에서는 괜찮다).
 - narration 말투는 홈쇼핑 쇼호스트처럼 밝고 리듬감 있게: 질문형("~고민이세요?", "~아시죠?"),
   감탄형("~해요!"), "~는요," 같은 끊어 말하기를 섞는다. 단, 과장·단정 표현은 금지 규칙을 따른다.
   caption은 narration을 그대로 옮기지 말고 짧게 요약한다.
@@ -213,12 +216,19 @@ def has_claude_credentials() -> bool:
     return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
 
 
+def polish(s: Script) -> Script:
+    """나레이션의 메모체 끝맺음(~없음, ~가능)을 사람 말투(~없어요, ~가능해요)로. 자막은 그대로."""
+    for sc in s.scenes:
+        sc.narration = soften(sc.narration)
+    return s
+
+
 def make_script(p: Product, use_ai: str = "auto", model: str = "claude-opus-5-5", style: str = "") -> tuple[Script, str]:
     if use_ai == "on" or (use_ai == "auto" and has_claude_credentials()):
         try:
-            return ai_script(p, model, style), "claude"
+            return polish(ai_script(p, model, style)), "claude"
         except Exception as e:  # 네트워크/키 문제 시 템플릿으로 계속
             if use_ai == "on":
                 raise
             print(f"  ! Claude 대본 실패 → 템플릿 사용 ({type(e).__name__}: {e})")
-    return template_script(p), "template"
+    return polish(template_script(p)), "template"

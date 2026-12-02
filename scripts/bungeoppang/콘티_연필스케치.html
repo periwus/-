@@ -52,7 +52,7 @@ footer{color:var(--soft);font-size:13px}
 
 <div class="band"><div class="wrap">
 <h1>「붕어빵값」 연필 콘티</h1>
-<p class="sub"><b>33컷 · 약 1분 29.5초 · 세로 9:16</b> · 동전 세던 노인을 밀치고 끼어든 옷가게 사장, 권선징악 대사 대본 v5</p>
+<p class="sub"><b>33컷 · 약 1분 29.5초 · 세로 9:16</b> · 동전 세던 노인을 밀치고 끼어든 옷가게 사장, 권선징악 대사 대본 v6</p>
 <div class="cast" id="cast"></div>
 <p class="legend">빨간 연필 = 카메라 움직임·소리 메모 &nbsp;·&nbsp; 빨간 테두리 컷 = 꼭 살려야 할 핵심 장면</p>
 <div id="board"></div>
@@ -179,12 +179,12 @@ const cuts=[
  [7,1.5,'youth','클로즈업','어르신!','',()=>close('youth','shock',{bg:'cartYouth'})],
  [8,2.5,'owner','바닥에서 올려다봄','슈크림 다섯 개요. 빨리요.','카드를 내밂',S.lowCard],
  [9,3,'youth','바스트','줄 서세요. / 이 어르신 먼저예요.','카드를 받지 않음',()=>bust('youth','stern',{bg:'cartYouth',x:palm()+cartFront()}),1],
- [10,3,'owner','클로즈업','내가 이 상가에서 / 옷가게만 칠 년이야.','',()=>close('owner','shout',{bg:'street'})],
+ [10,3.5,'owner','클로즈업','누구 덕에 여기서 장사하는데? / 내 가게 앞이라 봐준 거야.','청년에게 생색',()=>close('owner','shout',{bg:'street'})],
  [11,2.5,'youth','손 → 얼굴 원테이크','하나도 안 빠졌어요.','동전을 노인 손에 쥐여 줌',S.hands],
  [12,2,'youth','바스트','이건 그냥 드세요.','붕어빵 봉투 건넴',()=>bust('youth','smile',{bg:'cartYouth',x:bag(90,236)})],
  [13,1.5,'elder','바스트','…따뜻하네.','한 입',()=>bust('elder','warm',{bg:'street',x:fishBite()})],
  [14,2.5,'elder','바스트','자네는 여기서 장사 오래 했나?','',()=>bust('elder','neutral',{bg:'street'})],
- [15,3,'youth','클로즈업','석 달이요. / 길이라 매일 쫓겨나요.','',()=>close('youth','warm',{bg:'cartYouth'})],
+ [15,2.5,'youth','클로즈업','석 달이요. / 사장님 눈치 보면서요.','',()=>close('youth','warm',{bg:'cartYouth'})],
  [16,3.5,'elder','바스트','나야. 상가 앞으로 좀 나와.','폴더폰 1번을 길게',()=>bust('elder','stern',{bg:'street',x:phone()})],
  [17,2.5,'mgr','원테이크 → 바스트','회장님!','상가에서 뛰어나옴',S.mgr],
  [18,1.5,'owner','클로즈업 · 반전','…회장님?','',()=>close('owner','shock',{bg:'street'}),1],
@@ -192,17 +192,17 @@ const cuts=[
  [20,1.5,'owner','클로즈업','뭐, 뭐라고요?','',()=>close('owner','plead',{bg:'street',x:L('M150,110 q4,10 0,16 M30,120 q-4,10 0,16',1.4)})],
  [21,3,'elder','바스트','소장, 저 옷가게. / 월세 어떻게 됐나?','옷가게를 가리킴',()=>bust('elder','stern',{bg:'street',x:point().replace('노점 →','옷가게 →')})],
  [22,2,'mgr','바스트','석 달 밀렸습니다.','',()=>bust('mgr','stern',{bg:'bldg'})],
- [23,4.5,'elder','바스트 → 클로즈업','사정 있겠지 싶어 기다렸는데. / 이달 말까지 정리하라고 해.','가장 통쾌한 줄, 천천히 다가감',()=>close('elder','stern',{bg:'street'})+pushIn(30,60,120,190,'얼굴로 다가감'),1],
+ [23,4.5,'elder','바스트 → 클로즈업','사정 있겠지 싶어 석 달 봐줬는데. / 이달 말까지 정리하라고 해.','가장 통쾌한 줄, 천천히 다가감',()=>close('elder','stern',{bg:'street'})+pushIn(30,60,120,190,'얼굴로 다가감'),1],
  [24,3.5,'owner','바스트','회장님, 몰라뵀어요. / 급해서 그랬어요.','두 손 모아 빎',()=>bust('owner','plead',{bg:'shop',x:pray()})],
  [25,2.5,'owner','클로즈업','칠 년을 여기서 장사했는데요.','울먹임',()=>close('owner','cry',{bg:'shop'})],
  [26,4,'elder','클로즈업 · 고정','칠 년이면 / 사람 밀치면 안 되는 것도 알 텐데.','',()=>close('elder','stern',{bg:'street'})],
  [27,2.5,'','원테이크','(카드를 떨어뜨리고 주저앉음)','떨어지는 카드 → 주인',S.sit],
- [28,2,'elder','바스트','자네, 매일 쫓겨난다며?','',()=>bust('elder','warm',{bg:'street'})],
+ [28,2.5,'elder','바스트','자네, 눈치 보며 장사한다며?','',()=>bust('elder','warm',{bg:'street'})],
  [29,4.5,'elder','손 → 바스트 원테이크','일 층 빈 가게, 내일부터 거기서 해. / 보증금은 됐네.','열쇠를 쥐여 줌',S.key,1],
  [30,2.5,'youth','클로즈업','어르신… 제가 뭘 했다고요.','눈시울',()=>close('youth','teary',{bg:'cartYouth'})],
  [31,4,'elder','손 → 얼굴 원테이크','붕어빵값. / 이 집은 동전도 받지?','동전을 다시 하나씩',()=>S.count('붕어빵값.','→ 노인 얼굴'),1],
  [32,2,'youth','바스트','네. 천천히 세세요.','웃음',()=>bust('youth','smile',{bg:'cartYouth',x:cartFront()})],
- [33,2,'','가까이 → 넓게','(판 위 동전, 붕어빵 틀에서 김)','천천히 뒤로 빠짐',()=>S.count('','')+box(6,6,168,308)+N(90,40,'뒤로 빠짐',15)]
+ [33,1.5,'','가까이 → 넓게','(판 위 동전, 붕어빵 틀에서 김)','천천히 뒤로 빠짐',()=>S.count('','')+box(6,6,168,308)+N(90,40,'뒤로 빠짐',15)]
 ];
 const parts=[[1,10,'[1] 밀치고 끼어들기'],[11,15,'[2] 따뜻한 손'],[16,20,'[3] 반전'],[21,27,'[4] 악은 벌을'],[28,33,'[5] 선은 복을']];
 const svg=(inner,vb='0 0 180 320')=>`<svg viewBox="${vb}" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="var(--note)"/></marker></defs><g filter="url(#pc)">${inner}</g></svg>`;

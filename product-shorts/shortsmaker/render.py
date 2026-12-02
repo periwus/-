@@ -235,6 +235,17 @@ def caption_png(text: str, font_path: str, size: int, y_center: int, box: bool =
     return layer
 
 
+def tag_png(text: str, font_path: str) -> Image.Image:
+    """화면 위쪽 작은 안내 꼬리표 (예: AI 연출 장면)."""
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    font = ImageFont.truetype(font_path, 38)
+    tw = font.getlength(text)
+    d = ImageDraw.Draw(layer)
+    d.rounded_rectangle([40, 150, 40 + tw + 44, 214], 30, fill=(0, 0, 0, 130))
+    d.text((62, 160), text, font=font, fill=(235, 235, 235))
+    return layer
+
+
 def badge_png(text: str, font_path: str) -> Image.Image:
     """상단 고정 배지 (예: 상품명/할인율)."""
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))

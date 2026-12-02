@@ -33,6 +33,8 @@ def pinned_comment(p: Product) -> str:
 
 def full_description(p: Product, s: Script) -> str:
     lines = [s.description.strip(), "", f"📌 제품 정보: 채널 {p.cta_text}"]
+    if p.drama:
+        lines += ["※ 영상 속 상황극은 AI로 연출한 장면이에요. 제품 정보는 판매 페이지 기준이에요."]
     if p.link:
         lines += [f"👉 {p.link}"]
     if p.is_affiliate:
@@ -45,6 +47,7 @@ def upload_meta(p: Product, s: Script, video: Path) -> dict:
     """upload.py가 읽는 업로드 정보."""
     return {"title": s.title, "description": full_description(p, s), "tags": s.hashtags,
             "pinned_comment": pinned_comment(p), "affiliate": p.is_affiliate,
+            "synthetic": bool(p.drama),
             "video": video.name, "thumbnail": "thumbnail.jpg"}
 
 
@@ -76,6 +79,8 @@ def make_short(p: Product, out_root: Path, font: str, *, ai="auto", model="claud
 
     # 2) 이미지
     media = render.fetch_media(p.images, p.clips, work)
+    drama_media = render.fetch_media([], [d["clip"] for d in p.drama], work) if p.drama else []
+    drama_media = [m for m in drama_media if m.kind == "video"]
     badge_text = None
     dr = p.discount_rate()
     if dr:
@@ -83,6 +88,28 @@ def make_short(p: Product, out_root: Path, font: str, *, ai="auto", model="claud
 
     parts, total, voiced = [], 0.0, True
     for i, sc in enumerate(script.scenes):
+        if sc.drama >= 0:
+            if sc.drama >= len(drama_media):
+                print(f"  ! 드라마 클립 {sc.drama + 1}번을 불러오지 못해 건너뜁니다")
+                continue
+            m = drama_media[sc.drama]
+            m.cursor = 0.0
+            layer = Image.new("RGBA", (render.W, render.H), (0, 0, 0, 0))
+            if sc.caption:
+                layer.alpha_composite(render.caption_png(sc.caption, font, 70 if i else 80, 1540,
+                                                         style="hook" if i == 0 else "light"))
+            layer.alpha_composite(render.tag_png("AI 연출 장면", font))
+            ov = work / f"overlay_{i}.png"
+            layer.save(ov)
+            end = (p.drama[sc.drama].get("end") if sc.drama < len(p.drama) else None)
+            dur = min(m.duration, float(end) if end else 8.5)  # end: 클립 뒤쪽 빈 부분 자르기 (초)
+            audio = tts.silent(dur, work / f"voice_{i}.mp3")
+            part = work / f"scene_{i}.mp4"
+            render.render_clip_scene(m, ov, audio, dur, part, clip_volume=1.0)
+            parts.append(part)
+            total += dur
+            print(f"  · 장면 {i + 1}/{len(script.scenes)} [drama] {dur:.1f}s (클립 소리 사용)")
+            continue
         m = media[sc.image % len(media)]
         canvas = work / f"canvas_{sc.image % len(media)}.png"
         if m.kind == "image" and not canvas.exists():
@@ -93,7 +120,8 @@ def make_short(p: Product, out_root: Path, font: str, *, ai="auto", model="claud
         if sc.kind == "hook":
             layer.alpha_composite(render.caption_png(sc.caption, font, 92, 1430, style="hook"))
         elif sc.kind == "price":
-            layer.alpha_composite(render.caption_png(sc.caption, font, 92, 1450))
+            many = sc.caption.count("\n") >= 2  # 드라마 모드처럼 3줄 이상이면 작게, 아래로
+            layer.alpha_composite(render.caption_png(sc.caption, font, 66 if many else 92, 1530 if many else 1450))
         else:
             layer.alpha_composite(render.caption_png(sc.caption, font, 76, 1480))
         if badge_text and sc.kind != "hook":
@@ -118,8 +146,9 @@ def make_short(p: Product, out_root: Path, font: str, *, ai="auto", model="claud
     render.concat(parts, video, bgm, bgm_volume)
 
     # 썸네일
-    thumb = render.scene_canvas(media[0].frame(), scale=1).convert("RGBA")
-    first = script.scenes[0].caption
+    thumb_src = drama_media[0].frame() if drama_media else media[0].frame()
+    thumb = render.scene_canvas(thumb_src, scale=1).convert("RGBA")
+    first = script.scenes[0].caption or script.title.split(" | ")[0]
     thumb.alpha_composite(render.caption_png(first, font, 112, 1560, style="hook"))
     thumb.convert("RGB").save(out / "thumbnail.jpg", quality=92)
 

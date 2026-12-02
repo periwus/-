@@ -22,6 +22,9 @@ class Product:
     features: list[str] = field(default_factory=list)
     images: list[str] = field(default_factory=list)   # 로컬 경로 또는 URL
     clips: list[str] = field(default_factory=list)    # 상품 영상 클립 (mp4/mov 등)
+    # Flow/Veo 등으로 만든 쇼츠 드라마 클립 (원래 소리·대사를 그대로 씀). 영상 맨 앞에 순서대로 붙는다.
+    # 항목: "clip.mp4" 또는 {"clip": "clip.mp4", "subtitle": "화면에 띄울 대사 자막"}
+    drama: list = field(default_factory=list)
     link: str = ""                  # 구매/제휴 링크
     pain: str = ""                  # 고객이 겪는 불편 ("욕실 물때")
     target: str = ""                # 타깃 ("자취생")
@@ -90,6 +93,17 @@ def from_dict(d: dict, base_dir: Path | None = None) -> Product:
     clips += [i for i in imgs if is_video(i)]
     data["images"] = [i for i in imgs if not is_video(i)]
     data["clips"] = clips
+    drama = d.get("drama") or []
+    if isinstance(drama, str):  # CSV: "a.mp4|b.mp4", 자막은 drama_subs: "자막1|자막2"
+        subs = _split(d.get("drama_subs"))
+        drama = [{"clip": c, "subtitle": subs[i] if i < len(subs) else ""} for i, c in enumerate(_split(drama))]
+    norm = []
+    for x in drama:
+        x = ({"clip": x, "subtitle": ""} if isinstance(x, str)
+             else {"clip": x["clip"], "subtitle": x.get("subtitle", ""), "end": x.get("end")})
+        x["clip"] = resolve([x["clip"]])[0]
+        norm.append(x)
+    data["drama"] = norm
     if data.get("link_no") not in (None, ""):
         data["link_no"] = str(_num(str(data["link_no"])) or data["link_no"])
     for k in ("price", "original_price"):

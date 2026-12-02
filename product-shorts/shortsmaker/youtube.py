@@ -133,6 +133,7 @@ def upload_folder(yt, folder: Path, *, privacy="private", publish_at=None, categ
     video = folder / meta["video"]
     if paid_promo is None:
         paid_promo = bool(meta.get("affiliate"))  # 제휴 링크면 유료 광고 포함 표시
+    synthetic = synthetic or bool(meta.get("synthetic"))  # AI 드라마 장면이 있으면 합성 콘텐츠 표시
 
     body = build_body(meta, privacy, publish_at, category, synthetic, paid_promo)
     print(f"▲ {meta['title'][:50]} ({body['status']['privacyStatus']}"

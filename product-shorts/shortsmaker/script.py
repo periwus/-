@@ -19,6 +19,7 @@ class Scene:
     narration: str     # TTS로 읽을 문장
     caption: str       # 화면 자막 (**강조**는 노란색)
     image: int = 0     # 사용할 상품 이미지 번호
+    drama: int = -1    # 0 이상이면 드라마 클립 번호 (클립 원래 소리를 쓰고 narration은 비움)
 
 
 @dataclass
@@ -60,6 +61,32 @@ def _has_batchim(word: str) -> bool:
 
 def _josa(word: str, with_b: str, without_b: str) -> str:
     return word + (with_b if _has_batchim(word) else without_b)
+
+
+def drama_script(p: Product) -> Script:
+    """드라마 클립(불편 상황·반응, 보통 8초×2) 뒤에 상품 장면 1개(이름+핵심 장점+가격+링크). 목표 22~25초."""
+    scenes = [Scene("drama", "", d.get("subtitle", ""), 0, drama=i) for i, d in enumerate(p.drama)]
+    short = _short(p.name)
+    f = p.features[0] if p.features else ""
+    cta = p.cta_text
+    cta_say = f"{cta}에서 확인해 보세요!" if cta.startswith("프로필 링크") else f"{cta}!"
+    name_say = _josa(_spoken_name(short, f) if f else short, "은", "는") + "요, "
+    say = name_say + (f"{f}! " if f else "")
+    lines = [f"**{short}**"] + ([f] if f else [])
+    if p.price:
+        dr = p.discount_rate()
+        say += (f"지금 {dr}% 할인해서 {p.price}원, " if dr else f"가격은 {p.price}원, ") + cta_say
+        lines.append((f"~~{p.original_price}원~~ " if dr else "") + f"**{p.price}원**")
+        lines.append(cta)
+    else:
+        say += cta_say
+        lines.append(f"**{cta}**")
+    scenes.append(Scene("price", say, "\n".join(lines), 0))
+    first = next((d.get("subtitle") for d in p.drama if d.get("subtitle")), "") or (p.pain or short)
+    title = f"{first} | {short}"[:95]
+    tags = ["#살림템", "#생활꿀템", "#상황극", f"#{_tag(p.name)}"]
+    desc = f"{p.name}\n" + "".join(f"- {f}\n" for f in p.features)
+    return Script(title, scenes, tags, desc)
 
 
 def template_script(p: Product, seed: int | None = None) -> Script:
@@ -233,6 +260,8 @@ def polish(s: Script) -> Script:
 
 
 def make_script(p: Product, use_ai: str = "auto", model: str = "claude-opus-5-5", style: str = "") -> tuple[Script, str]:
+    if p.drama:  # 드라마 모드: 후킹은 드라마 클립이 맡고, 상품 부분은 짧은 템플릿으로
+        return polish(drama_script(p)), "drama"
     if use_ai == "on" or (use_ai == "auto" and has_claude_credentials()):
         try:
             return polish(ai_script(p, model, style)), "claude"

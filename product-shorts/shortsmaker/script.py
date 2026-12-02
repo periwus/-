@@ -84,7 +84,8 @@ def template_script(p: Product, seed: int | None = None) -> Script:
     conn = rnd.choice(CONNECT)
     for i, f in enumerate(p.features[:3]):
         if i == 0:
-            t = f"{_josa(short, '은', '는')}요, {f}!"
+            say_name = _spoken_name(short, f)
+            t = f"{_josa(say_name, '은', '는')}요, {f}!"
             c = f"**{short}**\n{f}"
         else:
             t = f"{conn[i]}{f}!"
@@ -110,6 +111,14 @@ def template_script(p: Product, seed: int | None = None) -> Script:
     tags = ["#살림템", "#생활꿀템", f"#{_tag(p.name)}"] + ([f"#{_tag(target)}템"] if target else [])
     desc = f"{p.name}\n" + "".join(f"- {f}\n" for f in p.features)
     return Script(title, scenes, tags, desc)
+
+
+def _spoken_name(name: str, feature: str) -> str:
+    """'뿌리는 욕실 클리너는요, 뿌리고…'처럼 같은 동사가 겹치면 앞 꾸밈말을 빼고 읽는다."""
+    words, first = name.split(), (feature.split() or [""])[0]
+    if len(words) > 1 and len(words[0]) >= 2 and words[0][-1] in "는은" and first.startswith(words[0][:-1]):
+        return " ".join(words[1:])
+    return name
 
 
 def _short(name: str, n: int = 14) -> str:

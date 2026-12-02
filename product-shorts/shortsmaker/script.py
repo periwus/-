@@ -134,10 +134,24 @@ def template_script(p: Product, seed: int | None = None) -> Script:
     else:
         scenes.append(Scene("cta", cta_say, f"**{cta}**", 0))
 
-    title = f"{hook} | {short}"[:95]
+    title = _title(p, short, hook, rnd)
     tags = ["#살림템", "#생활꿀템", f"#{_tag(p.name)}"] + ([f"#{_tag(target)}템"] if target else [])
     desc = f"{p.name}\n" + "".join(f"- {f}\n" for f in p.features)
     return Script(title, scenes, tags, desc)
+
+
+def _title(p: Product, short: str, hook: str, rnd: random.Random) -> str:
+    """제목 돌려쓰기. hooks/hook_formulas_100.md에서 상품 쇼츠에 '◎'인 공식 중
+    영상 내용과 어긋나지 않는 것만 쓴다 (22·76 필수템형, 54 옛날 방법형, 96 질문형)."""
+    target, pain = p.target.strip(), p.pain.strip()
+    pats = [f"{hook} | {short}"]
+    if target:
+        pats += [f"{target} 필수템, {short}",                              # 22
+                 f"{_josa(short, '이', '가')} {target} 필수템인 이유"]      # 76
+    if pain:
+        pats += [f"{pain}, 설마 아직도 그냥 참고 계세요? | {short}"]       # 54 변형
+    pats += [f"{short}, 이렇게 쓰는 거 맞나요?"]                           # 96 (댓글 유도)
+    return rnd.choice(pats)[:95]
 
 
 def _spoken_name(name: str, feature: str) -> str:
@@ -190,7 +204,12 @@ SYSTEM = """너는 한국 생활용품 쇼츠(유튜브 쇼츠·릴스) 대본 �
   "난리 난", "역대급", "최고", "100%" 같은 과장·낚시 표현, 가격 충격형 후킹.
 - image는 0부터 시작하는 소재 번호(media 목록 길이 미만). media에서 "video"는 상품 영상 클립이니
   후킹·사용 장면에 우선 배치하고, 가격·CTA 장면에는 "image"를 쓰는 편이 좋다.
-- title은 영상 내용과 정확히 맞는 50자 이내 제목(낚시 금지), hashtags는 4~6개(#포함), description은 2~4줄 상품 설명."""
+- title은 영상 내용과 정확히 맞는 50자 이내 제목(낚시 금지), hashtags는 4~6개(#포함), description은 2~4줄 상품 설명.
+- title은 아래 검증된 후킹 공식 중 영상 내용과 맞는 것을 골라 { }를 채워 쓴다 (매번 다른 공식):
+  "{상황}했을 때 필수템", "빨리 알았으면 좋았을 {물건}", "아는 사람만 쟁이는 {상품}", "{물건}이 {상황} 필수템인 이유",
+  "{조건}만 보고 {결정}하지 마세요", "{상황}할 때 설마 아직도 {옛날 방법}?", "{귀찮은 일} 하기 싫으면 이것 절대 버리지 마세요",
+  "{방법}, 이거 이렇게 하는 거 맞나요...?", "{주제}, 너의 취향은?", "{사진}에 뭐가 빠진 거게~?"
+  쓰지 않는 공식: "절대로 실패하지 않는 최고의", "역대급", "난리 난", "유명인이 찾아 헤맨", "브랜드가 속이는", 효과·신체 변화를 단정하는 공식."""
 
 
 SCHEMA = {

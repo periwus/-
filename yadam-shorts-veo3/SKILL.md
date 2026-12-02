@@ -163,3 +163,4 @@ Flow의 이미지 생성(나노바나나) 또는 Gemini 앱에 넣을 프롬프�
 - `references/prompt-templates.md` — 1~3단계 출력 형식과 복사용 프롬프트 템플릿 (프롬프트 예시는 실사 문구이므로 기본 스타일에서는 SKILL.md의 "기본 스타일" 문장으로 대체)
 - `references/variation-rotation.md` — 뼈대 4종, 부품 8종 회전표, 고르는 규칙, 원작 보호 규칙, 제작 기록 형식
 - `references/midform-hybrid.md` — 3분 미드폼 구조, 브루 장면표 형식, 캡컷 효과 고르는 법, 구독 연결 장치
+- `references/title-hook-formulas.md` — 대본을 다 쓴 뒤 영상 제목 후보 3개를 만들 때 쓰는 반전 드라마용 후킹 공식 (최근 3편과 겹치지 않게)

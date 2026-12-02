@@ -52,7 +52,7 @@ footer{color:var(--soft);font-size:13px}
 
 <div class="band"><div class="wrap">
 <h1>「붕어빵값」 연필 콘티</h1>
-<p class="sub"><b>33컷 · 약 1분 9초 · 세로 9:16 · 빠른 편집</b> · 동전 세던 노인을 밀치고 끼어든 옷가게 사장, 권선징악 대사 대본 v9 · 빠른 편집판</p>
+<p class="sub"><b>34컷 · 약 1분 10초 · 세로 9:16 · 빠른 편집</b> · 동전 세던 노인을 밀치고 끼어든 옷가게 사장, 권선징악 대사 대본 v10 · 빠른 편집판</p>
 <div class="cast" id="cast"></div>
 <p class="legend">빨간 연필 = 카메라 움직임·소리 메모 &nbsp;·&nbsp; 빨간 테두리 컷 = 꼭 살려야 할 핵심 장면</p>
 <div id="board"></div>
@@ -170,6 +170,7 @@ const S={
   notice:()=>lights(20)+L('M6,70 L70,44 L120,70',2)+L('M14,70 L14,210 M112,70 L112,210 M14,170 L112,170',1.6)+`<rect x="30" y="86" width="56" height="70" fill="#fff" stroke="currentColor" stroke-width="1.6"/>`+L('M38,100 l40,0 M38,112 l34,0 M38,124 l40,0 M38,136 l28,0',1.4,.5)+N(58,82,'철거 안내문',13)+W('M118,286 Q122,246 140,240 Q160,246 164,290Z',P.owner.c,.3)+L('M118,286 Q122,246 140,240 Q160,246 164,290 M108,292 L176,292',1.8)+C(140,226,13,1.6)+L('M132,232 Q140,226 148,232',1.2)+L('M92,296 L126,300 M94,302 L124,306',1.8)+R(70,170,128,226)+N(92,250,'주저앉음',15)
 };
 const cuts=[
+ [0,0.8,'owner','첫 1초 · 미리 보기','(쿵) + 화면 밖 목소리 "저리 비켜요!"','06번 영상의 부딪는 순간 → 하얀 번쩍',()=>S.fall()+'<rect x="0" y="0" width="180" height="320" fill="#fff" opacity=".35"/>'+N(90,60,'"저리 비켜요!"',20)+N(90,96,'번쩍!',22),1],
  [1,2,'youth','넓게 → 바스트','어르신, 천천히 세셔도 돼요.','원테이크: 옷가게 앞 수레에서 청년으로',S.wide2],
  [2,1,'elder','판 위 손 → 바스트','백… 이백… 삼백…','동전을 하나씩 판 위에',()=>S.count()],
  [3,4,'owner','원테이크 → 바스트','저리 비켜요. / 가게에 손님 기다려요. / 백 원짜리 스무 개를 언제 다 세요.','옷가게 문에서 나와 바스트',()=>bust('owner','disgust',{bg:'shop',x:holdCard()+N(40,40,'가게에서 나옴',14)}),1],
@@ -204,17 +205,17 @@ const cuts=[
  [32,1.5,'youth','바스트','네. 천천히 세세요.','웃음',()=>bust('youth','smile',{bg:'cartYouth',x:cartFront()})],
  [33,1,'','가까이 → 넓게','(판 위 동전, 붕어빵 틀에서 김)','천천히 뒤로 빠짐',()=>S.count('','')+box(6,6,168,308)+N(90,40,'뒤로 빠짐',15)]
 ];
-const parts=[[1,2,'[1] 밀치고 끼어들기'],[11,2,'[2] 따뜻한 손'],[16,2.5,'[3] 반전'],[21,2.5,'[4] 악은 벌을'],[28,2,'[5] 선은 복을']];
+const parts=[[0,0,'[0] 첫 1초'],[1,10,'[1] 밀치고 끼어들기'],[11,15,'[2] 따뜻한 손'],[16,20,'[3] 반전'],[21,27,'[4] 악은 벌을'],[28,33,'[5] 선은 복을']];
 const svg=(inner,vb='0 0 180 320')=>`<svg viewBox="${vb}" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="var(--note)"/></marker></defs><g filter="url(#pc)">${inner}</g></svg>`;
 const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 let castHtml='';
 for(const k of ['elder','owner','youth','mgr']){const ex={elder:'neutral',owner:'disgust',youth:'smile',mgr:'neutral'}[k];castHtml+=`<div class="who">${svg(head(k,50,52,26,30,ex),'0 0 100 100')}<div><b>${P[k].n}</b><span>${P[k].d}</span></div></div>`}
 document.getElementById('cast').innerHTML=castHtml;
 let html='',start={},t=0;
-const ts=x=>{const m=Math.floor(x/60),s=x-m*60;return m+':'+(s<10?'0':'')+(Number.isInteger(s)?s:s.toFixed(1))};
+const ts=x=>{x=Math.round(x*10)/10;const m=Math.floor(x/60),s=Math.round((x-m*60)*10)/10;return m+':'+(s<10?'0':'')+(Number.isInteger(s)?s:s.toFixed(1))};
 for(const c of cuts){start[c[0]]=t;t+=c[1]}
 for(const [a,b,tt] of parts){
-  const end=b===cuts.length?t:start[b+1];
+  const end=start[b+1]===undefined?t:start[b+1];
   html+=`<div class="part"><h2>${tt}</h2><span>${ts(start[a])}~${ts(end)}</span></div><div class="grid">`;
   for(const c of cuts.filter(c=>c[0]>=a&&c[0]<=b)){
     const [no,sec,who,shot,line,cam,draw,key]=c;let inner='';try{inner=draw()}catch(e){inner=N(90,160,'그림 준비 중',16)}

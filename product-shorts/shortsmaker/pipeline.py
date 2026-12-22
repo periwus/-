@@ -43,11 +43,34 @@ def full_description(p: Product, s: Script) -> str:
     return "\n".join(lines)
 
 
+def _plain(text: str) -> str:
+    return re.sub(r"\*\*|~~", "", text).replace("\n", " ").strip()
+
+
+def threads_post(p: Product, s: Script) -> tuple[str, str]:
+    """쓰레드용 본문과 첫 답글. 쓰레드는 링크가 눌리므로 파트너스 링크는 첫 답글에 둔다.
+    첫 2줄이 후킹(쇼츠 첫 장면과 같은 불편 상황), 광고 표시는 맨 앞에 (공정위 추천·보증 지침)."""
+    hook = _plain(s.scenes[0].caption) if s.scenes and s.scenes[0].caption else _plain(s.title)
+    lines = [("[광고·쿠팡파트너스] " if p.is_affiliate else "") + hook,
+             f"{p.name}, 이런 게 있더라고요.", ""]
+    lines += [f"✔ {f}" for f in p.features[:3]]
+    if p.price:
+        lines += ["", f"가격 {p.price}원 (작성 시점 기준, 바뀔 수 있어요)"]
+    lines += ["", "링크는 첫 댓글에 둘게요 👇" if p.link else "자세한 정보는 프로필 링크에 있어요"]
+    reply = ""
+    if p.link:
+        reply = f"👉 {p.name}\n{p.link}"
+        if p.is_affiliate:
+            reply += f"\n\n{COUPANG_NOTICE}"
+    return "\n".join(lines), reply
+
+
 def upload_meta(p: Product, s: Script, video: Path) -> dict:
     """upload.py가 읽는 업로드 정보."""
     return {"title": s.title, "description": full_description(p, s), "tags": s.hashtags,
             "pinned_comment": pinned_comment(p), "affiliate": p.is_affiliate,
             "synthetic": bool(p.drama),
+            "threads_post": threads_post(p, s)[0], "threads_reply": threads_post(p, s)[1],
             "video": video.name, "thumbnail": "thumbnail.jpg"}
 
 
@@ -58,6 +81,10 @@ def upload_text(p: Product, s: Script) -> str:
                   f"제목: {p.link_no + '번 ' if p.link_no else ''}{_short_name(p.name)}"
                   f"{' (쿠팡 파트너스)' if p.is_affiliate else ''}", f"URL: {p.link}"]
     lines += ["", "[댓글 (선택)]", pinned_comment(p)]
+    post, reply = threads_post(p, s)
+    lines += ["", "[쓰레드 본문]", post]
+    if reply:
+        lines += ["", "[쓰레드 첫 답글]", reply]
     return "\n".join(lines) + "\n"
 
 

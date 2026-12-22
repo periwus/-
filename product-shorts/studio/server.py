@@ -317,6 +317,7 @@ def videos():
         vt = int((d / meta["video"]).stat().st_mtime) if (d / meta["video"]).exists() else 0
         out.append({"slug": d.name, "title": meta["title"], "description": meta["description"],
                     "tags": meta.get("tags", []), "pinned_comment": meta.get("pinned_comment", ""),
+                    "threads_post": meta.get("threads_post", ""), "threads_reply": meta.get("threads_reply", ""),
                     "synthetic": meta.get("synthetic", False), "affiliate": meta.get("affiliate", False),
                     "video": f"/media/out/{d.name}/{meta['video']}?t={vt}",
                     "thumb": f"/media/out/{d.name}/thumbnail.jpg?t={vt}",

@@ -318,6 +318,8 @@ async function step5(body, p, go) {
     <div>${v.result ? `<div class="card" style="background:var(--green-l)"><b>✅ 업로드됨 (${esc(v.result.privacy)})</b> <a href="${esc(v.result.url)}" target="_blank">${esc(v.result.url)}</a></div>` : ''}
       ${copybox('제목', v.title)}${copybox('설명란', v.description)}${copybox('태그', v.tags.join(' '))}
       ${profile ? copybox('채널 프로필 링크에 넣을 것', profile) : ''}
+      ${v.threads_post ? copybox('🧵 쓰레드 본문', v.threads_post) : ''}${v.threads_reply ? copybox('🧵 쓰레드 첫 답글 (링크)', v.threads_reply) : ''}
+      ${v.threads_post ? '<p class="muted">쓰레드는 링크가 눌려요. 본문을 올린 뒤 첫 답글에 링크를 다세요. 영상도 함께 올리면 좋아요. 여러 계정으로 같은 글을 돌리지는 마세요.</p>' : ''}
       ${v.synthetic ? '<p class="muted">🎭 AI 드라마 장면이 있어서 업로드할 때 \'합성 콘텐츠\'로 표시돼요.</p>' : ''}
       ${uploadForm([v.slug], !!v.result)}</div></div>`;
   bindCopy(); bindUpload();

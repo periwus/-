@@ -163,3 +163,5 @@ table.t th { color: var(--sub); font-weight: 600; font-size: 12px; }
   .auto { grid-template-columns: repeat(2, 1fr); } .phone { margin: 0 auto; }
   .phone { width: 100%; max-width: 300px; }
 }
+.btn { white-space: nowrap; }
+table.t td:first-child { white-space: nowrap; }

@@ -22,7 +22,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from shortsmaker import fonts, tts, youtube
+from shortsmaker import fonts, threads, tts, youtube
 from shortsmaker.pipeline import make_short, slug
 from shortsmaker.product import _num, from_dict, from_url
 from shortsmaker.script import FORMS, Script, make_script, polish
@@ -314,6 +314,7 @@ def videos():
             continue
         meta = json.loads(meta_f.read_text(encoding="utf-8"))
         res = json.loads((d / "upload_result.json").read_text(encoding="utf-8")) if (d / "upload_result.json").exists() else None
+        th = json.loads((d / "threads_result.json").read_text(encoding="utf-8")) if (d / "threads_result.json").exists() else None
         vt = int((d / meta["video"]).stat().st_mtime) if (d / meta["video"]).exists() else 0
         out.append({"slug": d.name, "title": meta["title"], "description": meta["description"],
                     "tags": meta.get("tags", []), "pinned_comment": meta.get("pinned_comment", ""),
@@ -322,7 +323,7 @@ def videos():
                     "video": f"/media/out/{d.name}/{meta['video']}?t={vt}",
                     "thumb": f"/media/out/{d.name}/thumbnail.jpg?t={vt}",
                     "upload_txt": (d / "upload.txt").read_text(encoding="utf-8") if (d / "upload.txt").exists() else "",
-                    "result": res, "made": vt})
+                    "result": res, "threads": th, "made": vt})
     return sorted(out, key=lambda v: -v["made"])
 
 
@@ -378,3 +379,110 @@ def links():
     dups = sorted({x["no"] for x in rows if x["no"] and [y["no"] for y in rows].count(x["no"]) > 1})
     return {"rows": sorted(rows, key=lambda x: (not x["no"].isdigit(), int(x["no"]) if x["no"].isdigit() else 0)),
             "next": (max(nums) + 1) if nums else 1, "duplicates": dups}
+
+
+# ------------------------------------------------------------------ 쓰레드 자동 게시
+QUEUE_FILE = ROOT / "threads_queue.json"
+_qlock = threading.Lock()
+
+
+def _load_queue() -> list[dict]:
+    return json.loads(QUEUE_FILE.read_text(encoding="utf-8")) if QUEUE_FILE.exists() else []
+
+
+def _save_queue(q: list[dict]):
+    QUEUE_FILE.write_text(json.dumps(q, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _set_item(item_id: str, **kw):
+    with _qlock:
+        q = _load_queue()
+        for it in q:
+            if it["id"] == item_id:
+                it.update(kw)
+        _save_queue(q)
+
+
+def _scheduler():
+    """예약된 쓰레드 글을 때가 되면 올린다 (스튜디오가 켜져 있는 동안)."""
+    while True:
+        try:
+            with _qlock:
+                q = _load_queue()
+                due = [it for it in q if it["status"] == "waiting" and it["due"] <= time.time()]
+                for it in due:
+                    it["status"] = "running"
+                if due:
+                    _save_queue(q)
+            for it in due:
+                def run(it=it):
+                    try:
+                        r = threads.post_folder(OUT / it["slug"])
+                        _set_item(it["id"], status="done", result=r)
+                        return r
+                    except Exception as e:
+                        _set_item(it["id"], status="error", error=str(e))
+                        raise
+                submit("threads", f"쓰레드 · {it['title'][:20]}", run)
+        except Exception:
+            traceback.print_exc()
+        time.sleep(20)
+
+
+threading.Thread(target=_scheduler, daemon=True).start()
+
+
+@app.get("/api/threads")
+def threads_status():
+    q = sorted(_load_queue(), key=lambda it: it["due"])
+    return {**threads.status(), "queue": q[-50:]}
+
+
+class TokenIn(BaseModel):
+    token: str
+
+
+@app.post("/api/threads/token")
+def threads_token(t: TokenIn):
+    if len(t.token.strip()) < 20:
+        raise HTTPException(400, "토큰이 너무 짧아요. 복사한 값을 그대로 붙여넣어 주세요.")
+    threads.save_token(t.token)
+    st = threads.status()
+    if not st.get("connected"):
+        raise HTTPException(400, f"토큰은 저장했지만 계정 확인에 실패했어요: {st.get('error', '')}")
+    return st
+
+
+class ThreadsReq(BaseModel):
+    slugs: list[str]
+    at: str | None = None          # "2026-12-24 19:00" (한국시간). 비우면 지금
+    interval_hours: float = 3      # 여러 개면 간격 (링크 글을 몰아서 올리면 스팸으로 걸러지기 쉬움)
+
+
+@app.post("/api/threads/post")
+def threads_post(r: ThreadsReq):
+    if not threads.load_token():
+        raise HTTPException(400, "쓰레드가 연결되지 않았어요. 설정에서 먼저 연결해 주세요.")
+    start = youtube.parse_time(r.at).timestamp() if r.at else time.time()
+    added = []
+    with _qlock:
+        q = _load_queue()
+        for i, s in enumerate(r.slugs):
+            meta = json.loads((OUT / s / "upload.json").read_text(encoding="utf-8"))
+            if not meta.get("threads_post"):
+                raise HTTPException(400, f"{s}: 쓰레드 본문이 없어요. 영상을 다시 만들어 주세요.")
+            it = {"id": uuid.uuid4().hex[:8], "slug": s, "title": meta["title"], "status": "waiting",
+                  "due": start + i * max(r.interval_hours, 0.5) * 3600}
+            q.append(it)
+            added.append(it)
+        _save_queue(q)
+    return {"added": added}
+
+
+@app.delete("/api/threads/queue/{item_id}")
+def threads_cancel(item_id: str):
+    with _qlock:
+        q = _load_queue()
+        q = [it for it in q if not (it["id"] == item_id and it["status"] == "waiting")]
+        _save_queue(q)
+    return {"ok": True}

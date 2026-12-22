@@ -34,6 +34,9 @@
 
 `살림픽_스튜디오_실행.bat`을 더블클릭하거나 `py -m uvicorn studio.server:app --port 8765`를 실행한 뒤, 브라우저에서 http://localhost:8765 를 여세요. 상품 등록부터 형식·목소리, 대본, 제작, 업로드까지 5단계 마법사로 진행합니다. 서버는 `studio/server.py`(FastAPI), 화면은 `studio/static/`에 있습니다.
 
+### 쓰레드 자동 게시
+영상을 만들면 `upload.json`에 쓰레드 본문과 첫 답글이 함께 생깁니다. 스튜디오의 **🧵 쓰레드에 올리기**나 `py threads_post.py output/상품폴더`로 Threads API를 통해 올립니다. 본문을 올린 뒤 첫 답글로 링크와 대가성 문구를 답니다. 예약 게시는 스튜디오가 켜져 있을 때 정해진 시간에 실행됩니다. 토큰 파일 `threads_token.json`은 git에 올라가지 않습니다.
+
 ## 화면(툴)으로 쓰기 (이전 Streamlit 버전)
 
 Windows에서는 `살림픽_툴_실행.bat`을 더블클릭하세요. 직접 실행하려면 `py -m streamlit run app.py`입니다. 브라우저에서 상품 등록 → 대본 편집 → 영상 만들기 → 업로드까지 버튼으로 할 수 있습니다. 메뉴별 설명은 [PC_실행가이드.md](PC_실행가이드.md)에 있습니다.

@@ -321,8 +321,9 @@ async function step5(body, p, go) {
       ${v.threads_post ? copybox('🧵 쓰레드 본문', v.threads_post) : ''}${v.threads_reply ? copybox('🧵 쓰레드 첫 답글 (링크)', v.threads_reply) : ''}
       ${v.threads_post ? '<p class="muted">쓰레드는 링크가 눌려요. 본문을 올린 뒤 첫 답글에 링크를 다세요. 영상도 함께 올리면 좋아요. 여러 계정으로 같은 글을 돌리지는 마세요.</p>' : ''}
       ${v.synthetic ? '<p class="muted">🎭 AI 드라마 장면이 있어서 업로드할 때 \'합성 콘텐츠\'로 표시돼요.</p>' : ''}
-      ${uploadForm([v.slug], !!v.result)}</div></div>`;
-  bindCopy(); bindUpload();
+      ${uploadForm([v.slug], !!v.result)}
+      ${v.threads_post ? await threadsForm([v.slug], v.threads) : ''}</div></div>`;
+  bindCopy(); bindUpload(); bindThreads();
 }
 
 function copybox(h, text) {
@@ -368,13 +369,18 @@ async function library() {
       <div class="img" style="aspect-ratio:9/16;background-image:url('${esc(v.thumb)}')" onclick="location.hash='#/create/${encodeURIComponent(v.slug)}/5'">
         ${v.result ? '<span class="badge b-uploaded">업로드됨</span>' : '<span class="badge b-video">업로드 전</span>'}</div>
       <div class="body"><div class="name">${esc(v.title)}</div>
-        ${v.result ? `<a class="muted" href="${esc(v.result.url)}" target="_blank">${esc(v.result.url)}</a>` :
-      `<label class="muted"><input type="checkbox" class="pick" value="${esc(v.slug)}"> 업로드할래요</label>`}</div></div>`).join('') || '<div class="card empty">아직 만든 영상이 없어요</div>'}</div>
-    ${vids.some(v => !v.result) ? uploadForm(['…'], false) : ''}`;
+        ${v.result ? `<a class="muted" href="${esc(v.result.url)}" target="_blank">${esc(v.result.url)}</a>` : ''}
+        <div class="row mt" style="gap:6px">${v.threads ? '<span class="badge b-uploaded">🧵 쓰레드 게시됨</span>' : ''}</div>
+        <label class="muted" style="display:block"><input type="checkbox" class="pick" value="${esc(v.slug)}"> 고르기</label></div></div>`).join('') || '<div class="card empty">아직 만든 영상이 없어요</div>'}</div>
+    ${vids.length ? uploadForm(['…'], false) + await threadsForm(['…'], null) : ''}`;
   if ($('#upform')) {
-    const sync = () => { const n = document.querySelectorAll('.pick:checked').length; $('#doup').textContent = `⬆️ 업로드 (${n}개)`; };
+    const sync = () => {
+      const n = document.querySelectorAll('.pick:checked').length;
+      $('#doup').textContent = `⬆️ 유튜브 업로드 (${n}개)`; if ($('#doth')) $('#doth').textContent = `🧵 쓰레드에 올리기 (${n}개)`;
+    };
     document.querySelectorAll('.pick').forEach(c => c.onchange = sync); sync();
     bindUpload(() => [...document.querySelectorAll('.pick:checked')].map(c => c.value));
+    bindThreads(() => [...document.querySelectorAll('.pick:checked')].map(c => c.value));
   }
 }
 
@@ -425,5 +431,65 @@ async function settings() {
       <li>OAuth 동의 화면: 외부, 테스트 사용자에 살림픽 채널 계정을 추가해요.</li>
       <li>사용자 인증 정보 → OAuth 클라이언트 ID → <b>데스크톱 앱</b> → JSON을 받아 <code>client_secret.json</code>으로 저장해요.</li>
       <li>영상 보관함에서 업로드하면 브라우저에서 로그인 창이 열려요.</li></ol>
-      <p class="muted mt">감사(audit)를 받지 않은 프로젝트로 올린 영상은 비공개로만 올라가요. 스튜디오에서 공개로 바꿔 주세요.</p></div></div>`;
+      <p class="muted mt">감사(audit)를 받지 않은 프로젝트로 올린 영상은 비공개로만 올라가요. 스튜디오에서 공개로 바꿔 주세요.</p></div></div>
+    ${await threadsSettings()}`;
+  $('#thsave').onclick = async () => {
+    try { const r = await api('/api/threads/token', { json: { token: $('#thtok').value } }); toast(`@${r.username} 연결됐어요`); route(); } catch (e) { fail(e); }
+  };
+  view.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => { await api('/api/threads/queue/' + b.dataset.cancel, { method: 'DELETE' }); toast('예약을 취소했어요'); route(); });
+}
+
+
+// ---------------------------------------------------------------- 쓰레드
+async function threadsForm(slugs, done) {
+  const T = await api('/api/threads').catch(() => ({ connected: false }));
+  const tmr = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  const waiting = (T.queue || []).filter(q => q.status === 'waiting' && slugs.includes(q.slug));
+  return `<div class="card mt" id="thform" data-slugs='${esc(JSON.stringify(slugs))}'><h2>🧵 쓰레드 자동 게시</h2>
+    ${T.connected ? `<p class="muted">연결된 계정: <b>@${esc(T.username)}</b> · 토큰 ${T.days_left}일 남음 (자동 연장)</p>` :
+      '<p class="muted">⚠️ 쓰레드가 연결되지 않았어요. <a href="#/settings"><u>설정</u></a>에서 연결해 주세요.</p>'}
+    ${done ? `<p class="muted">✅ 이미 올렸어요 ${done.permalink ? `<a href="${esc(done.permalink)}" target="_blank"><u>글 보기</u></a>` : ''}</p>` : ''}
+    ${waiting.map(q => `<p class="muted">⏰ 예약됨: ${new Date(q.due * 1000).toLocaleString('ko-KR')}</p>`).join('')}
+    <p class="muted">본문을 올리고, 첫 답글에 파트너스 링크와 대가성 문구를 달아요. 영상은 API로 올릴 수 없어서 글만 올라가요.
+      예약 게시는 <b>스튜디오가 켜져 있는 동안</b> 정해진 시간에 올라가요.</p>
+    <div class="grid g3"><label class="f"><span><input type="checkbox" id="thsch"> 예약</span><input class="in" type="date" id="thd" value="${tmr}"></label>
+      <label class="f"><span>시간</span><input class="in" type="time" id="tht" value="20:00"></label>
+      <label class="f"><span>여러 개면 간격</span><select class="in" id="thi"><option value="3">3시간</option><option value="6">6시간</option><option value="12">12시간</option><option value="24">24시간</option></select></label></div>
+    <button class="btn dark" id="doth" ${T.connected ? '' : 'disabled'}>🧵 쓰레드에 올리기 (${slugs.length}개)</button><div id="thst" class="mt"></div></div>`;
+}
+function bindThreads(getSlugs) {
+  const f = $('#thform'); if (!f) return;
+  $('#doth').onclick = async () => {
+    const slugs = getSlugs ? getSlugs() : JSON.parse(f.dataset.slugs);
+    if (!slugs.length) return toast('올릴 영상을 골라 주세요');
+    $('#doth').disabled = true;
+    try {
+      const r = await api('/api/threads/post', { json: { slugs, interval_hours: +$('#thi').value,
+        at: $('#thsch').checked ? `${$('#thd').value} ${$('#tht').value}` : null } });
+      $('#thst').innerHTML = r.added.map(it => `<div class="muted">⏰ ${esc(it.title)} → ${new Date(it.due * 1000).toLocaleString('ko-KR')}</div>`).join('');
+      toast($('#thsch').checked || slugs.length > 1 ? '쓰레드 게시를 예약했어요' : '잠시 뒤 쓰레드에 올라가요 (20초 안팎)');
+    } catch (e) { fail(e); } finally { $('#doth').disabled = false; }
+  };
+}
+
+async function threadsSettings() {
+  const T = await api('/api/threads').catch(() => ({ connected: false, queue: [] }));
+  const ST = { waiting: '⏰ 예약', running: '⏳ 올리는 중', done: '✅ 완료', error: '⚠️ 실패' };
+  return `<div class="grid g2 mt"><div class="card"><h2>🧵 쓰레드 연결</h2>
+      ${T.connected ? `<p>✅ <b>@${esc(T.username)}</b> 연결됨 · 토큰 ${T.days_left}일 남음 (10일 전부터 자동 연장)</p>` : `<p class="muted">${T.error ? '⚠️ ' + esc(T.error) : '아직 연결되지 않았어요.'}</p>`}
+      <label class="f"><span>장기 액세스 토큰 붙여넣기 <span class="hint">이 PC의 threads_token.json에만 저장돼요</span></span>
+        <input class="in" id="thtok" type="password" placeholder="THAA..."></label>
+      <button class="btn dark" id="thsave">연결</button>
+      <ol class="muted mt" style="line-height:1.8;padding-left:18px">
+        <li>developers.facebook.com → 앱 만들기 → 사용 사례 <b>"Threads API 액세스"</b></li>
+        <li>권한 <code>threads_basic</code>, <code>threads_content_publish</code> 추가</li>
+        <li>앱 역할 → Threads 테스터에 내 쓰레드 계정 추가 → 쓰레드 앱 설정 → 계정 → 웹사이트 권한에서 초대 수락</li>
+        <li>사용자 토큰 생성기로 토큰을 만들고 <b>장기 토큰(60일)</b>으로 바꾼 뒤 위에 붙여넣기</li></ol>
+      <p class="muted">토큰은 비밀번호와 같아요. 다른 사람에게 보내거나 채팅에 붙여넣지 마세요.</p></div>
+    <div class="card"><h2>쓰레드 게시 예약</h2>
+      ${(T.queue || []).length ? `<table class="t">${T.queue.slice().reverse().map(q => `<tr><td>${ST[q.status] || q.status}</td><td>${esc(q.title)}</td>
+        <td class="muted">${new Date(q.due * 1000).toLocaleString('ko-KR')}</td>
+        <td>${q.status === 'waiting' ? `<button class="btn sm" data-cancel="${q.id}">취소</button>` : (q.error ? `<span class="muted">${esc(q.error)}</span>` : '')}</td></tr>`).join('')}</table>`
+      : '<p class="muted">예약된 글이 없어요.</p>'}
+      <p class="muted mt">같은 글을 여러 계정으로 돌리거나 링크 글을 몰아서 올리면 스팸으로 제한될 수 있어요. 3시간 이상 간격을 권해요.</p></div></div>`;
 }

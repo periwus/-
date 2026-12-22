@@ -30,7 +30,11 @@
    ```
 처음 실행할 때 자막 폰트(Black Han Sans, OFL 무료 라이선스)를 자동으로 내려받습니다.
 
-## 화면(툴)으로 쓰기
+## 살림픽 스튜디오 (웹 화면)
+
+`살림픽_스튜디오_실행.bat`을 더블클릭하거나 `py -m uvicorn studio.server:app --port 8765`를 실행한 뒤, 브라우저에서 http://localhost:8765 를 여세요. 상품 등록부터 형식·목소리, 대본, 제작, 업로드까지 5단계 마법사로 진행합니다. 서버는 `studio/server.py`(FastAPI), 화면은 `studio/static/`에 있습니다.
+
+## 화면(툴)으로 쓰기 (이전 Streamlit 버전)
 
 Windows에서는 `살림픽_툴_실행.bat`을 더블클릭하세요. 직접 실행하려면 `py -m streamlit run app.py`입니다. 브라우저에서 상품 등록 → 대본 편집 → 영상 만들기 → 업로드까지 버튼으로 할 수 있습니다. 메뉴별 설명은 [PC_실행가이드.md](PC_실행가이드.md)에 있습니다.
 

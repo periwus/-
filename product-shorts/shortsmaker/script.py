@@ -89,7 +89,14 @@ def drama_script(p: Product) -> Script:
     return Script(title, scenes, tags, desc)
 
 
-def template_script(p: Product, seed: int | None = None) -> Script:
+FORMS = {
+    "essential": "✨ 필수템형: 불편 상황 → 장점 → 가격",
+    "question": "❓ 질문형: '이렇게 쓰는 거 맞나요?' (댓글 유도)",
+    "criteria": "⚖️ 구매 기준형: '가격만 보고 고르지 마세요'",
+}
+
+
+def template_script(p: Product, seed: int | None = None, form: str = "essential") -> Script:
     rnd = random.Random(seed if seed is not None else p.name)
     n = max(1, len(p.media))
     short = _short(p.name)
@@ -105,11 +112,27 @@ def template_script(p: Product, seed: int | None = None) -> Script:
         pool = HOOKS_PLAIN
     fmt = dict(pain=pain, target=target, short=short, iramyeon="이라면" if _has_batchim(target) else "라면")
     hook, hook_say = (x.format(**fmt) for x in rnd.choice(pool))
-    scenes = [Scene("hook", hook_say, _emph(hook, [pain, short]), 0)]
+    hook_cap = _emph(hook, [pain, short])
+    if form == "question":      # 후킹 공식 #96
+        hook = f"{short}, 이렇게 쓰는 거 맞나요?"
+        hook_say = f"{short}, 이거 이렇게 쓰는 거 맞나요?"
+        hook_cap = f"{short},\n**이렇게 쓰는 거 맞나요?**"
+    elif form == "criteria":    # 후킹 공식 #42
+        hook = f"가격만 보고 {short} 고르지 마세요"
+        hook_say = f"{short}, 가격만 보고 고르지 마세요!"
+        hook_cap = f"**가격만 보고**\n{short} 고르지 마세요"
+    scenes = [Scene("hook", hook_say, hook_cap, 0)]
 
     # 사용 장면: 장점 최대 3개, 첫 장면에서 제품 이름을 함께 말한다
     conn = rnd.choice(CONNECT)
+    if form == "criteria":
+        conn = ["", "그리고 ", "마지막으로 "]
     for i, f in enumerate(p.features[:3]):
+        if form == "criteria":   # 장점을 '확인할 기준'으로 말한다 (판매 페이지 사실만)
+            t = (f"먼저 확인할 건요, {f}!" if i == 0 else f"{conn[i]}{f}!")
+            c = (f"**확인 1** {f}" if i == 0 else f"**확인 {i + 1}** {f}")
+            scenes.append(Scene("feature", t, c, (i + 1) % n))
+            continue
         if i == 0:
             say_name = _spoken_name(short, f)
             t = f"{_josa(say_name, '은', '는')}요, {f}!"
@@ -134,7 +157,8 @@ def template_script(p: Product, seed: int | None = None) -> Script:
     else:
         scenes.append(Scene("cta", cta_say, f"**{cta}**", 0))
 
-    title = _title(p, short, hook, rnd)
+    title = {"question": f"{short}, 이거 이렇게 쓰는 거 맞나요...?",
+             "criteria": f"가격만 보고 {short} 고르지 마세요"}.get(form) or _title(p, short, hook, rnd)
     tags = ["#살림템", "#생활꿀템", f"#{_tag(p.name)}"] + ([f"#{_tag(target)}템"] if target else [])
     desc = f"{p.name}\n" + "".join(f"- {f}\n" for f in p.features)
     return Script(title, scenes, tags, desc)
@@ -278,14 +302,18 @@ def polish(s: Script) -> Script:
     return s
 
 
-def make_script(p: Product, use_ai: str = "auto", model: str = "claude-opus-5-5", style: str = "") -> tuple[Script, str]:
+def make_script(p: Product, use_ai: str = "auto", model: str = "claude-opus-5-5", style: str = "",
+                form: str = "essential") -> tuple[Script, str]:
     if p.drama:  # 드라마 모드: 후킹은 드라마 클립이 맡고, 상품 부분은 짧은 템플릿으로
         return polish(drama_script(p)), "drama"
     if use_ai == "on" or (use_ai == "auto" and has_claude_credentials()):
         try:
-            return polish(ai_script(p, model, style)), "claude"
+            hint = {"question": "형식: 질문형. 첫 장면은 '이거 이렇게 쓰는 거 맞나요?'처럼 묻고 댓글을 유도한다.",
+                    "criteria": "형식: 구매 기준형. 첫 장면은 '가격만 보고 고르지 마세요', 장점은 확인할 기준으로 말한다."
+                    }.get(form, "")
+            return polish(ai_script(p, model, (style + " " + hint).strip())), "claude"
         except Exception as e:  # 네트워크/키 문제 시 템플릿으로 계속
             if use_ai == "on":
                 raise
             print(f"  ! Claude 대본 실패 → 템플릿 사용 ({type(e).__name__}: {e})")
-    return polish(template_script(p)), "template"
+    return polish(template_script(p, form=form)), "template"

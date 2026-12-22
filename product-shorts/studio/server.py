@@ -1,0 +1,379 @@
+"""살림픽 스튜디오 - 상품 쇼츠 자동화 웹 앱 (서버)
+
+실행: py -m uvicorn studio.server:app --port 8765   (또는 '살림픽_스튜디오_실행.bat')
+PC에서 돌고, 화면은 브라우저(http://localhost:8765)로 봅니다.
+"""
+from __future__ import annotations
+
+import contextlib
+import json
+import queue
+import re
+import shutil
+import threading
+import time
+import traceback
+import types
+import uuid
+from pathlib import Path
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from shortsmaker import fonts, tts, youtube
+from shortsmaker.pipeline import make_short, slug
+from shortsmaker.product import _num, from_dict, from_url
+from shortsmaker.script import FORMS, Script, make_script, polish
+
+ROOT = Path(__file__).resolve().parent.parent
+MY, OUT, STATIC = ROOT / "my", ROOT / "output", Path(__file__).resolve().parent / "static"
+VOICE_DIR = ROOT / "output_voice_test"
+for d in (MY, OUT, VOICE_DIR):
+    d.mkdir(exist_ok=True)
+
+app = FastAPI(title="살림픽 스튜디오")
+app.mount("/media/my", StaticFiles(directory=MY), name="my")
+app.mount("/media/out", StaticFiles(directory=OUT), name="out")
+app.mount("/media/voice", StaticFiles(directory=VOICE_DIR), name="voice")
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+_font = None
+
+
+def font() -> str:
+    global _font
+    if not _font:
+        _font = fonts.find_font()
+    return _font
+
+
+# ------------------------------------------------------------------ 작업 큐 (한 번에 하나씩)
+JOBS: dict[str, dict] = {}
+_q: queue.Queue = queue.Queue()
+
+
+class _JobLog:
+    def __init__(self, job):
+        self.job = job
+
+    def write(self, s):
+        for line in s.splitlines():
+            line = line.rstrip()
+            if not line:
+                continue
+            self.job["log"].append(line)
+            m = re.search(r"장면 (\d+)/(\d+)", line)
+            if m:
+                self.job["progress"] = int(int(m.group(1)) / int(m.group(2)) * 90)
+            if "업로드" in line and "%" in line:
+                self.job["progress"] = min(95, self.job["progress"] + 5)
+
+    def flush(self):
+        pass
+
+
+def _worker():
+    while True:
+        job, fn = _q.get()
+        job.update(status="running", started=time.time())
+        try:
+            with contextlib.redirect_stdout(_JobLog(job)):
+                job["result"] = fn()
+            job.update(status="done", progress=100)
+        except Exception as e:  # 화면에 그대로 보여 준다
+            job.update(status="error", error=str(e))
+            job["log"].append(traceback.format_exc().splitlines()[-1])
+        finally:
+            job["ended"] = time.time()
+
+
+threading.Thread(target=_worker, daemon=True).start()
+
+
+def submit(kind: str, label: str, fn) -> dict:
+    job = {"id": uuid.uuid4().hex[:10], "kind": kind, "label": label, "status": "queued",
+           "progress": 0, "log": [], "result": None, "error": None, "created": time.time()}
+    JOBS[job["id"]] = job
+    _q.put((job, fn))
+    return job
+
+
+# ------------------------------------------------------------------ 도우미
+def pfile(s: str) -> Path:
+    f = MY / f"{s}.json"
+    if not f.exists():
+        raise HTTPException(404, "상품이 없어요")
+    return f
+
+
+def load_raw(s: str) -> dict:
+    return json.loads(pfile(s).read_text(encoding="utf-8"))
+
+
+def media_url(path: str) -> str:
+    return path if path.startswith("http") else f"/media/my/{path}"
+
+
+def product_summary(f: Path) -> dict:
+    raw = json.loads(f.read_text(encoding="utf-8"))
+    s = f.stem
+    od = OUT / s
+    vids = [v for v in od.glob("*.mp4") if not v.name.endswith("_nobgm.mp4")] if od.exists() else []
+    res = od / "upload_result.json"
+    status = "uploaded" if res.exists() else "video" if vids else "script" if (od / "script.json").exists() else "draft"
+    thumb = (f"/media/out/{s}/thumbnail.jpg?t={int((od / 'thumbnail.jpg').stat().st_mtime)}"
+             if (od / "thumbnail.jpg").exists() else
+             media_url(raw["images"][0]) if raw.get("images") else None)
+    return {"slug": s, "name": raw.get("name", s), "price": raw.get("price", ""), "link_no": raw.get("link_no", ""),
+            "status": status, "thumb": thumb, "updated": f.stat().st_mtime,
+            "drama": bool(raw.get("drama")), "n_images": len(raw.get("images", [])),
+            "n_clips": len(raw.get("clips", [])) + len(raw.get("drama", []))}
+
+
+# ------------------------------------------------------------------ 화면
+@app.get("/")
+def index():
+    return FileResponse(STATIC / "index.html")
+
+
+@app.get("/api/status")
+def status():
+    try:
+        font()
+        font_ok = True
+    except Exception:
+        font_ok = False
+    prods = [product_summary(f) for f in MY.glob("*.json")]
+    return {
+        "ffmpeg": shutil.which("ffmpeg") is not None, "font": font_ok,
+        "client_secret": (ROOT / "client_secret.json").exists(), "token": (ROOT / "token.json").exists(),
+        "channel_id": youtube.expected_channel(types.SimpleNamespace(expect_channel=None)),
+        "counts": {k: sum(p["status"] == k for p in prods) for k in ("draft", "script", "video", "uploaded")},
+        "total": len(prods), "forms": FORMS, "voices": {k: list(v) for k, v in tts.PRESETS.items()},
+    }
+
+
+# ------------------------------------------------------------------ 상품
+class ProductIn(BaseModel):
+    name: str
+    price: str = ""
+    original_price: str = ""
+    features: list[str] = []
+    pain: str = ""
+    target: str = ""
+    link: str = ""
+    link_no: str = ""
+    images: list[str] | None = None
+    clips: list[str] | None = None
+    drama: list[dict] | None = None
+
+
+@app.get("/api/products")
+def products():
+    return sorted((product_summary(f) for f in MY.glob("*.json")), key=lambda p: -p["updated"])
+
+
+@app.get("/api/products/{s}")
+def product(s: str):
+    raw = load_raw(s)
+    raw["slug"] = s
+    raw["image_urls"] = [media_url(x) for x in raw.get("images", [])]
+    raw["clip_urls"] = [media_url(x) for x in raw.get("clips", [])]
+    raw["drama_urls"] = [media_url(d["clip"]) for d in raw.get("drama", [])]
+    return raw
+
+
+@app.post("/api/products")
+def save_product(p: ProductIn, old_slug: str | None = None):
+    if not p.name.strip():
+        raise HTTPException(400, "상품명을 넣어 주세요")
+    s = slug(p.name)
+    raw = load_raw(old_slug) if old_slug and (MY / f"{old_slug}.json").exists() else {}
+    data = p.model_dump()
+    for k in ("images", "clips", "drama"):
+        if data[k] is None:
+            data[k] = raw.get(k, [])
+    data["features"] = [x.strip() for x in data["features"] if x.strip()]
+    for k in ("price", "original_price"):  # 9900 → 9,900
+        n = _num(data[k])
+        data[k] = f"{n:,}" if n is not None else data[k]
+    raw.update({k: (v.strip() if isinstance(v, str) else v) for k, v in data.items()})
+    (MY / f"{s}.json").write_text(json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
+    if old_slug and old_slug != s:
+        (MY / f"{old_slug}.json").unlink(missing_ok=True)
+    return {"slug": s}
+
+
+@app.post("/api/products/{s}/media")
+async def add_media(s: str, kind: str = Form(...), files: list[UploadFile] = File(...)):
+    if kind not in ("images", "clips", "drama"):
+        raise HTTPException(400, "kind")
+    raw = load_raw(s)
+    folder = MY / s
+    folder.mkdir(exist_ok=True)
+    for f in files:
+        name = Path(f.filename).name
+        (folder / name).write_bytes(await f.read())
+        rel = f"{s}/{name}"
+        if kind == "drama":
+            raw.setdefault("drama", []).append({"clip": rel, "subtitle": ""})
+        else:
+            raw.setdefault(kind, []).append(rel)
+    pfile(s).write_text(json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
+    return product(s)
+
+
+class Fetch(BaseModel):
+    url: str
+
+
+@app.post("/api/fetch")
+def fetch(f: Fetch):
+    try:
+        p = from_url(f.url)
+    except Exception as e:
+        raise HTTPException(400, f"상품 페이지를 읽지 못했어요 ({type(e).__name__}). 쿠팡은 자동 접속을 막는 경우가 많아요. 직접 입력해 주세요.")
+    return {"name": p.name, "price": p.price, "images": p.images[:6], "description": p.description}
+
+
+# ------------------------------------------------------------------ 대본
+class ScriptReq(BaseModel):
+    form: str = "essential"
+    ai: bool = False
+
+
+@app.post("/api/products/{s}/script")
+def new_script(s: str, r: ScriptReq):
+    p = from_dict(load_raw(s), MY)
+    sc, src = make_script(p, "on" if r.ai else "off", form=r.form)
+    od = OUT / s
+    od.mkdir(parents=True, exist_ok=True)
+    (od / "script.json").write_text(json.dumps(sc.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
+    return {**sc.to_dict(), "source": src}
+
+
+@app.get("/api/products/{s}/script")
+def get_script(s: str):
+    f = OUT / s / "script.json"
+    if not f.exists():
+        return None
+    return json.loads(f.read_text(encoding="utf-8"))
+
+
+@app.put("/api/products/{s}/script")
+def put_script(s: str, body: dict):
+    sc = polish(Script.from_dict(body))
+    od = OUT / s
+    od.mkdir(parents=True, exist_ok=True)
+    (od / "script.json").write_text(json.dumps(sc.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
+    return sc.to_dict()
+
+
+# ------------------------------------------------------------------ 영상 만들기
+class RenderReq(BaseModel):
+    voice: str = "host2"
+    clip_volume: float = 0.0
+
+
+@app.post("/api/products/{s}/render")
+def render(s: str, r: RenderReq):
+    p = from_dict(load_raw(s), MY)
+    sfile = OUT / s / "script.json"
+
+    def run():
+        v = make_short(p, OUT, font(), ai="off", voice=r.voice, clip_volume=r.clip_volume,
+                       script_file=sfile if sfile.exists() else None)
+        return {"video": f"/media/out/{s}/{v.name}?t={int(time.time())}"}
+
+    return submit("render", p.name, run)
+
+
+@app.get("/api/jobs/{jid}")
+def job(jid: str):
+    if jid not in JOBS:
+        raise HTTPException(404, "작업이 없어요")
+    j = dict(JOBS[jid])
+    j["log"] = j["log"][-40:]
+    return j
+
+
+@app.get("/api/jobs")
+def jobs():
+    return sorted(({k: v for k, v in j.items() if k != "log"} for j in JOBS.values()), key=lambda j: -j["created"])[:20]
+
+
+# ------------------------------------------------------------------ 결과 · 업로드
+@app.get("/api/videos")
+def videos():
+    out = []
+    for d in OUT.glob("*"):
+        meta_f = d / "upload.json"
+        if not meta_f.exists():
+            continue
+        meta = json.loads(meta_f.read_text(encoding="utf-8"))
+        res = json.loads((d / "upload_result.json").read_text(encoding="utf-8")) if (d / "upload_result.json").exists() else None
+        vt = int((d / meta["video"]).stat().st_mtime) if (d / meta["video"]).exists() else 0
+        out.append({"slug": d.name, "title": meta["title"], "description": meta["description"],
+                    "tags": meta.get("tags", []), "pinned_comment": meta.get("pinned_comment", ""),
+                    "synthetic": meta.get("synthetic", False), "affiliate": meta.get("affiliate", False),
+                    "video": f"/media/out/{d.name}/{meta['video']}?t={vt}",
+                    "thumb": f"/media/out/{d.name}/thumbnail.jpg?t={vt}",
+                    "upload_txt": (d / "upload.txt").read_text(encoding="utf-8") if (d / "upload.txt").exists() else "",
+                    "result": res, "made": vt})
+    return sorted(out, key=lambda v: -v["made"])
+
+
+class UploadReq(BaseModel):
+    slugs: list[str]
+    privacy: str = "private"
+    publish_at: str | None = None
+    interval: str = "24h"
+
+
+@app.post("/api/upload")
+def upload(r: UploadReq):
+    if not (ROOT / "client_secret.json").exists():
+        raise HTTPException(400, "client_secret.json이 없어요. 설정 화면의 '유튜브 연결 방법'을 먼저 해 주세요.")
+    a = types.SimpleNamespace(
+        privacy=r.privacy, publish_at=r.publish_at, interval=r.interval, category="people", synthetic=False,
+        no_paid_promo=False, thumbnail=False, comment=False, force=False, expect_channel=None,
+        client_secret=ROOT / "client_secret.json", token=ROOT / "token.json")
+    folders = [OUT / s for s in r.slugs]
+
+    def run():
+        ok, fail = youtube.upload_many(folders, a)
+        return {"ok": ok, "fail": fail}
+
+    return submit("upload", f"{len(folders)}개 업로드", run)
+
+
+# ------------------------------------------------------------------ 목소리 · 링크
+class VoiceReq(BaseModel):
+    voice: str
+    text: str
+
+
+@app.post("/api/voice-sample")
+def voice_sample(r: VoiceReq):
+    name = f"{r.voice}_{abs(hash(r.text)) % 10**8}.mp3"
+    f = VOICE_DIR / name
+    if not f.exists():
+        _, _, ok = tts.synth(r.text, f, r.voice)
+        if not ok:
+            f.unlink(missing_ok=True)
+            raise HTTPException(503, "음성을 만들지 못했어요. 인터넷 연결을 확인해 주세요.")
+    return {"url": f"/media/voice/{name}"}
+
+
+@app.get("/api/links")
+def links():
+    rows = []
+    for f in MY.glob("*.json"):
+        r = json.loads(f.read_text(encoding="utf-8"))
+        rows.append({"no": str(r.get("link_no", "")), "name": r.get("name", ""), "link": r.get("link", ""), "slug": f.stem})
+    nums = [int(x["no"]) for x in rows if x["no"].isdigit()]
+    dups = sorted({x["no"] for x in rows if x["no"] and [y["no"] for y in rows].count(x["no"]) > 1})
+    return {"rows": sorted(rows, key=lambda x: (not x["no"].isdigit(), int(x["no"]) if x["no"].isdigit() else 0)),
+            "next": (max(nums) + 1) if nums else 1, "duplicates": dups}

@@ -27,7 +27,7 @@ def pinned_comment(p: Product) -> str:
     """선택용 댓글. 쇼츠 댓글 링크는 눌리지 않고 스팸으로 걸러지기 쉬워 링크 대신 번호로 안내한다."""
     pin = f"📌 {p.name} 정보는 채널 {p.cta_text}에 있어요."
     if p.is_affiliate:
-        pin += f"\n({COUPANG_NOTICE})"
+        pin += f"\n({p.affiliate_notice})"
     return pin
 
 
@@ -38,7 +38,7 @@ def full_description(p: Product, s: Script) -> str:
     if p.link:
         lines += [f"👉 {p.link}"]
     if p.is_affiliate:
-        lines += ["", COUPANG_NOTICE]
+        lines += ["", p.affiliate_notice]
     lines += ["", " ".join(s.hashtags)]
     return "\n".join(lines)
 
@@ -51,7 +51,7 @@ def threads_post(p: Product, s: Script) -> tuple[str, str]:
     """쓰레드용 본문과 첫 답글. 쓰레드는 링크가 눌리므로 파트너스 링크는 첫 답글에 둔다.
     첫 2줄이 후킹(쇼츠 첫 장면과 같은 불편 상황), 광고 표시는 맨 앞에 (공정위 추천·보증 지침)."""
     hook = _plain(s.scenes[0].caption) if s.scenes and s.scenes[0].caption else _plain(s.title)
-    lines = [("[광고·쿠팡파트너스] " if p.is_affiliate else "") + hook,
+    lines = [(f"[광고·{p.affiliate_label.replace(' ', '')}] " if p.is_affiliate else "") + hook,
              f"{p.name}, 이런 게 있더라고요.", ""]
     lines += [f"✔ {f}" for f in p.features[:3]]
     if p.price:
@@ -61,7 +61,7 @@ def threads_post(p: Product, s: Script) -> tuple[str, str]:
     if p.link:
         reply = f"👉 {p.name}\n{p.link}"
         if p.is_affiliate:
-            reply += f"\n\n{COUPANG_NOTICE}"
+            reply += f"\n\n{p.affiliate_notice}"
     return "\n".join(lines), reply
 
 
@@ -79,7 +79,7 @@ def upload_text(p: Product, s: Script) -> str:
     if p.link:
         lines += ["", "[채널 프로필 링크에 넣을 것]",
                   f"제목: {p.link_no + '번 ' if p.link_no else ''}{_short_name(p.name)}"
-                  f"{' (쿠팡 파트너스)' if p.is_affiliate else ''}", f"URL: {p.link}"]
+                  f"{f' ({p.affiliate_label})' if p.is_affiliate else ''}", f"URL: {p.link}"]
     lines += ["", "[댓글 (선택)]", pinned_comment(p)]
     post, reply = threads_post(p, s)
     lines += ["", "[쓰레드 본문]", post]

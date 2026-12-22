@@ -147,7 +147,7 @@ async function step1(body, p, go) {
       <div class="grid g2"><label class="f"><span>고객이 겪는 불편 <span class="hint">후킹 첫 문장</span></span><input class="in" id="pain" placeholder="창문 외풍" value="${esc(p.pain)}"></label>
         <label class="f"><span>타깃</span><input class="in" id="target" placeholder="자취생" value="${esc(p.target)}"></label></div>
       <div class="grid g2" style="grid-template-columns:1fr 2fr"><label class="f"><span>프로필 링크 번호 *</span><input class="in" id="linkno" value="${esc(p.link_no || (p.name ? '' : L.next))}"><span class="hint">다음 번호: ${L.next}번</span></label>
-        <label class="f"><span>쿠팡 파트너스 링크</span><input class="in" id="link" placeholder="https://link.coupang.com/a/..." value="${esc(p.link)}"></label></div>
+        <label class="f"><span>제휴 링크 <span class="hint">쿠팡 파트너스 또는 토스쇼핑 쉐어링크</span></span><input class="in" id="link" placeholder="https://link.coupang.com/a/... 또는 토스 쉐어링크" value="${esc(p.link)}"></label></div>
       <button class="btn p" id="save">💾 저장</button></div>
     <div class="card"><h2>사진·영상</h2>
       ${W.slug ? '' : '<p class="muted">먼저 왼쪽 정보를 저장하면 사진과 영상을 올릴 수 있어요.</p>'}
@@ -402,7 +402,7 @@ async function voices() {
 async function links() {
   crumb('링크 번호');
   const L = await api('/api/links');
-  const text = L.rows.filter(r => r.no).map(r => `${r.no}번 ${r.name} (쿠팡 파트너스)\t${r.link}`).join('\n');
+  const text = L.rows.filter(r => r.no).map(r => `${r.no}번 ${r.name} (${r.label})\t${r.link}`).join('\n');
   view.innerHTML = `<h1>프로필 링크 번호</h1><p class="lead">쇼츠는 "프로필 링크 N번"으로 안내해요. 번호는 상품마다 고정하고, 한 번 쓴 번호는 다시 쓰지 마세요.</p>
     ${L.duplicates.length ? `<div class="card b-red" style="margin-bottom:14px">⚠️ 같은 번호를 쓰는 상품이 있어요: ${L.duplicates.map(esc).join(', ')}번</div>` : ''}
     <div class="grid g-main"><div class="card" style="overflow-x:auto"><table class="t"><tr><th>번호</th><th>상품</th><th>파트너스 링크</th></tr>

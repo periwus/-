@@ -34,10 +34,32 @@ class Product:
     affiliate: bool | None = None   # None이면 링크로 자동 판단(쿠팡)
 
     @property
+    def platform(self) -> str:
+        """제휴 링크 종류: coupang | toss | ''"""
+        l = self.link.lower()
+        if "coupang" in l:
+            return "coupang"
+        if "toss.im" in l or "toss.shop" in l:
+            return "toss"
+        return ""
+
+    @property
     def is_affiliate(self) -> bool:
         if self.affiliate is not None:
             return self.affiliate
-        return "coupang" in self.link or "link.coupang" in self.link
+        return bool(self.platform)
+
+    @property
+    def affiliate_label(self) -> str:
+        """짧은 표기: 쿠팡 파트너스 / 토스쇼핑 쉐어링크"""
+        return {"toss": "토스쇼핑 쉐어링크"}.get(self.platform, "쿠팡 파트너스")
+
+    @property
+    def affiliate_notice(self) -> str:
+        """대가성(경제적 이해관계) 고지 문장. 토스 문구는 토스쇼핑 안내에 맞게 확인해서 쓰세요."""
+        if self.platform == "toss":
+            return "이 포스팅은 토스쇼핑 쉐어링크 활동의 일환으로, 구매가 이뤄지면 일정액의 보상을 받을 수 있습니다."
+        return "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
 
     @property
     def cta_text(self) -> str:

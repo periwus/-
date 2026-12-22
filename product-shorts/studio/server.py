@@ -374,7 +374,9 @@ def links():
     rows = []
     for f in MY.glob("*.json"):
         r = json.loads(f.read_text(encoding="utf-8"))
-        rows.append({"no": str(r.get("link_no", "")), "name": r.get("name", ""), "link": r.get("link", ""), "slug": f.stem})
+        lk = r.get("link", "")
+        rows.append({"no": str(r.get("link_no", "")), "name": r.get("name", ""), "link": lk, "slug": f.stem,
+                     "label": "토스쇼핑 쉐어링크" if "toss.im" in lk else "쿠팡 파트너스"})
     nums = [int(x["no"]) for x in rows if x["no"].isdigit()]
     dups = sorted({x["no"] for x in rows if x["no"] and [y["no"] for y in rows].count(x["no"]) > 1})
     return {"rows": sorted(rows, key=lambda x: (not x["no"].isdigit(), int(x["no"]) if x["no"].isdigit() else 0)),

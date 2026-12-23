@@ -69,6 +69,8 @@ def _soften_clause(s: str) -> str:
         return head[:-1] + _join(c, v, 8) + ("라요" if _bright(prev) else "러요")
     if last == "음" and prev and _is_hangul(prev) and _has_batchim(prev):     # 없음 → 없어요, 좋음 → 좋아요
         return head + ("아요" if _bright(prev) else "어요")
+    if last == "옴" and prev:                    # 나옴 → 나와요, 들어옴 → 들어와요
+        return head + "와요"
     if last == "짐":                             # 넓어짐 → 넓어져요
         return head + "져요"
     return _copula(s)                            # 그 밖의 명사로 끝나면 → ~이에요/예요

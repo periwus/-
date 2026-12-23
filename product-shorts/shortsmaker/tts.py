@@ -17,7 +17,7 @@ VOICES = {
 # voice_test.py로 샘플을 만들어 직접 듣고 고르세요.
 PRESETS = {
     "host":        ("ko-KR-SunHiNeural", "+22%", "+6Hz"),     # 밝은 여성 쇼호스트
-    "host2":       ("ko-KR-SunHiNeural", "+28%", "+10Hz"),    # 더 빠르고 높게 (기본, 진형님 선택)
+    "host2":       ("ko-KR-SunHiNeural", "+38%", "+10Hz"),    # 더 빠르고 높게 (기본, 진형님 선택)
     "host_m":      ("ko-KR-InJoonNeural", "+18%", "+4Hz"),    # 남성 쇼호스트
     "host_hyunsu": ("ko-KR-HyunsuMultilingualNeural", "+15%", "+2Hz"),
     "calm":        ("ko-KR-SunHiNeural", "+12%", "+0Hz"),     # 예전 기본 (차분함)
@@ -69,11 +69,20 @@ def silent(duration: float, out: Path) -> Path:
 _EDGE_DOWN = False
 
 
+_SINO = dict(zip("123456789", ["일", "이", "삼", "사", "오", "육", "칠", "팔", "구"]))
+
+
+def _read_link_no(text: str) -> str:
+    """'프로필 링크 2번'을 '두 번'이 아니라 '이 번'으로 읽게 한다 (화면 자막은 그대로 2번)."""
+    return re.sub(r"(링크|번호)\s*([1-9])\s*번", lambda m: f"{m.group(1)} {_SINO[m.group(2)]} 번", text)
+
+
 def synth(text: str, out: Path, voice: str = "host2", rate: str | None = None, engine: str = "edge",
           pitch: str | None = None) -> tuple[Path, float, bool]:
     """음성 파일을 만들고 (경로, 길이초, 실제음성여부)를 반환."""
     global _EDGE_DOWN
     text = _clean(text)
+    text = _read_link_no(text)
     if engine == "edge" and not _EDGE_DOWN:
         try:
             v, r, p = resolve(voice, rate, pitch)

@@ -1,0 +1,1 @@
+const{chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1920,height:1080}});p.on('pageerror',e=>console.error(e.message));await p.goto('file://'+encodeURI(__dirname+'/sheet.html'));await p.evaluate(()=>window.ready);await p.evaluate(()=>render());await p.screenshot({path:'out/캐릭터_후보4.png'});await b.close()})();

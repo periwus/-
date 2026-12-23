@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="node_modules/@fontsource/jua/index.css"><style>body{margin:0}canvas{display:block}</style></head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="engine.js"></script><script src="characters.js"></script><script>
+window.ready=(async()=>{await document.fonts.load('60px Jua','1234번꼬마사람고양이마을말랑떡연필이주인공엄마부장님');return 1})();
+window.render=()=>{sid=0;bg('#f3efe6');
+ [['person','1번  동네 청년',0,0,C.white],['cat','2번  고양이 마을',960,0,C.white],['mochi','3번  말랑이 떡',0,540,C.white],['pencil','4번  연필이',960,540,C.white]].forEach(([st,name,x,y])=>{STYLE=st;
+  ctx.save();ctx.beginPath();ctx.roundRect(x+14,y+14,932,512,28);ctx.fillStyle=C.white;ctx.fill();ctx.restore();
+  txt(name,x+902,y+56,46,{align:'right'});poly([[x+50,y+478],[x+910,y+478]],false,{w:6,ink:C.gray});
+  const g=y+480;
+  fig2({x:x+190,y:g,s:.82,scarf:true,t:.4,hL:[-60,-140],hR:[118,-262],eR:1,al:62,face:{mouth:'smile',browH:5}});
+  fig2({x:x+430,y:g,s:.72,scarf:true,t:1,face:{mouth:'wavy',brow:-1,browH:3,look:[8,4]}});
+  fig2({x:x+620,y:g,s:.76,hair:'perm',apron:true,face:{mouth:'smile',browH:3}});
+  fig2({x:x+815,y:g,s:.8,hair:'boss',tie:true,pants:C.blue,armsBehind:true,hL:[-34,-128],hR:[34,-128],face:{mouth:'frown',brow:1,browH:-2}});
+ })};</script></body></html>

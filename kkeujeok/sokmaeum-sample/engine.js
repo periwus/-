@@ -1,5 +1,5 @@
 // 끄적끄적 막대인간 그림 엔진: 시간 t를 주면 항상 같은 그림이 나온다.
-const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const cv=document.getElementById("c");let ctx=cv.getContext("2d");
 const W=1920,H=1080;
 const C={ink:'#17171c',white:'#ffffff',navy:'#1b2a52',navy2:'#2a3d70',yellow:'#ffc93c',red:'#e5383b',blue:'#4a6fc4',pale:'#eef1f7',gray:'#b9bdc9'};
 let boil=0,sid=0;
@@ -10,7 +10,9 @@ const p01=(u,a,b)=>cl((u-a)/(b-a));
 const ease=k=>k*k*(3-2*k);
 const pop=k=>{k=cl(k);const c=1.9;return k<=0?0:1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)};
 const J=(i,amp)=>(rnd(sid*13.7+i*3.13+boil*57.3)-.5)*2*amp;
+let HALO=0; // 어두운 배경에서 캐릭터 둘레에 흰 테두리를 두르는 단계
 function pen(o){ctx.lineCap='round';ctx.lineJoin='round';
+  if(HALO){ctx.fillStyle=ctx.strokeStyle=C.white;if(o.fill)ctx.fill();ctx.lineWidth=(o.w||9)+HALO*2;ctx.stroke();return}
   if(o.fill){ctx.fillStyle=o.fill;ctx.fill()}
   if(o.w!==0){ctx.lineWidth=o.w||9;ctx.strokeStyle=o.ink||C.ink;ctx.stroke()}}
 function smooth(pts,closed,o={}){sid++;const a=o.j??1.6;
@@ -26,11 +28,11 @@ function poly(pts,closed,o={}){sid++;const a=o.j??1.6;ctx.beginPath();const P=cl
   if(closed)ctx.closePath();pen(o)}
 const rect=(x,y,w,h,o)=>poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],true,o);
 function oval(x,y,rx,ry,o={}){const n=16,p=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;p.push([x+Math.cos(a)*rx*1.02,y+Math.sin(a)*ry*1.02])}smooth(p,true,o)}
-const dot=(x,y,r,c)=>{ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=c;ctx.fill()};
+const dot=(x,y,r,c)=>{if(HALO)return;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=c;ctx.fill()};
 function group(x,y,s,r,f){ctx.save();ctx.translate(x,y);ctx.rotate(r||0);ctx.scale(s,s);f();ctx.restore()}
 function txt(s,x,y,size,o={}){ctx.font=`${o.weight||400} ${size}px "${o.font||'Jua'}"`;ctx.textAlign=o.align||'center';ctx.textBaseline='middle';ctx.lineJoin='round';
   if(o.sw){ctx.lineWidth=o.sw;ctx.strokeStyle=o.stroke||C.ink;ctx.strokeText(s,x,y)}ctx.fillStyle=o.fill||C.ink;ctx.fillText(s,x,y)}
-const bg=c=>{ctx.fillStyle=c;ctx.fillRect(-W,-H,W*3,H*3)};
+const bg=c=>{ctx.fillStyle=c;ctx.fillRect(-W*3,-H*3,W*7,H*7)};
 function cam(z,cx,cy,f){ctx.save();ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.translate(-cx,-cy);f();ctx.restore()}
 function heart(x,y,s,o={}){smooth([[0,38],[-22,20],[-42,-4],[-36,-32],[-12,-36],[0,-16],[12,-36],[36,-32],[42,-4],[22,20]].map(p=>[x+p[0]*s,y+p[1]*s]),true,{fill:C.red,w:7,...o})}
 function drop(x,y,s,o={}){smooth([[0,-26],[0,-26],[14,2],[10,18],[-10,18],[-14,2]].map(p=>[x+p[0]*s,y+p[1]*s]),true,{fill:'#8fc3ff',w:5,j:.8,...o})}
@@ -47,43 +49,6 @@ function speech(x,y,w,h,to,o={}){const a=[];const n=22;const ta=Math.atan2((to[1
   poly([...a,to],true,{fill:C.white,w:8,j:1,...o})}
 function ik(a,t,l1,l2,b){let dx=t[0]-a[0],dy=t[1]-a[1],d=Math.hypot(dx,dy)||1;const D=Math.min(d,l1+l2-.5);dx*=D/d;dy*=D/d;
   const A=Math.acos(cl((l1*l1+D*D-l2*l2)/(2*l1*D),-1,1)),g=Math.atan2(dy,dx)+b*A;return[a,[a[0]+Math.cos(g)*l1,a[1]+Math.sin(g)*l1],[a[0]+dx,a[1]+dy]]}
-function face(o,ink){const f={brow:0,browH:0,look:[0,0],mouth:'flat',blink:false,...o},[lx,ly]=f.look;
-  for(const s of[-1,1]){const ex=s*23+lx,ey=-2+ly;
-    if(f.blink)smooth([[ex-9,ey],[ex,ey+4],[ex+9,ey]],false,{w:6,ink,j:.4});else dot(ex,ey,f.eye||7.5,ink);
-    const by=-27-f.browH+ly*.6,k=f.brow*9;poly([[ex-s*13,by+k],[ex+s*13,by-k]],false,{w:7,ink,j:.6})}
-  const mx=lx*1.1,my=27+ly*.7;
-  ({flat:()=>poly([[mx-13,my],[mx+13,my]],false,{w:6,ink,j:.6}),
-    smile:()=>smooth([[mx-18,my-5],[mx-8,my+6],[mx+8,my+6],[mx+18,my-5]],false,{w:6,ink,j:.5}),
-    frown:()=>smooth([[mx-16,my+7],[mx-7,my-3],[mx+7,my-3],[mx+16,my+7]],false,{w:6,ink,j:.5}),
-    wavy:()=>smooth([[mx-20,my],[mx-12,my-6],[mx-3,my+6],[mx+6,my-6],[mx+14,my+5],[mx+20,my]],false,{w:6,ink,j:.4}),
-    o:()=>oval(mx,my+2,8,10,{fill:ink,w:4,ink,j:.4}),
-    talk:()=>oval(mx,my+1,11,4+7*Math.abs(Math.sin(boil*2.1)),{fill:C.red,w:5,ink,j:.4})})[f.mouth]()}
-const R=66;
-function fig(o){const ink=o.ink||C.ink,hip=o.hip||[0,-130],lean=o.lean||0,sh=o.sh||[hip[0]+lean,hip[1]-108],al=o.al||66,ll=68;
-  const hd=[sh[0]+(o.head?.[0]||0)+lean*.25,sh[1]-80+(o.head?.[1]||0)];
-  group(o.x,o.y,o.s||1,o.rot||0,()=>{if(o.flip)ctx.scale(-1,1);
-    const L=ik(hip,o.fL||[-30,0],ll,ll,o.kL??-1),Rg=ik(hip,o.fR||[30,0],ll,ll,o.kR??-1);
-    const A=ik(sh,o.hL||[-44,-140],al,al,o.eL??1),B=ik(sh,o.hR||[44,-140],o.alR||al,o.alR||al,o.eR??-1);
-    const arm=a=>{if(o.halo)smooth([a[1],a[1],a[2],a[2]],false,{w:21,ink:o.halo,j:0});smooth([a[0],a[0],a[1],a[2],a[2]],false,{w:11,ink,j:1})};
-    const leg=(a,d)=>{smooth([a[0],a[0],a[1],a[2],a[2]],false,{w:11,ink,j:1});if(!o.noFeet)poly([a[2],[a[2][0]+15*d,a[2][1]]],false,{w:11,ink,j:.5})};
-    if(o.armsBehind){arm(A);arm(B)}else if(!o.armsFront&&!o.back)arm(A);
-    if(!o.noLegs){leg(L,o.toe||-1);leg(Rg,o.toe||1)}
-    if(o.pants){for(const pass of[[44,ink],[30,o.pants]])for(const a of[L,Rg]){ctx.beginPath();ctx.moveTo(a[0][0],a[0][1]);ctx.quadraticCurveTo(a[1][0],a[1][1],a[2][0],a[2][1]-16);ctx.lineCap='butt';ctx.lineJoin='round';ctx.lineWidth=pass[0];ctx.strokeStyle=pass[1];ctx.stroke()}
-      smooth([[-40,-148],[-20,-152],[20,-152],[40,-148],[46,-112],[34,-86],[0,-84],[-34,-86],[-46,-112]],true,{fill:o.pants,ink,w:7,j:1});o.onPants?.()}
-    poly([[hip[0],hip[1]-(o.pants?22:0)],sh,[sh[0],sh[1]-12]],false,{w:12,ink,j:1});
-    if(o.tie){poly([[sh[0]-8,sh[1]+2],[sh[0]+8,sh[1]+2],[sh[0]+13,sh[1]+56],[sh[0],sh[1]+72],[sh[0]-13,sh[1]+56]],true,{fill:C.red,ink,w:6,j:.7})}
-    if(o.apron)poly([[sh[0]-20,sh[1]+22],[sh[0]+20,sh[1]+22],[hip[0]+40,hip[1]+38],[hip[0]-40,hip[1]+38]],true,{fill:C.white,ink,w:7,j:1});
-    if(o.scarf){const sw=Math.sin((o.t||0)*3)*6+(o.wind||0);poly([[sh[0]+12,sh[1]-6],[sh[0]+36,sh[1]-8],[sh[0]+50+sw,sh[1]+56],[sh[0]+22+sw,sh[1]+62]],true,{fill:C.yellow,ink,w:7,j:1})}
-    group(hd[0],hd[1],1,o.tilt||0,()=>{
-      if(o.hair==='perm')for(let i=0;i<9;i++){const a=Math.PI*(.93+i*1.14/8);oval(Math.cos(a)*62,Math.sin(a)*60-2,25,25,{fill:C.ink,ink:C.ink,w:4,j:1})}
-      oval(0,0,R,R,{fill:o.skin||C.white,ink,w:10,j:1.2});
-      if(!o.back)face(o.face,C.ink);
-      if(o.hair==='perm')for(let i=0;i<5;i++){const a=Math.PI*(1.22+i*.56/4);oval(Math.cos(a)*62,Math.sin(a)*62,18,15,{fill:C.ink,ink:C.ink,w:4,j:1})}
-      if(o.hair==='boss'){for(const s of[-1,1])smooth([[s*66,-16],[s*72,2],[s*62,20],[s*56,2]],true,{fill:C.ink,ink:o.hairInk||ink,w:5,j:.7});for(let i=0;i<3;i++)smooth([[-30+i*8,-62+i*2],[-6+i*10,-88+i*3],[34+i*4,-66+i*8]],false,{w:5,ink,j:.8})}});
-    if(o.scarf)smooth([[-38,-14],[-20,-20],[20,-20],[38,-14],[40,2],[22,12],[-22,12],[-40,2]].map(p=>[sh[0]+p[0],sh[1]-6+p[1]]),true,{fill:C.yellow,ink,w:7,j:1});
-    if(!o.armsBehind){if(o.armsFront||o.back)arm(A);arm(B)}
-    o.onTop?.({L:A[2],R:B[2],sh,hd});
-  })}
 const walk=(ph)=>{const s=Math.sin(ph),c=Math.cos(ph);return{fL:[s*44,-Math.max(0,c)*22],fR:[-s*44,-Math.max(0,-c)*22],hL:[-s*38,-140],hR:[s*38,-140],kL:-1,kR:-1,toe:1,eL:1,eR:1}};
 const phone=(x,y,r=0,on)=>group(x,y,1,r,()=>{rect(-13,-24,26,48,{fill:on?C.yellow:C.navy2,w:6,j:.6,ink:C.ink})});
 function watch(x,y,r,o={}){const ink=o.ink||C.ink,k=r/100;group(x,y,k,o.rot||0,()=>{

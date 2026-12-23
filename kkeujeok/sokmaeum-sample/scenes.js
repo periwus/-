@@ -1,9 +1,10 @@
 // 하루 1분 속마음 — 도입부 시험 영상 2판 (새 캐릭터 + 빠른 카메라)
-STYLE=new URLSearchParams(location.search).get('style')||'person';
-const fig=fig2,blinkAt=(u,...ts)=>ts.some(t=>u>t&&u<t+.12);
+STYLE=new URLSearchParams(location.search).get('style')||'kk';const KK=STYLE==='kk';
+const press=(x,y)=>KK?dot(x,y,17,INK):oval(x,y,36,36,{fill:K.skin,w:15});
+const fig=KK?figKK:fig2,blinkAt=(u,...ts)=>ts.some(t=>u>t&&u<t+.12);
 const type=(s,k)=>[...s].slice(0,Math.floor(cl(k)*[...s].length+.001)).join('');
 const hand=(s,x,y,size,o={})=>txt(s,x,y,size,{font:'Gaegu',weight:700,...o});
-const boss={hair:'boss',tie:true,pants:C.blue},EAR=[104,-306];
+const boss={hair:'boss',tie:true,pants:C.blue},EAR=KK?[84,-318]:[104,-306];
 const line=(y,ink)=>poly([[-2600,y],[W+2600,y]],false,{w:8,ink:ink||C.ink});
 const ground=(y,c,ink)=>{ctx.fillStyle=c;ctx.fillRect(-2600,y,W+5200,3000);line(y,ink)};
 const flat=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
@@ -19,7 +20,7 @@ const S=[
    fig({x,y:862,s:.86,flip:dir<0,...walk(u*7+ph),lean:4,face:{look:[10,0],mouth:i%2?'smile':'flat',blink:blinkAt(u,.5+i*.4)}});
    const y=362-Math.sin(u*3+i)*7-big*28,w=210+big*110,h=140+big*70;cloud(x,y,w,h,{fill:big>.1?C.yellow:C.white,to:[x+4,476],ts:.7});
    if(big>.1)heart(x,y,1.25*big+.14*Math.sin(u*12));else if(i%2)for(let k=0;k<3;k++)dot(x-36+k*36,y,9,C.ink);else smooth([...Array(9)].map((_,k)=>[x-56+k*14,y+(k%2?16:-16)]),false,{w:6})});
-  const h=u>1.45;fig({x:960,y:900,s:1.2,scarf:true,t:u,tilt:h?.1:Math.sin(u*3)*.04,hR:h?[108,-306+Math.sin(u*14)*2]:undefined,eR:h?1:-1,al:70,face:{look:h?[14,-6]:[Math.sin(u*4)*12,-3],browH:h?9:3,mouth:h?'o':'flat',blink:blinkAt(u,.8,2.6)}})}},
+  const h=u>1.45;fig({x:960,y:900,s:1.2,scarf:true,t:u,tilt:h?.1:Math.sin(u*3)*.04,hR:h?[EAR[0]+4,EAR[1]+Math.sin(u*14)*2]:undefined,eR:h?1:-1,al:70,face:{look:h?[14,-6]:[Math.sin(u*4)*12,-3],browH:h?9:3,mouth:h?'o':'flat',blink:blinkAt(u,.8,2.6)}})}},
 {d:1.8,cap:()=>'대신, 딱 1분이에요.',in:[1500,0],hits:[[.62,34]],
  shots:[{a:0,f:[640,500,2.6,.35],t:[900,530,1.0,-.03],mv:.45},{a:.62,whip:1,f:[1330,490,1.55,.07],t:[1040,520,1.08,0],mv:.9}],
  draw(u){bg(C.yellow);for(let i=0;i<18;i++){const a=i/18*Math.PI*2+u*.35;ctx.beginPath();ctx.moveTo(960,520);ctx.lineTo(960+Math.cos(a)*3500,520+Math.sin(a)*3500);ctx.lineTo(960+Math.cos(a+.17)*3500,520+Math.sin(a+.17)*3500);ctx.fillStyle='#ffd75f';ctx.fill()}
@@ -39,7 +40,7 @@ const S=[
  draw(u){bg('#e9f3ea');const P=1.7,k=u<P?ease(p01(u,.9,1.45)):1,down=u>=P,rel=pop(p01(u,P,P+.1));
   const hx=lerp(70,137,k),hy=down?-352:lerp(-150,-405,k);
   fig({x:820,y:1150,s:2.2,scarf:true,t:u,noLegs:true,alR:107,al:62,hL:[-88,-190],hR:[hx,hy],eR:1,tilt:.06,face:{look:[15,u>.7?7:0],brow:u>.55?.8:-.5,browH:u>.55?-2:5,mouth:down?'smile':'flat',blink:blinkAt(u,.35)}});
-  watch(1120,510,125,{frac:1,press:down?16:0});if(k>.05)oval(820+hx*2.2,1150+hy*2.2,36,36,{fill:K.skin,w:15});table(420,690,1100,700);
+  watch(1120,510,125,{frac:1,press:down?16:0});if(k>(KK?.93:.05))press(820+hx*2.2,1150+hy*2.2);table(420,690,1100,700);
   if(down)burst(1120,370,90+90*p01(u,P,P+.3),130+150*p01(u,P,P+.3),11,{ink:C.red,w:12});
   const r=ease(p01(u,2.2,2.7))*1100;if(r>0){ctx.beginPath();ctx.arc(1120,510,r,0,7);ctx.fillStyle=C.navy;ctx.fill();ctx.lineWidth=14;ctx.strokeStyle=C.yellow;ctx.stroke()}}},
 {d:4.9,hits:[[2.55,40]],
@@ -87,7 +88,7 @@ const S=[
  shots:[{a:0,f:[1120,490,2.6,.1],t:[1120,490,2.1,.07],mv:.3},{a:1.15,whip:1,f:[830,455,2.0,-.08]},{a:2.05,f:[950,520,1.5,.03],t:[950,560,.8,0],mv:1.3,lin:1,k:-.25,drift:0}],
  draw(u){bg(C.navy);const t1=[.25,.6,.95].some(t=>u>t&&u<t+.14),sad=u>1.25,hy=t1?-350:-392;
   fig({x:820,y:1150,s:2.2,scarf:true,t:u,noLegs:true,ink:C.white,alR:sad?66:107,al:62,hL:[-88,-190],hR:sad?[92,-190]:[137,hy],eR:sad?-1:1,tilt:sad?.13:.06,head:sad?[0,10]:[0,0],face:{look:sad?[12,10]:[15,7],brow:sad?-1.1:-.7,browH:sad?0:5,mouth:sad?'frown':'o',blink:blinkAt(u,1.7,2.9)}});
-  watch(1120,510,125,{frac:0,label:'0:00',ls:84,press:t1?16:0,rim:C.gray,lc:u%.35<.2||sad?C.red:C.gray});if(!sad)oval(820+137*2.2,1150+hy*2.2,36,36,{fill:K.skin,w:15});table(420,690,1100,300,{ink:C.ink});line(1010,C.white)}},
+  watch(1120,510,125,{frac:0,label:'0:00',ls:84,press:t1?16:0,rim:C.gray,lc:u%.35<.2||sad?C.red:C.gray});if(!sad)press(820+137*2.2,1150+hy*2.2);table(420,690,1100,300,{ink:C.ink});line(1010,C.white)}},
 {d:2.5,hits:[[.3,22]],shots:[{a:0,f:[1130,430,3.2,-.25],t:[960,540,1.0,0],mv:.45,drift:.02}],
  draw(u){bg(C.navy);line(930,C.white);fig({x:270,y:928,s:1.2,scarf:true,t:u,ink:C.white,tilt:.08,hR:[100,-262+Math.sin(u*12)*14],eR:1,face:{look:[12,-6],browH:4,mouth:'smile',blink:blinkAt(u,1.3)}});
   group(1130,430,1,0,()=>{cloud(0,0,1320,620,{to:[-745,110],n:15,w:11});txt('하루에 딱 1분,',0,-86,116,{font:'Black Han Sans'});txt('속마음이 들린다면?',0,64,132,{font:'Black Han Sans',fill:C.red})});txt('끄적끄적',1700,1002,58,{fill:C.white})}}

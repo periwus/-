@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#fff}canvas{display:block}</style></head><body><canvas id="c"></canvas><script>
+const cv=document.getElementById('c');cv.width=3840;cv.height=2160;cv.style.width='1920px';const ctx=cv.getContext('2d');</script><script src="doodle.js"></script><script>
+ctx.scale(2,2);ctx.fillStyle='#fff';ctx.fillRect(0,0,1920,1080);
+[['front',185],['side',500],['back',815]].forEach(([v,x],i)=>{sd=10+i*500;at(x,960,1.36,0,()=>body(v))});
+sd=5000;bust(1160,215,1.02,'calm');
+bust(1450,215,1.02,'smug',{tilt:.05,tail:[[30,112],[48,150],[40,196],[50,238]]});
+bust(1745,215,1.02,'shocked',{hair:'spike',dy:-6,tail:[[30,112],[62,140],[84,182],[112,214]]});
+bust(1160,735,1.02,'crying',{hair:'droop',tilt:-.04});
+bust(1450,735,1.02,'laughing',{hair:'bounce',tilt:-.13,tail:[[30,112],[56,146],[50,192],[72,232]]});
+bust(1745,735,1.02,'sleepy',{hair:'droop',tilt:.16,dy:6});
+</script></body></html>

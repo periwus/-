@@ -183,8 +183,9 @@ def make_short(p: Product, out_root: Path, font: str, *, ai="auto", model="claud
     (out / "upload.json").write_text(json.dumps(upload_meta(p, script, video), ensure_ascii=False, indent=2),
                                      encoding="utf-8")
     print(f"  ✔ {video}  ({total:.1f}초{'' if voiced else ', 무음: TTS 연결 실패'})")
-    if total > 25:
-        print(f"  ! {total:.0f}초: 목표(15~25초)보다 깁니다. 장점 문장을 줄이거나 script.json을 다듬어 보세요.")
+    limit = 35 if script.form == "story" else 25
+    if total > limit:
+        print(f"  ! {total:.0f}초: 목표({'20~35' if limit == 35 else '15~25'}초)보다 깁니다. 문장을 줄이거나 script.json을 다듬어 보세요.")
     if not p.link_no:
         print("  ! link_no(프로필 링크 번호)가 없어 '프로필 링크'로만 안내합니다.")
     return video

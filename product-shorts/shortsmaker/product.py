@@ -31,6 +31,9 @@ class Product:
     link_no: str = ""               # 채널 프로필 링크 번호 ("1" → "프로필 링크 1번")
     cta: str = ""                   # 비우면 프로필 링크 번호로 자동 생성
     description: str = ""
+    # 📖 발명 이야기형 전용: 판매 페이지·기사에서 확인한 사실만
+    story: str = ""                 # 만든 사연·배경 ("친구를 물놀이 사고로 잃고 만들었어요")
+    numbers: list[str] = field(default_factory=list)   # 놀라운 숫자 ("130kg까지 띄워요")
     affiliate: bool | None = None   # None이면 링크로 자동 판단(쿠팡)
 
     @property
@@ -105,6 +108,7 @@ def from_dict(d: dict, base_dir: Path | None = None) -> Product:
     known = Product.__dataclass_fields__.keys()
     data = {k: v for k, v in d.items() if k in known}
     data["features"] = _split(d.get("features"))
+    data["numbers"] = _split(d.get("numbers"))
     def resolve(items):
         if not base_dir:
             return items

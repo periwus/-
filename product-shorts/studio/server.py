@@ -165,6 +165,8 @@ class ProductIn(BaseModel):
     target: str = ""
     link: str = ""
     link_no: str = ""
+    story: str = ""
+    numbers: list[str] = []
     images: list[str] | None = None
     clips: list[str] | None = None
     drama: list[dict] | None = None
@@ -196,6 +198,7 @@ def save_product(p: ProductIn, old_slug: str | None = None):
         if data[k] is None:
             data[k] = raw.get(k, [])
     data["features"] = [x.strip() for x in data["features"] if x.strip()]
+    data["numbers"] = [x.strip() for x in data["numbers"] if x.strip()]
     for k in ("price", "original_price"):  # 9900 → 9,900
         n = _num(data[k])
         data[k] = f"{n:,}" if n is not None else data[k]

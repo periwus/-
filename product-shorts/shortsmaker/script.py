@@ -28,14 +28,16 @@ class Script:
     scenes: list[Scene]
     hashtags: list[str]
     description: str
+    form: str = ""
 
     def to_dict(self):
         return {"title": self.title, "hashtags": self.hashtags, "description": self.description,
-                "scenes": [asdict(s) for s in self.scenes]}
+                "form": self.form, "scenes": [asdict(s) for s in self.scenes]}
 
     @classmethod
     def from_dict(cls, d):
-        return cls(d["title"], [Scene(**s) for s in d["scenes"]], d.get("hashtags", []), d.get("description", ""))
+        return cls(d["title"], [Scene(**s) for s in d["scenes"]], d.get("hashtags", []), d.get("description", ""),
+                   d.get("form", ""))
 
 
 # ---------------------------------------------------------------- 템플릿 대본
@@ -93,11 +95,93 @@ FORMS = {
     "essential": "✨ 필수템형: 불편 상황 → 장점 → 가격",
     "question": "❓ 질문형: '이렇게 쓰는 거 맞나요?' (댓글 유도)",
     "criteria": "⚖️ 구매 기준형: '가격만 보고 고르지 마세요'",
+    "story": "📖 발명 이야기형: 만든 사연 → 놀라운 숫자 → 해결 → 사야 할 이유",
 }
+
+# 제목·썸네일에 쓰지 않는 센 단어 ('불쾌감 유발'·'오해 소지' 판정 방지)
+HARSH_WORDS = ("충격", "익사", "참극", "경악", "소름", "끔찍", "사망", "죽음", "비극", "참사")
+
+
+def has_harsh(text: str) -> bool:
+    return any(w in text for w in HARSH_WORDS)
+
+
+def _clip(text: str, n: int = 18) -> str:
+    """단어 단위로 n자 안쪽까지 자른다."""
+    text = text.strip().rstrip(".!?")
+    if len(text) <= n:
+        return text
+    out = ""
+    for w in text.split():
+        if len((out + " " + w).strip()) > n:
+            break
+        out = (out + " " + w).strip()
+    return out or text[:n]
+
+
+def _story_title_part(story: str) -> str:
+    """'친구를 물놀이 사고로 잃고 만들었어요' → '친구를 물놀이 사고로 잃고 만든'"""
+    s = story.strip().rstrip(".!?")
+    for end in ("만들었어요", "만들었대요", "만들었습니다", "만들었다", "개발했어요", "개발했대요", "개발했습니다"):
+        if s.endswith(end):
+            return s[: -len(end)] + ("만든" if end.startswith("만") else "개발한")
+    return ""
+
+
+def story_script(p: Product, rnd: random.Random) -> Script:
+    """📖 발명 이야기형 (20~35초, 장면 5개): 사연 후킹(상품 이름 없음) → 공감 → 해결 + 이름 → 숫자 → 사야 할 이유.
+    사연·숫자는 p.story / p.numbers에 적힌 것만 쓴다 (지어내지 않음)."""
+    from .speech import soften
+    n = max(1, len(p.media))
+    short, story = _short(p.name), p.story.strip()
+    pain, target = p.pain.strip(), p.target.strip()
+    scenes = []
+    # 1. 후킹: 사연 한 줄, 상품 이름 없이
+    part = _story_title_part(story)
+    if story and part:   # '…잃고 만들었어요' → '…잃고 만든 발명품이 있어요!'
+        say = f"{part} 발명품이 있어요!"
+        cap = f"{part}\n**발명품**"
+    elif story:
+        say = soften(story.rstrip(".!?")) + ". 그렇게 탄생한 발명품이에요!"
+        cap = f"{_clip(story, 16)}…\n**그래서 만든 발명품**"
+    if story and has_harsh(cap):
+        cap = "**이렇게 탄생한 발명품**"
+    if not story:
+        say, cap = f"{short}, 어떻게 만들어졌는지 아세요?", f"**{short}**\n어떻게 만들어졌을까?"
+    scenes.append(Scene("hook", say, cap, 0))
+    # 2. 공감: 왜 이런 일이 생기나
+    if pain:
+        scenes.append(Scene("problem", rnd.choice([f"사실 {pain}, 생각보다 흔한 일이잖아요?",
+                                                   f"{pain}, 다들 한 번쯤 겪어 보셨죠?"]),
+                            f"**{pain}**\n생각보다 흔하죠", 1 % n))
+    # 3. 해결 + 상품 이름
+    f1 = p.features[0] if p.features else ""
+    if f1:
+        scenes.append(Scene("feature", f"{_josa(_spoken_name(short, f1), '은', '는')}요, {f1}!", f"**{short}**\n{f1}", 2 % n))
+    else:
+        scenes.append(Scene("feature", f"그렇게 나온 게 바로 {short}예요!", f"**{short}**", 2 % n))
+    # 4. 놀라운 숫자 (없으면 두 번째 장점)
+    nums = p.numbers[:2] or p.features[1:3]
+    if nums:
+        scenes.append(Scene("feature", " ".join(f"{x}!" for x in nums), "\n".join(f"**{x}**" for x in nums), 3 % n))
+    # 5. 사야 할 이유 + 링크 (+ 가격 짧게)
+    cta = p.cta_text
+    reason = (f"{target}{'이라면' if _has_batchim(target) else '라면'} 하나쯤 챙겨 두세요!" if target
+              else "하나쯤 챙겨 두면 든든해요!")
+    say = reason + (f" 가격은 {p.price}원," if p.price else "") + \
+        (f" 제품 정보는 {cta}에서 확인해 보세요!" if cta.startswith("프로필 링크") else f" {cta}!")
+    cap = "**하나쯤 챙겨 두세요**" + (f"\n{p.price}원" if p.price else "") + f"\n{cta}"
+    scenes.append(Scene("cta", say, cap, 0))
+    title = f"{part} 발명품, {short}" if part and not has_harsh(part) else f"{short}, 이렇게 탄생했어요"
+    tags = ["#살림템", "#발명품", "#생활꿀템", f"#{_tag(p.name)}"]
+    desc = f"{p.name}\n" + (f"{story}\n" if story else "") + "".join(f"- {f}\n" for f in p.features + p.numbers)
+    return Script(title[:95], scenes, tags, desc, "story")
 
 
 def template_script(p: Product, seed: int | None = None, form: str = "essential") -> Script:
     rnd = random.Random(seed if seed is not None else p.name)
+    if form == "story":
+        return story_script(p, rnd)
     n = max(1, len(p.media))
     short = _short(p.name)
     pain, target = p.pain.strip(), p.target.strip()
@@ -161,7 +245,7 @@ def template_script(p: Product, seed: int | None = None, form: str = "essential"
              "criteria": f"가격만 보고 {short} 고르지 마세요"}.get(form) or _title(p, short, hook, rnd)
     tags = ["#살림템", "#생활꿀템", f"#{_tag(p.name)}"] + ([f"#{_tag(target)}템"] if target else [])
     desc = f"{p.name}\n" + "".join(f"- {f}\n" for f in p.features)
-    return Script(title, scenes, tags, desc)
+    return Script(title, scenes, tags, desc, form)
 
 
 def _title(p: Product, short: str, hook: str, rnd: random.Random) -> str:
@@ -221,6 +305,9 @@ SYSTEM = """너는 한국 생활용품 쇼츠(유튜브 쇼츠·릴스) 대본 �
   caption은 narration을 그대로 옮기지 말고 짧게 요약한다.
 - 1장면(hook)은 시청자가 겪는 불편한 상황으로 시작한다. 예: "창문 틈으로 찬바람 들어오는 집이라면".
 - 흐름: hook → feature 2~3개(첫 feature에서 제품 이름을 말함) → price(가격이 있으면) 또는 cta.
+- 상품 정보에 story(만든 사연)나 numbers(놀라운 숫자)가 있으면, 사연과 숫자는 그 칸에 적힌 내용만 쓴다.
+  새로운 사연·통계·수치를 지어내거나 바꾸지 마라.
+- title과 첫 장면 caption에는 "충격", "익사", "참극", "경악", "소름", "끔찍" 같은 센 단어를 쓰지 마라.
 - 마지막 장면 낭독은 반드시 cta_text를 안내한다. 예: "제품 정보는 프로필 링크 3번에서 확인해 보세요!"
   설명란·댓글 링크로 안내하지 마라(쇼츠에서는 눌리지 않는다).
 - caption은 화면 자막: 12자 안팎 한두 줄, 핵심 단어는 **두 별표**로 감싼다. 할인 전 가격은 ~~물결~~로 감싸면 취소선이 된다. 줄바꿈은 \\n. 이모지·특수기호(✔↓👇 등)는 쓰지 마라.
@@ -309,9 +396,21 @@ def make_script(p: Product, use_ai: str = "auto", model: str = "claude-opus-5-5"
     if use_ai == "on" or (use_ai == "auto" and has_claude_credentials()):
         try:
             hint = {"question": "형식: 질문형. 첫 장면은 '이거 이렇게 쓰는 거 맞나요?'처럼 묻고 댓글을 유도한다.",
-                    "criteria": "형식: 구매 기준형. 첫 장면은 '가격만 보고 고르지 마세요', 장점은 확인할 기준으로 말한다."
+                    "criteria": "형식: 구매 기준형. 첫 장면은 '가격만 보고 고르지 마세요', 장점은 확인할 기준으로 말한다.",
+                    "story": ("형식: 발명 이야기형, 20~35초, 장면 5개. hook(story를 한 줄로, 상품 이름 없이) → "
+                              "problem(왜 이런 일이 생기는지 공감) → feature(해결 방식 + 상품 이름) → "
+                              "feature(numbers의 숫자 장점) → cta(사야 할 이유 한 줄 + cta_text, 가격은 있으면 짧게). "
+                              "존댓말 쇼호스트 말투 유지, 반말·'~임' 말투 금지."),
                     }.get(form, "")
-            return polish(ai_script(p, model, (style + " " + hint).strip())), "claude"
+            s = polish(ai_script(p, model, (style + " " + hint).strip()))
+            s.form = form
+            if has_harsh(s.title) or (s.scenes and has_harsh(s.scenes[0].caption)):
+                fallback = template_script(p, form=form)
+                if has_harsh(s.title):
+                    s.title = fallback.title
+                if s.scenes and has_harsh(s.scenes[0].caption):
+                    s.scenes[0].caption = fallback.scenes[0].caption
+            return s, "claude"
         except Exception as e:  # 네트워크/키 문제 시 템플릿으로 계속
             if use_ai == "on":
                 raise

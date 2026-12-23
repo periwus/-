@@ -148,7 +148,13 @@ async function step1(body, p, go) {
         <label class="f"><span>타깃</span><input class="in" id="target" placeholder="자취생" value="${esc(p.target)}"></label></div>
       <div class="grid g2" style="grid-template-columns:1fr 2fr"><label class="f"><span>프로필 링크 번호 *</span><input class="in" id="linkno" value="${esc(p.link_no || (p.name ? '' : L.next))}"><span class="hint">다음 번호: ${L.next}번</span></label>
         <label class="f"><span>제휴 링크 <span class="hint">쿠팡 파트너스 또는 토스쇼핑 쉐어링크</span></span><input class="in" id="link" placeholder="https://link.coupang.com/a/... 또는 토스 쉐어링크" value="${esc(p.link)}"></label></div>
-      <button class="btn p" id="save">💾 저장</button></div>
+      <details class="mt" ${p.story || (p.numbers || []).length ? 'open' : ''}><summary><b>📖 발명 이야기형용 칸</b> <span class="hint">이 형식을 쓸 때만 필요해요</span></summary>
+        <label class="f mt"><span>만든 사연·배경 <span class="hint">판매 페이지·기사에서 확인한 사실만. 예: 친구를 물놀이 사고로 잃고 만들었어요</span></span>
+          <textarea class="in" id="story" rows="2">${esc(p.story)}</textarea></label>
+        <label class="f"><span>놀라운 숫자 <span class="hint">한 줄에 하나. 예: 130kg까지 띄워요 / 카트리지를 바꾸면 50번 재사용</span></span>
+          <textarea class="in" id="numbers" rows="2">${esc((p.numbers || []).join('\n'))}</textarea></label>
+      </details>
+      <button class="btn p mt" id="save">💾 저장</button></div>
     <div class="card"><h2>사진·영상</h2>
       ${W.slug ? '' : '<p class="muted">먼저 왼쪽 정보를 저장하면 사진과 영상을 올릴 수 있어요.</p>'}
       ${dropzone('images', '📷 상품 사진', '판매 사진이나 직접 찍은 사진', p.image_urls.map(u => `<img src="${esc(u)}">`))}
@@ -170,6 +176,7 @@ async function step1(body, p, go) {
       name: $('#name').value, price: $('#price').value, original_price: $('#orig').value,
       features: $('#feats').value.split('\n'), pain: $('#pain').value, target: $('#target').value,
       link: $('#link').value, link_no: $('#linkno').value,
+      story: $('#story').value, numbers: $('#numbers').value.split('\n'),
     };
     if (W.fetched.length) data.images = [...(p.images || []), ...W.fetched];
     const r = await api('/api/products' + (W.slug ? '?old_slug=' + encodeURIComponent(W.slug) : ''), { json: data });
@@ -230,6 +237,9 @@ async function step2(body, p, go) {
   body.innerHTML = `<div class="card"><h2>쇼츠 형식</h2><div class="grid g3">
       ${Object.entries(forms).map(([k, v]) => { const [t, ...d] = v.split(':'); return `<div class="choice ${k === W.form ? 'on' : ''}" data-f="${k}"><b>${esc(t)}</b><span class="muted">${esc(d.join(':'))}</span></div>`; }).join('')}
     </div></div>
+    <div id="storywarn" class="card mt hidden" style="background:var(--yellow-l)">📖 <b>발명 이야기형</b>은 "만든 사연·배경"과 "놀라운 숫자"가 있어야 해요.
+      <a class="btn sm" href="#/create/${encodeURIComponent(W.slug)}/1">① 상품에서 채우기</a>
+      <div class="muted">판매 페이지나 기사에서 확인한 사실만 적어 주세요. 대본은 이 두 칸에 적힌 내용만 사연·숫자로 써요.</div></div>
     <div class="card mt"><div class="row"><h2>목소리</h2><span class="sp"></span><span class="muted">▶를 누르면 이 상품 문장으로 들어 볼 수 있어요</span></div>
       <div class="grid auto">${Object.entries(STATUS.voices).map(([k, [v, r, pt]]) =>
         `<div class="choice ${k === W.voice ? 'on' : ''}" data-v="${k}"><div class="row"><b class="sp">${k === 'host2' ? '⭐ ' : ''}${esc(k)}</b>
@@ -246,7 +256,15 @@ async function step2(body, p, go) {
     catch (e) { fail(e); } finally { b.textContent = '▶'; }
   });
   $('#ai').onchange = e => W.ai = e.target.checked;
+  const storyWarn = () => {
+    const w = $('#storywarn'); if (!w) return;
+    const miss = W.form === 'story' && (!(p.story || '').trim() || !(p.numbers || []).length);
+    w.classList.toggle('hidden', !miss);
+  };
+  body.querySelectorAll('[data-f]').forEach(el => el.addEventListener('click', storyWarn)); storyWarn();
   $('#next').onclick = async () => {
+    if (W.form === 'story' && (!(p.story || '').trim() || !(p.numbers || []).length))
+      return toast('발명 이야기형은 ① 상품에서 "만든 사연·배경"과 "놀라운 숫자"를 먼저 채워 주세요');
     try { await api(`/api/products/${encodeURIComponent(W.slug)}/script`, { json: { form: W.form, ai: W.ai } }); go(3); } catch (e) { fail(e); }
   };
 }

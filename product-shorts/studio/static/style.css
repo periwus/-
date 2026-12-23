@@ -165,3 +165,5 @@ table.t th { color: var(--sub); font-weight: 600; font-size: 12px; }
 }
 .btn { white-space: nowrap; }
 table.t td:first-child { white-space: nowrap; }
+details summary { cursor: pointer; padding: 10px 0; }
+.g3:has(> .choice) { grid-template-columns: repeat(2, 1fr); }

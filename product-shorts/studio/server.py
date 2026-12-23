@@ -15,6 +15,7 @@ import time
 import traceback
 import types
 import uuid
+from urllib.parse import quote
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -23,7 +24,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from shortsmaker import fonts, research, threads, tts, youtube
-from shortsmaker.pipeline import make_short, slug
+from shortsmaker.pipeline import OWN_VOICE_DIR, OWN_VOICE_EXT, make_short, slug
 from shortsmaker.product import _num, from_dict, from_url
 from shortsmaker.script import FORMS, Script, make_script, polish
 
@@ -549,3 +550,50 @@ def research_unsave(vid: str):
 def research_export():
     return Response(research.export_csv(), media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": "attachment; filename=research_candidates.csv"})
+
+
+# ------------------------------------------------------------------ 직접 녹음한 목소리 (브루 등)
+def _voice_dir(s: str) -> Path:
+    return OUT / s / OWN_VOICE_DIR
+
+
+def _voice_list(s: str) -> list[dict]:
+    d = _voice_dir(s)
+    out = []
+    for f in sorted(d.glob("*")) if d.exists() else []:
+        if f.suffix.lower() in OWN_VOICE_EXT and f.stem.isdigit():
+            out.append({"n": int(f.stem), "name": f.name, "dur": round(tts.probe_duration(f), 1),
+                        "url": f"/media/out/{quote(s)}/{quote(OWN_VOICE_DIR)}/{quote(f.name)}?t={int(f.stat().st_mtime)}"})
+    return out
+
+
+@app.get("/api/products/{s}/voices")
+def voices_list(s: str):
+    return _voice_list(s)
+
+
+@app.post("/api/products/{s}/voices")
+async def voices_add(s: str, files: list[UploadFile] = File(...), scene: int = Form(0)):
+    """scene=N이면 그 장면에 한 개, 0이면 파일 이름 순서대로 01, 02…에 넣는다."""
+    d = _voice_dir(s)
+    d.mkdir(parents=True, exist_ok=True)
+    files = sorted(files, key=lambda f: f.filename or "")
+    start = scene if scene > 0 else 1
+    for k, f in enumerate(files[:1] if scene > 0 else files):
+        ext = Path(f.filename or "").suffix.lower()
+        if ext not in OWN_VOICE_EXT:
+            raise HTTPException(400, f"{f.filename}: wav, mp3, m4a 파일만 올릴 수 있어요")
+        n = start + k
+        for old in d.glob(f"{n:02d}.*"):
+            old.unlink()
+        (d / f"{n:02d}{ext}").write_bytes(await f.read())
+    return _voice_list(s)
+
+
+@app.delete("/api/products/{s}/voices")
+def voices_clear(s: str, n: int = 0):
+    d = _voice_dir(s)
+    for f in (d.glob(f"{n:02d}.*") if n else d.glob("*")) if d.exists() else []:
+        if f.suffix.lower() in OWN_VOICE_EXT:
+            f.unlink()
+    return _voice_list(s)

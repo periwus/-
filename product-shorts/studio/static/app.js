@@ -290,7 +290,11 @@ async function step3(body, p, go) {
                  ...p.image_urls.map((u, i) => ({ kind: 'image', url: u, label: `📷 사진 ${i + 1} · ${u.split('/').pop()}` }))];
   body.innerHTML = `<div class="card"><label class="f"><span>영상 제목</span><input class="in" id="title" value="${esc(sc.title)}"></label>
       <div class="row"><span class="muted sp">**강조**는 노란 글씨, ~~취소선~~은 할인 전 가격, 첫 줄을 [소제목]으로 쓰면 작은 빨간 스티커가 돼요. 장면마다 보여 줄 영상·사진과 시작 초를 고를 수 있어요.</span>
-      <button class="btn sm" id="regen">🔄 대본 새로 만들기</button></div></div>
+      <button class="btn sm" id="regen">🔄 대본 새로 만들기</button></div>
+      <div class="row mt" style="gap:8px;border-top:1px solid var(--line,#eee);padding-top:12px">
+        <span class="muted sp">🎙️ <b>직접 녹음한 목소리</b> (브루 등): 파일 이름 순서대로 1, 2, 3… 장면에 들어가요. 녹음이 있는 장면은 그 목소리를 쓰고, 없는 장면만 AI 목소리로 읽어요.</span>
+        <label class="btn sm">📂 녹음 한꺼번에 올리기<input type="file" id="vall" accept=".wav,.mp3,.m4a,audio/*" multiple hidden></label>
+        <button class="btn sm" id="vclear">녹음 모두 지우기</button></div></div>
     <div id="scenes"></div>
     <div class="row mt"><button class="btn" data-back>← 이전</button><span class="sp"></span>
       <button class="btn" id="savesc">💾 저장</button><button class="btn p big" id="next">저장하고 영상 만들기 →</button></div>`;
@@ -299,6 +303,9 @@ async function step3(body, p, go) {
       <div><div class="row"><div class="k">${i + 1}. ${KIND[s.kind] || s.kind}</div><span class="sp"></span><label class="muted"><input type="checkbox" class="drop-s"> 이 장면 빼기</label></div>
         ${s.drama >= 0 ? `<p class="muted">드라마 클립 ${s.drama + 1}번의 원래 대사 소리를 써요.</p>` :
       `<label class="f"><span>나레이션 (읽어 줄 말)</span><textarea class="in nar" rows="2">${esc(s.narration)}</textarea></label>`}
+        ${s.drama >= 0 ? '' : `<div class="row vrow" style="gap:8px;margin:-4px 0 8px"><span class="muted vinfo">🎙️ 녹음 없음 · AI 목소리</span><span class="sp"></span>
+          <label class="btn sm">녹음 올리기<input type="file" class="vone" accept=".wav,.mp3,.m4a,audio/*" hidden></label>
+          <button class="btn sm vdel hidden">빼기</button></div>`}
         <label class="f"><span>화면 자막</span><textarea class="in capi" rows="2">${esc(s.caption)}</textarea></label>
         ${s.drama >= 0 || !media.length ? '' : `<div class="grid" style="grid-template-columns:2fr 1fr;gap:10px">
           <label class="f"><span>보여 줄 소재</span><select class="in msel">${media.map((m, k) =>
@@ -306,6 +313,26 @@ async function step3(body, p, go) {
           <label class="f mstart-wrap"><span>시작 초 <span class="hint">비우면 이어서</span></span>
             <input class="in mstart" type="number" min="0" step="0.5" value="${s.start >= 0 ? s.start : ''}"></label></div>`}</div>
       <div class="cap-prev" style="background-image:url('${esc(bg)}')"><video muted playsinline preload="metadata" class="hidden"></video><div class="cap">${capHtml(s.caption)}</div></div></div>`).join('');
+  // 직접 녹음: 장면 번호(1부터) = 저장된 대본의 장면 순서
+  const vurl = `/api/products/${encodeURIComponent(W.slug)}/voices`;
+  const drawVoices = list => box.querySelectorAll('.scene').forEach(el => {
+    const row = $('.vrow', el); if (!row) return;
+    const v = list.find(x => x.n === +el.dataset.i + 1);
+    $('.vinfo', row).innerHTML = v ? `🎙️ <b>${esc(v.name)}</b> (${v.dur}초) <audio controls preload="none" src="${esc(v.url)}" style="height:30px;vertical-align:middle"></audio>` : '🎙️ 녹음 없음 · AI 목소리';
+    $('.vdel', row).classList.toggle('hidden', !v);
+  });
+  const upVoices = async (files, scene = 0) => {
+    const fd = new FormData(); [...files].forEach(f => fd.append('files', f)); fd.append('scene', scene);
+    try { drawVoices(await api(vurl, { method: 'POST', body: fd })); toast('녹음을 넣었어요'); } catch (e) { fail(e); }
+  };
+  $('#vall').onchange = e => upVoices(e.target.files);
+  $('#vclear').onclick = async () => { if (confirm('올린 녹음을 모두 지울까요?')) drawVoices(await api(vurl, { method: 'DELETE' })); };
+  box.querySelectorAll('.scene').forEach(el => {
+    const one = $('.vone', el); if (!one) return;
+    one.onchange = e => upVoices(e.target.files, +el.dataset.i + 1);
+    $('.vdel', el).onclick = async () => drawVoices(await api(`${vurl}?n=${+el.dataset.i + 1}`, { method: 'DELETE' }));
+  });
+  api(vurl).then(drawVoices).catch(() => {});
   box.querySelectorAll('.capi').forEach(t => t.oninput = () => { $('.cap', t.closest('.scene')).innerHTML = capHtml(t.value); });
   // 소재·시작 초를 바꾸면 미리보기도 그 화면으로
   const syncPrev = el => {

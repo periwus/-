@@ -88,6 +88,19 @@ def upload_text(p: Product, s: Script) -> str:
     return "\n".join(lines) + "\n"
 
 
+OWN_VOICE_DIR = "브루목소리"
+OWN_VOICE_EXT = (".wav", ".mp3", ".m4a")
+
+
+def own_voice(out: Path, i: int) -> Path | None:
+    """장면 i(0부터)의 직접 녹음 파일: <결과 폴더>/브루목소리/01.wav|.mp3|.m4a"""
+    for ext in OWN_VOICE_EXT:
+        f = out / OWN_VOICE_DIR / f"{i + 1:02d}{ext}"
+        if f.exists():
+            return f
+    return None
+
+
 def make_short(p: Product, out_root: Path, font: str, *, ai="auto", model="claude-opus-5-5", style="",
                voice="host2", rate=None, pitch=None, tts_engine="edge", bgm: Path | None = None,
                bgm_volume=0.12, script_file: Path | None = None, clip_volume: float = 0.0) -> Path:
@@ -162,8 +175,13 @@ def make_short(p: Product, out_root: Path, font: str, *, ai="auto", model="claud
         ov = work / f"overlay_{i}.png"
         layer.save(ov)
 
-        # 음성
-        audio, dur, ok = tts.synth(sc.narration, work / f"voice_{i}.mp3", voice, rate, tts_engine, pitch)
+        # 음성: 브루목소리/01.wav 처럼 직접 녹음한 파일이 있으면 그걸 쓴다 (장면 번호 = 01부터)
+        own = own_voice(out, i)
+        if own:
+            audio, dur, ok = own, tts.probe_duration(own), True
+            print(f"    (직접 녹음 {own.name} 사용)")
+        else:
+            audio, dur, ok = tts.synth(sc.narration, work / f"voice_{i}.mp3", voice, rate, tts_engine, pitch)
         voiced &= ok
         dur += 0.25  # 장면 사이 숨 고르기
         part = work / f"scene_{i}.mp4"

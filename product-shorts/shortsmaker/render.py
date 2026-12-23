@@ -279,26 +279,26 @@ def caption_png(text: str, font_path: str, size: int, y_center: int, box: bool =
     return layer
 
 
-def tag_png(text: str, font_path: str) -> Image.Image:
-    """화면 위쪽 작은 안내 꼬리표 (예: AI 연출 장면)."""
+def tag_png(text: str, font_path: str, y: int = 150) -> Image.Image:
+    """화면 위쪽 작은 안내 꼬리표 (예: 광고, AI 연출 장면). y: 위쪽 끝 위치."""
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     font = ImageFont.truetype(font_path, 38)
     tw = font.getlength(text)
     d = ImageDraw.Draw(layer)
-    d.rounded_rectangle([40, 150, 40 + tw + 44, 214], 30, fill=(0, 0, 0, 130))
-    d.text((62, 160), text, font=font, fill=(235, 235, 235))
+    d.rounded_rectangle([40, y, 40 + tw + 44, y + 64], 30, fill=(0, 0, 0, 130))
+    d.text((62, y + 10), text, font=font, fill=(235, 235, 235))
     return layer
 
 
-def badge_png(text: str, font_path: str) -> Image.Image:
+def badge_png(text: str, font_path: str, y: int = 150) -> Image.Image:
     """상단 고정 배지 (예: 상품명/할인율)."""
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     font = ImageFont.truetype(font_path, 54)
     tw = font.getlength(text)
     d = ImageDraw.Draw(layer)
     x0 = (W - tw) / 2 - 36
-    d.rounded_rectangle([x0, 150, x0 + tw + 72, 250], 50, fill=(232, 38, 43, 240))
-    d.text(((W - tw) / 2, 164), text, font=font, fill=WHITE)
+    d.rounded_rectangle([x0, y, x0 + tw + 72, y + 100], 50, fill=(232, 38, 43, 240))
+    d.text(((W - tw) / 2, y + 14), text, font=font, fill=WHITE)
     return layer
 
 

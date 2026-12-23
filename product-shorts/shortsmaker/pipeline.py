@@ -124,7 +124,9 @@ def make_short(p: Product, out_root: Path, font: str, *, ai="auto", model="claud
             layer = Image.new("RGBA", (render.W, render.H), (0, 0, 0, 0))
             if sc.caption:
                 layer.alpha_composite(render.caption_png(sc.caption, font, 70 if i else 80, 1540))
-            layer.alpha_composite(render.tag_png("AI 연출 장면", font))
+            if p.is_affiliate:   # 광고 표시는 드라마 장면에도 (영상 처음부터 끝까지 보이게)
+                layer.alpha_composite(render.tag_png("광고", font))
+            layer.alpha_composite(render.tag_png("AI 연출 장면", font, 224 if p.is_affiliate else 150))
             ov = work / f"overlay_{i}.png"
             layer.save(ov)
             end = (p.drama[sc.drama].get("end") if sc.drama < len(p.drama) else None)
@@ -154,7 +156,9 @@ def make_short(p: Product, out_root: Path, font: str, *, ai="auto", model="claud
         else:
             layer.alpha_composite(render.caption_png(sc.caption, font, 76, 1480))
         if badge_text and sc.kind != "hook":
-            layer.alpha_composite(render.badge_png(badge_text, font))
+            layer.alpha_composite(render.badge_png(badge_text, font, 232 if p.is_affiliate else 150))
+        if p.is_affiliate:   # 왼쪽 위 작은 '광고' 표시 (공정위 추천·보증 표시)
+            layer.alpha_composite(render.tag_png("광고", font))
         ov = work / f"overlay_{i}.png"
         layer.save(ov)
 

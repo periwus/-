@@ -254,7 +254,12 @@ async function step2(body, p, go) {
     <div class="card mt"><label class="row"><input type="checkbox" id="ai" ${W.ai ? 'checked' : ''}> <b>Claude로 대본 쓰기</b>
       <span class="muted">ANTHROPIC_API_KEY가 있을 때만 (유료). 끄면 무료 템플릿으로 써요.</span></label></div>
     <div class="row mt"><button class="btn" data-back>← 이전</button><span class="sp"></span><button class="btn p big" id="next">다음: 대본 →</button></div>`;
-  body.querySelectorAll('[data-f]').forEach(el => el.onclick = () => { W.form = el.dataset.f; body.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === el)); });
+  body.querySelectorAll('[data-f]').forEach(el => el.onclick = () => {
+    W.form = el.dataset.f; body.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === el));
+    // 친구 말투형은 friend 목소리(+20%, 원래 톤)가 기본. 다른 형식으로 돌아가면 host2로.
+    const v = W.form === 'friend' ? 'friend' : (W.voice === 'friend' ? 'host2' : W.voice);
+    if (v !== W.voice && body.querySelector(`[data-v="${v}"]`)) { W.voice = v; body.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x.dataset.v === v)); toast(`목소리를 ${v}(으)로 바꿨어요`); }
+  });
   body.querySelectorAll('[data-v]').forEach(el => el.onclick = e => { if (e.target.dataset.play) return; W.voice = el.dataset.v; body.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === el)); });
   body.querySelectorAll('[data-play]').forEach(b => b.onclick = async () => {
     b.textContent = '…';

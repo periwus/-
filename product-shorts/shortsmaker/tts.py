@@ -21,6 +21,7 @@ PRESETS = {
     "host_m":      ("ko-KR-InJoonNeural", "+18%", "+4Hz"),    # 남성 쇼호스트
     "host_hyunsu": ("ko-KR-HyunsuMultilingualNeural", "+15%", "+2Hz"),
     "calm":        ("ko-KR-SunHiNeural", "+12%", "+0Hz"),     # 예전 기본 (차분함)
+    "friend":      ("ko-KR-SunHiNeural", "+20%", "+0Hz"),     # 친구 말투형 기본: 덜 빠르고 원래 톤이라 발음이 또렷함
     # 다국어 음성: 한국어도 읽고 억양이 풍부한 편이지만 발음이 어색할 수 있음 (실험용)
     "ava":         ("en-US-AvaMultilingualNeural", "+12%", "+0Hz"),
     "andrew":      ("en-US-AndrewMultilingualNeural", "+12%", "+0Hz"),

@@ -123,8 +123,7 @@ def make_short(p: Product, out_root: Path, font: str, *, ai="auto", model="claud
             m.cursor = 0.0
             layer = Image.new("RGBA", (render.W, render.H), (0, 0, 0, 0))
             if sc.caption:
-                layer.alpha_composite(render.caption_png(sc.caption, font, 70 if i else 80, 1540,
-                                                         style="hook" if i == 0 else "light"))
+                layer.alpha_composite(render.caption_png(sc.caption, font, 70 if i else 80, 1540))
             layer.alpha_composite(render.tag_png("AI 연출 장면", font))
             ov = work / f"overlay_{i}.png"
             layer.save(ov)
@@ -145,7 +144,7 @@ def make_short(p: Product, out_root: Path, font: str, *, ai="auto", model="claud
         # 자막 레이어
         layer = Image.new("RGBA", (render.W, render.H), (0, 0, 0, 0))
         if sc.kind == "hook":
-            layer.alpha_composite(render.caption_png(sc.caption, font, 92, 1430, style="hook"))
+            layer.alpha_composite(render.caption_png(sc.caption, font, 96, 1430))
         elif sc.kind == "price":
             many = sc.caption.count("\n") >= 2  # 드라마 모드처럼 3줄 이상이면 작게, 아래로
             layer.alpha_composite(render.caption_png(sc.caption, font, 66 if many else 92, 1530 if many else 1450))

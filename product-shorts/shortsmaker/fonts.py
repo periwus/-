@@ -9,7 +9,11 @@ import requests
 CACHE_DIR = Path(os.environ.get("SHORTS_CACHE", Path.home() / ".cache" / "product-shorts"))
 
 # 굵은 디스플레이 폰트(쇼츠 자막용). OFL 라이선스로 상업적 사용 가능.
+# 1순위: 저장소에 들어 있는 Pretendard ExtraBold (OFL, fonts/Pretendard-LICENSE.txt)
+LOCAL_FONTS = [Path(__file__).resolve().parent.parent / "fonts" / "Pretendard-ExtraBold.otf"]
+
 DOWNLOADS = {
+    "Pretendard-ExtraBold.otf": "https://raw.githubusercontent.com/orioncactus/pretendard/main/packages/pretendard/dist/public/static/Pretendard-ExtraBold.otf",
     "BlackHanSans-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/blackhansans/BlackHanSans-Regular.ttf",
 }
 
@@ -43,6 +47,9 @@ def find_font(user_font: str | None = None) -> str:
         if not Path(user_font).exists():
             raise FileNotFoundError(f"폰트 파일이 없습니다: {user_font}")
         return user_font
+    for f in LOCAL_FONTS:
+        if f.exists() and f.stat().st_size > 10_000:
+            return str(f)
     for name, url in DOWNLOADS.items():
         p = _download(name, url)
         if p:

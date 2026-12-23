@@ -137,6 +137,8 @@ STYLES = {
     "light": ((255, 255, 255, 240), (30, 30, 34), (232, 38, 43), (150, 150, 150)),
     "hook":  ((255, 216, 77, 245), (30, 30, 34), (220, 30, 36), (120, 110, 90)),
     "dark":  ((0, 0, 0, 150), WHITE, YELLOW, GRAY),          # 예전 스타일
+    # 기본: 상자 없이 흰 글씨 + 검은 테두리 + 아래로 번진 그림자, 강조는 노랑
+    "outline": (None, WHITE, (255, 214, 0), GRAY),
 }
 
 
@@ -199,7 +201,7 @@ def clean_caption(text: str) -> str:
 
 
 def caption_png(text: str, font_path: str, size: int, y_center: int, box: bool = True,
-                style: str = "light") -> Image.Image:
+                style: str = "outline") -> Image.Image:
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     font = ImageFont.truetype(font_path, size)
     text = clean_caption(text)
@@ -208,6 +210,9 @@ def caption_png(text: str, font_path: str, size: int, y_center: int, box: bool =
     total = lh * len(lines)
     y = y_center - total // 2
     box_color = STYLES[style][0]
+    outline = style == "outline"
+    if outline:
+        box = False
     if box and lines:
         widths = [font.getlength("".join(s for s, _, _ in _segments(l, style))) for l in lines]
         bw = max(widths) + 90
@@ -219,7 +224,18 @@ def caption_png(text: str, font_path: str, size: int, y_center: int, box: bool =
             layer.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
         ImageDraw.Draw(layer).rounded_rectangle(rect, 34, fill=box_color)
     d = ImageDraw.Draw(layer)
-    stroke = max(4, size // 12) if style == "dark" else 0
+    stroke = max(6, size // 9) if outline else max(4, size // 12) if style == "dark" else 0
+    if outline and lines:  # 아래로 살짝 번진 검은 그림자
+        sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        sd, sy, off = ImageDraw.Draw(sh), y, max(4, size // 14)
+        for ln in lines:
+            segs = list(_segments(ln, style))
+            sx = (W - sum(font.getlength(s) for s, _, _ in segs)) / 2
+            for s, _, _ in segs:
+                sd.text((sx, sy + off), s, font=font, fill=(0, 0, 0, 170), stroke_width=stroke, stroke_fill=(0, 0, 0, 170))
+                sx += font.getlength(s)
+            sy += lh
+        layer.alpha_composite(sh.filter(ImageFilter.GaussianBlur(max(3, size // 12))))
     for ln in lines:
         segs = list(_segments(ln, style))
         lw = sum(font.getlength(s) for s, _, _ in segs)

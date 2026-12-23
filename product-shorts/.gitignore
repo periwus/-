@@ -9,3 +9,4 @@ output_test/
 output_voice_test/
 threads_token.json
 threads_queue.json
+_backup_*/

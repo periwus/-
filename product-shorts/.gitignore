@@ -10,3 +10,5 @@ output_voice_test/
 threads_token.json
 threads_queue.json
 _backup_*/
+youtube_api_key.txt
+research_saved.json

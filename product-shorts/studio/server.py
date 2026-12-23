@@ -18,11 +18,11 @@ import uuid
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from shortsmaker import fonts, threads, tts, youtube
+from shortsmaker import fonts, research, threads, tts, youtube
 from shortsmaker.pipeline import make_short, slug
 from shortsmaker.product import _num, from_dict, from_url
 from shortsmaker.script import FORMS, Script, make_script, polish
@@ -108,6 +108,11 @@ def pfile(s: str) -> Path:
     return f
 
 
+def product_jsons() -> list[Path]:
+    """my/의 상품 파일 (이름이 _로 시작하는 파일은 상품이 아님)."""
+    return [f for f in MY.glob("*.json") if not f.name.startswith("_")]
+
+
 def load_raw(s: str) -> dict:
     return json.loads(pfile(s).read_text(encoding="utf-8"))
 
@@ -145,7 +150,7 @@ def status():
         font_ok = True
     except Exception:
         font_ok = False
-    prods = [product_summary(f) for f in MY.glob("*.json")]
+    prods = [product_summary(f) for f in product_jsons()]
     return {
         "ffmpeg": shutil.which("ffmpeg") is not None, "font": font_ok,
         "client_secret": (ROOT / "client_secret.json").exists(), "token": (ROOT / "token.json").exists(),
@@ -174,7 +179,7 @@ class ProductIn(BaseModel):
 
 @app.get("/api/products")
 def products():
-    return sorted((product_summary(f) for f in MY.glob("*.json")), key=lambda p: -p["updated"])
+    return sorted((product_summary(f) for f in product_jsons()), key=lambda p: -p["updated"])
 
 
 @app.get("/api/products/{s}")
@@ -375,7 +380,7 @@ def voice_sample(r: VoiceReq):
 @app.get("/api/links")
 def links():
     rows = []
-    for f in MY.glob("*.json"):
+    for f in product_jsons():
         r = json.loads(f.read_text(encoding="utf-8"))
         lk = r.get("link", "")
         rows.append({"no": str(r.get("link_no", "")), "name": r.get("name", ""), "link": lk, "slug": f.stem,
@@ -491,3 +496,56 @@ def threads_cancel(item_id: str):
         q = [it for it in q if not (it["id"] == item_id and it["status"] == "waiting")]
         _save_queue(q)
     return {"ok": True}
+
+
+# ------------------------------------------------------------------ 상품 리서치
+@app.get("/api/research/meta")
+def research_meta():
+    return {"has_key": bool(research.load_key()), "quick": research.QUICK, "saved": len(research.saved())}
+
+
+class KeyIn(BaseModel):
+    key: str
+
+
+@app.post("/api/research/key")
+def research_key(k: KeyIn):
+    if len(k.key.strip()) < 20:
+        raise HTTPException(400, "API 키가 너무 짧아요. Google Cloud 콘솔에서 복사한 값을 그대로 붙여넣어 주세요.")
+    research.save_key(k.key)
+    return {"has_key": True}
+
+
+@app.get("/api/research")
+def research_search(q: str, days: int = 30, shorts: bool = True, fresh: bool = False):
+    try:
+        return research.search(q, days=days, shorts_only=shorts, use_cache=not fresh)
+    except research.ResearchError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/research/saved")
+def research_saved():
+    return research.saved()
+
+
+class SaveIn(BaseModel):
+    video: dict
+    product: str = ""
+    note: str = ""
+
+
+@app.post("/api/research/saved")
+def research_save(r: SaveIn):
+    return research.save_candidate(r.video, r.product, r.note)
+
+
+@app.delete("/api/research/saved/{vid}")
+def research_unsave(vid: str):
+    return research.remove_candidate(vid)
+
+
+@app.get("/api/research/export")
+def research_export():
+    return Response(research.export_csv(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": "attachment; filename=research_candidates.csv"})

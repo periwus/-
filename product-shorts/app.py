@@ -43,7 +43,7 @@ def get_font():
 
 
 def product_files() -> list[Path]:
-    return sorted(MY.glob("*.json"))
+    return sorted(f for f in MY.glob("*.json") if not f.name.startswith("_"))
 
 
 def load_raw(p: Path) -> dict:

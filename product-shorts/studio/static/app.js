@@ -68,7 +68,7 @@ async function doRoute() {
   view.innerHTML = '<div class="empty">불러오는 중…</div>';
   try {
     STATUS = await api('/api/status');
-    const fn = { home, create, products, library, voices, links, settings }[r] || home;
+    const fn = { home, create, products, library, voices, links, settings, research }[r] || home;
     await fn(...parts.slice(1));
   } catch (e) { view.innerHTML = `<div class="card empty">⚠️ ${esc(e.message)}</div>`; }
   window.scrollTo(0, 0);
@@ -542,4 +542,133 @@ async function threadsSettings() {
         <td>${q.status === 'waiting' ? `<button class="btn sm" data-cancel="${q.id}">취소</button>` : (q.error ? `<span class="muted">${esc(q.error)}</span>` : '')}</td></tr>`).join('')}</table>`
       : '<p class="muted">예약된 글이 없어요.</p>'}
       <p class="muted mt">같은 글을 여러 계정으로 돌리거나 링크 글을 몰아서 올리면 스팸으로 제한될 수 있어요. 3시간 이상 간격을 권해요.</p></div></div>`;
+}
+
+
+// ---------------------------------------------------------------- 🔍 상품 리서치 (썸네일 지도)
+const R = { q: '', days: 30, shorts: true, size: 'all', y: 'ratio', tab: 'map', data: null, zoom: 1, pick: null };
+const GRADE_C = { Great: '#16a34a', Good: '#65a30d', Normal: '#94a3b8', Bad: '#f59e0b', Worst: '#ef4444', '-': '#cbd5e1' };
+const fmtN = n => n == null ? '–' : n >= 1e8 ? (n / 1e8).toFixed(1) + '억' : n >= 1e4 ? (n / 1e4 >= 100 ? Math.round(n / 1e4) : (n / 1e4).toFixed(1)) + '만' : n.toLocaleString();
+const SIZES = { all: ['모든 채널', () => true], k1: ['구독 1천 이상', s => s >= 1e3], k10: ['구독 1만 이상', s => s >= 1e4],
+  le100k: ['구독 10만 이하', s => s != null && s <= 1e5], le10k: ['구독 1만 이하', s => s != null && s <= 1e4] };
+
+async function research() {
+  crumb('상품 리서치');
+  const M = await api('/api/research/meta');
+  const seg = (name, opts, cur) => `<div class="seg">${opts.map(([v, l]) => `<button class="${String(v) === String(cur) ? 'on' : ''}" data-${name}="${v}">${l}</button>`).join('')}</div>`;
+  view.innerHTML = `<h1>🔍 상품 리서치</h1>
+    <p class="lead">유튜브에서 <b>구독자 수보다 많이 본</b> 상품 쇼츠를 찾아, 잘 팔릴 상품을 고르세요. 오른쪽 위로 갈수록 작은 채널에서 크게 터진 영상이에요.</p>
+    ${M.has_key ? '' : `<div class="card" style="background:var(--yellow-l);margin-bottom:16px"><h2>유튜브 API 키가 필요해요 (처음 한 번)</h2>
+      <ol class="muted" style="line-height:1.8;padding-left:18px;margin:0 0 10px">
+        <li>Google Cloud 콘솔(업로드용으로 만든 프로젝트) → API 및 서비스 → <b>사용자 인증 정보</b></li>
+        <li><b>사용자 인증 정보 만들기 → API 키</b> → 만든 키를 복사 (키 제한에서 YouTube Data API v3만 허용하면 더 안전해요)</li></ol>
+      <div class="row"><input class="in sp" id="rkey" type="password" placeholder="AIza..."><button class="btn dark" id="rkeysave">저장</button></div>
+      <p class="muted">이 PC의 youtube_api_key.txt에만 저장돼요.</p></div>`}
+    <div class="card"><div class="row"><input class="in sp" id="rq" placeholder="유튜브에서 키워드 찾기 (예: 겨울 꿀템)" value="${esc(R.q)}">
+      <button class="btn p" id="rgo">찾기</button></div>
+      <div class="row mt" style="gap:8px"><span class="muted">쇼핑 쇼츠 빠른 검색</span>
+        ${M.quick.map(k => `<button class="btn sm chip" data-q="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+      <div class="row mt" style="gap:10px">
+        ${seg('days', [[7, '7일'], [14, '14일'], [30, '30일'], [90, '90일']], R.days)}
+        ${seg('shorts', [[true, '쇼츠'], [false, '전체']], R.shorts)}
+        ${seg('size', Object.entries(SIZES).map(([k, [l]]) => [k, l]), R.size)}
+        ${seg('y', [['ratio', '구독자 대비'], ['views', '조회수']], R.y)}</div>
+      <p class="muted" style="margin:10px 0 0">검색 1번에 유튜브 API 사용량 약 100유닛 (기본 하루 10,000유닛). 같은 검색은 6시간 동안 저장해 다시 써요.</p></div>
+    <div id="rbody" class="mt"></div>`;
+  if ($('#rkeysave')) $('#rkeysave').onclick = async () => { try { await api('/api/research/key', { json: { key: $('#rkey').value } }); toast('API 키를 저장했어요'); route(); } catch (e) { fail(e); } };
+  const go = async (fresh) => {
+    R.q = $('#rq').value.trim(); if (!R.q) return toast('검색어를 넣어 주세요');
+    $('#rbody').innerHTML = '<div class="card empty">찾는 중… (10초 안팎)</div>';
+    try { R.data = await api(`/api/research?q=${encodeURIComponent(R.q)}&days=${R.days}&shorts=${R.shorts}${fresh ? '&fresh=true' : ''}`); drawResearch(M); }
+    catch (e) { $('#rbody').innerHTML = `<div class="card empty">⚠️ ${esc(e.message)}</div>`; }
+  };
+  $('#rgo').onclick = () => go(false);
+  $('#rq').onkeydown = e => { if (e.key === 'Enter') go(false); };
+  view.querySelectorAll('.chip').forEach(b => b.onclick = () => { $('#rq').value = b.dataset.q; go(false); });
+  view.querySelectorAll('[data-days],[data-shorts]').forEach(b => b.onclick = () => {
+    if (b.dataset.days) R.days = +b.dataset.days; if (b.dataset.shorts) R.shorts = b.dataset.shorts === 'true';
+    b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); if (R.q) go(false);
+  });
+  view.querySelectorAll('[data-size],[data-y]').forEach(b => b.onclick = () => {
+    if (b.dataset.size) R.size = b.dataset.size; if (b.dataset.y) R.y = b.dataset.y;
+    b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawResearch(M);
+  });
+  if (R.data || R.tab === 'saved') drawResearch(M); else $('#rbody').innerHTML = `<div class="card empty">키워드를 넣거나 빠른 검색을 눌러 보세요.${M.saved ? ` 저장한 후보 ${M.saved}개는 <a href="#" id="toSaved"><u>여기</u></a>.` : ''}</div>`;
+  if ($('#toSaved')) $('#toSaved').onclick = e => { e.preventDefault(); R.tab = 'saved'; drawResearch(M); };
+}
+
+async function drawResearch(M) {
+  const box = $('#rbody'); if (!box) return;
+  const vids = (R.data ? R.data.videos : []).filter(v => SIZES[R.size][1](v.subs));
+  const savedList = await api('/api/research/saved');
+  const tabs = `<div class="row" style="gap:6px;margin-bottom:12px">${[['map', '썸네일 지도'], ['list', '목록'], ['saved', `저장한 후보 (${savedList.length})`]].map(([k, l]) =>
+    `<button class="btn sm ${R.tab === k ? 'dark' : ''}" data-tab="${k}">${l}</button>`).join('')}
+    <span class="sp"></span>${R.tab === 'map' ? `<span class="muted">썸네일 크기</span><input type="range" id="rzoom" min="0.6" max="2" step="0.1" value="${R.zoom}">` : ''}
+    ${R.data && R.tab !== 'saved' ? `<button class="btn sm" id="rfresh">↻ 새로 받기</button>` : ''}</div>`;
+  const summary = R.data && R.tab !== 'saved' ? `<h2 style="margin:0 0 10px">'${esc(R.data.q)}' ${vids.length}개 중 <span style="color:var(--red)">${vids.filter(v => (v.ratio || 0) >= 1).length}개</span>가 구독자 수보다 많이 봤어요
+    ${R.data.cached ? '<span class="badge b-draft">저장된 결과</span>' : ''}</h2>` : '';
+  let content = '';
+  if (R.tab === 'map') content = `<div class="card" style="padding:14px"><div id="rmap" class="rmap"></div></div>`;
+  else if (R.tab === 'list') content = `<div class="card" style="overflow-x:auto"><table class="t"><tr><th></th><th>제목</th><th>채널·구독자</th><th>조회수</th><th>구독자 대비</th><th>올린 날</th><th></th></tr>
+    ${vids.map((v, i) => `<tr><td><img src="${esc(v.thumb)}" style="width:96px;border-radius:8px"></td>
+      <td style="max-width:360px"><a href="${esc(v.url)}" target="_blank"><b>${esc(v.title)}</b></a></td>
+      <td class="muted">${esc(v.channel)}<br>${fmtN(v.subs)}</td><td><b>${fmtN(v.views)}</b></td>
+      <td><span class="badge" style="background:${GRADE_C[v.grade]}22;color:${GRADE_C[v.grade]}">${v.ratio != null ? 'x' + v.ratio : '비공개'} · ${v.grade}</span></td>
+      <td class="muted">${v.published.slice(0, 10)}</td><td><button class="btn sm" data-save="${i}">후보 저장</button></td></tr>`).join('')}</table></div>`;
+  else content = savedList.length ? `<div class="row" style="margin-bottom:10px"><span class="muted sp">어사이드 조사 양식(research_template.csv) 열에 맞춰 내보내요. 상품키워드와 쿠팡 정보만 채우면 돼요.</span>
+      <a class="btn sm dark" href="/api/research/export">⬇️ CSV로 내보내기</a></div>
+    <div class="grid auto">${savedList.map(x => `<div class="card pcard"><a href="${esc(x.url)}" target="_blank"><div class="img" style="aspect-ratio:16/9;background-image:url('${esc(x.thumb)}')">
+      <span class="badge" style="background:${GRADE_C[x.grade]};color:#fff">x${x.ratio ?? '–'}</span></div></a>
+      <div class="body"><div class="name">${esc(x.product || '(상품 미정)')}</div><div class="muted" style="font-size:12px">${esc(x.title)}</div>
+      <div class="muted">${fmtN(x.views)}회 · 구독 ${fmtN(x.subs)}</div>${x.note ? `<div class="muted">📝 ${esc(x.note)}</div>` : ''}
+      <button class="btn sm mt" data-unsave="${esc(x.id)}">빼기</button></div></div>`).join('')}</div>`
+    : '<div class="card empty">아직 저장한 후보가 없어요. 지도나 목록에서 영상을 눌러 "후보 저장"을 하세요.</div>';
+  box.innerHTML = summary + tabs + content + '<div id="rpop"></div>';
+  box.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { R.tab = b.dataset.tab; drawResearch(M); });
+  if ($('#rfresh')) $('#rfresh').onclick = async () => { R.data = await api(`/api/research?q=${encodeURIComponent(R.data.q)}&days=${R.days}&shorts=${R.shorts}&fresh=true`).catch(e => (fail(e), R.data)); drawResearch(M); };
+  box.querySelectorAll('[data-save]').forEach(b => b.onclick = () => openPick(vids[+b.dataset.save], M));
+  box.querySelectorAll('[data-unsave]').forEach(b => b.onclick = async () => { await api('/api/research/saved/' + b.dataset.unsave, { method: 'DELETE' }); drawResearch(M); });
+  if (R.tab === 'map') { drawMap(vids, M); $('#rzoom').oninput = e => { R.zoom = +e.target.value; drawMap(vids, M); }; }
+}
+
+function drawMap(vids, M) {
+  const el = $('#rmap'); if (!el) return;
+  if (!vids.length) { el.innerHTML = '<div class="empty">조건에 맞는 영상이 없어요</div>'; el.style.height = 'auto'; return; }
+  const tw = Math.round(58 * R.zoom), th = Math.round(33 * R.zoom);
+  const W = el.clientWidth, H = 560, L = 52, B = 34 + th / 2, T = 8 + th / 2;  // 위·아래 썸네일이 잘리지 않게 여백
+  el.style.height = H + 'px';
+  const now = Date.now(), t0 = now - R.days * 864e5;
+  const useRatio = R.y === 'ratio';
+  const val = v => useRatio ? v.ratio : v.views;
+  const [lo, hi] = useRatio ? [0.05, 100] : [1e3, 1e8];
+  const ticks = useRatio ? [0.1, 0.5, 1, 2, 5, 10, 20, 50] : [1e3, 1e4, 1e5, 1e6, 1e7];
+  const yOf = x => T + (H - T - B) * (1 - (Math.log10(Math.min(hi, Math.max(lo, x))) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)));
+  const xOf = d => L + (W - L - 20) * Math.min(1, Math.max(0, (new Date(d).getTime() - t0) / (now - t0)));
+  let html = ticks.map(t => `<div class="rgrid ${useRatio && t === 1 ? 'one' : ''}" style="top:${yOf(t)}px"><span>${useRatio ? 'x' + t : fmtN(t)}</span></div>`).join('');
+  for (let k = 0; k <= 4; k++) { const d = new Date(t0 + (now - t0) * k / 4); html += `<div class="rdate" style="left:${Math.min(W - 44, xOf(d) - 20)}px">${d.getMonth() + 1}/${d.getDate()}</div>`; }
+  html += vids.filter(v => val(v) != null).map((v, i) => `<img class="rthumb" src="${esc(v.thumb)}" data-i="${vids.indexOf(v)}"
+    style="left:${xOf(v.published) - tw / 2}px;top:${yOf(val(v)) - th / 2}px;width:${tw}px;height:${th}px;border-color:${GRADE_C[v.grade]}"
+    title="${esc(v.title)} · ${fmtN(v.views)}회 · 구독 ${fmtN(v.subs)}">`).join('');
+  const hidden = vids.filter(v => val(v) == null).length;
+  if (hidden) html += `<div class="muted" style="position:absolute;right:10px;top:6px;color:#8b8b96">구독자 수 비공개 ${hidden}개는 목록에서 보세요</div>`;
+  el.innerHTML = html;
+  el.querySelectorAll('.rthumb').forEach(img => img.onclick = () => openPick(vids[+img.dataset.i], M));
+}
+
+function openPick(v, M) {
+  const p = $('#rpop');
+  p.innerHTML = `<div class="rpop card"><div class="row"><b class="sp">${esc(v.title)}</b><button class="btn sm" id="rpx">✕</button></div>
+    <a href="${esc(v.url)}" target="_blank"><img src="${esc(v.thumb)}" style="width:100%;border-radius:12px;margin:10px 0"></a>
+    <div class="muted">${esc(v.channel)} · 구독 ${fmtN(v.subs)} · ${v.published.slice(0, 10)}</div>
+    <div class="row mt" style="gap:8px"><span class="badge" style="background:${GRADE_C[v.grade]};color:#fff">${v.ratio != null ? '구독자 대비 x' + v.ratio : '구독자 비공개'} · ${v.grade}</span>
+      <span class="badge b-draft">조회 ${fmtN(v.views)}</span><span class="badge b-draft">좋아요 ${fmtN(v.likes)}</span><span class="badge b-draft">댓글 ${fmtN(v.comments)}</span></div>
+    <label class="f mt"><span>어떤 상품인가요? <span class="hint">영상을 보고 적어 두면 어사이드가 쿠팡에서 찾기 쉬워요</span></span><input class="in" id="rpprod" placeholder="예: 지퍼형 창문 방풍비닐"></label>
+    <label class="f"><span>메모</span><input class="in" id="rpnote" placeholder="예: 설치 장면 위주, 댓글에 '어디서 사요?' 많음"></label>
+    <div class="row"><a class="btn" href="${esc(v.url)}" target="_blank">▶ 유튜브에서 보기</a><span class="sp"></span><button class="btn p" id="rpsave">⭐ 후보로 저장</button></div>
+    <p class="muted" style="font-size:12px">참고만 하세요. 남의 영상을 받아 쓰거나 대본을 베끼면 저작권·반복 콘텐츠 문제가 생겨요.</p></div>`;
+  $('#rpx').onclick = () => p.innerHTML = '';
+  $('#rpsave').onclick = async () => {
+    try { await api('/api/research/saved', { json: { video: v, product: $('#rpprod').value, note: $('#rpnote').value } }); toast('후보로 저장했어요'); p.innerHTML = ''; drawResearch(M); }
+    catch (e) { fail(e); }
+  };
 }

@@ -20,6 +20,7 @@ class Scene:
     caption: str       # 화면 자막 (**강조**는 노란색)
     image: int = 0     # 사용할 상품 이미지 번호
     drama: int = -1    # 0 이상이면 드라마 클립 번호 (클립 원래 소리를 쓰고 narration은 비움)
+    start: float = -1.0  # 영상 소재일 때 몇 초부터 보여 줄지 (-1이면 앞 장면에 이어서)
 
 
 @dataclass

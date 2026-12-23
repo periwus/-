@@ -5,7 +5,13 @@ let STATUS = null;
 
 // ---------------------------------------------------------------- 공용
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const capHtml = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<em>$1</em>').replace(/~~(.+?)~~/g, '<s>$1</s>');
+const capInner = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<em>$1</em>').replace(/~~(.+?)~~/g, '<s>$1</s>');
+// 첫 줄이 [소제목]이면 작은 빨간 스티커로 (영상과 같게)
+const capHtml = s => {
+  const [first, ...rest] = String(s ?? '').split('\n');
+  const m = first.trim().match(/^\[(.+)\]$/);
+  return m ? `<span class="tag">${esc(m[1])}</span>\n${capInner(rest.join('\n'))}` : capInner(s);
+};
 const STATUS_LABEL = { draft: ['작성 중', 'b-draft'], script: ['대본 완료', 'b-script'], video: ['영상 완성', 'b-video'], uploaded: ['업로드됨', 'b-uploaded'] };
 const badge = st => `<span class="badge ${STATUS_LABEL[st][1]}">${STATUS_LABEL[st][0]}</span>`;
 const KIND = { hook: '🎣 후킹', drama: '🎭 드라마', feature: '✨ 장점', price: '💰 가격·링크', cta: '👉 안내', problem: '😣 불편' };
@@ -274,8 +280,11 @@ async function step3(body, p, go) {
   let sc = await api(`/api/products/${encodeURIComponent(W.slug)}/script`);
   if (!sc) sc = await api(`/api/products/${encodeURIComponent(W.slug)}/script`, { json: { form: W.form, ai: W.ai } });
   const bg = p.image_urls[0] || '';
+  // 소재 목록: 영상 클립이 먼저, 그다음 사진 (Product.media와 같은 순서)
+  const media = [...p.clip_urls.map((u, i) => ({ kind: 'video', url: u, label: `🎞️ 영상 ${i + 1} · ${u.split('/').pop()}` })),
+                 ...p.image_urls.map((u, i) => ({ kind: 'image', url: u, label: `📷 사진 ${i + 1} · ${u.split('/').pop()}` }))];
   body.innerHTML = `<div class="card"><label class="f"><span>영상 제목</span><input class="in" id="title" value="${esc(sc.title)}"></label>
-      <div class="row"><span class="muted sp">**강조** 는 빨간 글씨, ~~취소선~~ 은 할인 전 가격에 써요. 오른쪽에 자막이 어떻게 보이는지 바로 나와요.</span>
+      <div class="row"><span class="muted sp">**강조**는 노란 글씨, ~~취소선~~은 할인 전 가격, 첫 줄을 [소제목]으로 쓰면 작은 빨간 스티커가 돼요. 장면마다 보여 줄 영상·사진과 시작 초를 고를 수 있어요.</span>
       <button class="btn sm" id="regen">🔄 대본 새로 만들기</button></div></div>
     <div id="scenes"></div>
     <div class="row mt"><button class="btn" data-back>← 이전</button><span class="sp"></span>
@@ -285,14 +294,37 @@ async function step3(body, p, go) {
       <div><div class="row"><div class="k">${i + 1}. ${KIND[s.kind] || s.kind}</div><span class="sp"></span><label class="muted"><input type="checkbox" class="drop-s"> 이 장면 빼기</label></div>
         ${s.drama >= 0 ? `<p class="muted">드라마 클립 ${s.drama + 1}번의 원래 대사 소리를 써요.</p>` :
       `<label class="f"><span>나레이션 (읽어 줄 말)</span><textarea class="in nar" rows="2">${esc(s.narration)}</textarea></label>`}
-        <label class="f"><span>화면 자막</span><textarea class="in capi" rows="2">${esc(s.caption)}</textarea></label></div>
-      <div class="cap-prev" style="background-image:url('${esc(bg)}')"><div class="cap ${s.kind === 'hook' || (s.drama >= 0 && i === 0) ? 'hook' : ''}">${capHtml(s.caption)}</div></div></div>`).join('');
+        <label class="f"><span>화면 자막</span><textarea class="in capi" rows="2">${esc(s.caption)}</textarea></label>
+        ${s.drama >= 0 || !media.length ? '' : `<div class="grid" style="grid-template-columns:2fr 1fr;gap:10px">
+          <label class="f"><span>보여 줄 소재</span><select class="in msel">${media.map((m, k) =>
+            `<option value="${k}" ${k === (s.image ?? 0) % media.length ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}</select></label>
+          <label class="f mstart-wrap"><span>시작 초 <span class="hint">비우면 이어서</span></span>
+            <input class="in mstart" type="number" min="0" step="0.5" value="${s.start >= 0 ? s.start : ''}"></label></div>`}</div>
+      <div class="cap-prev" style="background-image:url('${esc(bg)}')"><video muted playsinline preload="metadata" class="hidden"></video><div class="cap">${capHtml(s.caption)}</div></div></div>`).join('');
   box.querySelectorAll('.capi').forEach(t => t.oninput = () => { $('.cap', t.closest('.scene')).innerHTML = capHtml(t.value); });
+  // 소재·시작 초를 바꾸면 미리보기도 그 화면으로
+  const syncPrev = el => {
+    const sel = $('.msel', el); if (!sel) return;
+    const m = media[+sel.value], prev = $('.cap-prev', el), v = $('video', prev), st = $('.mstart-wrap', el);
+    st.classList.toggle('hidden', m.kind !== 'video');
+    if (m.kind === 'video') {
+      const t = parseFloat($('.mstart', el).value) || 0;
+      if (!v.src.endsWith(m.url)) { v.src = m.url; v.onloadedmetadata = () => { v.currentTime = t; }; } else v.currentTime = t;
+      v.classList.remove('hidden'); prev.style.backgroundImage = 'none';
+    } else { v.classList.add('hidden'); v.removeAttribute('src'); prev.style.backgroundImage = `url('${m.url}')`; }
+  };
+  box.querySelectorAll('.scene').forEach(el => {
+    if (!$('.msel', el)) return;
+    $('.msel', el).onchange = () => syncPrev(el); $('.mstart', el).oninput = () => syncPrev(el); syncPrev(el);
+  });
   const collect = () => ({
     ...sc, title: $('#title').value,
     scenes: [...box.querySelectorAll('.scene')].filter(el => !$('.drop-s', el).checked).map(el => {
       const s = sc.scenes[+el.dataset.i];
-      return { ...s, narration: $('.nar', el) ? $('.nar', el).value : '', caption: $('.capi', el).value };
+      const sel = $('.msel', el), stv = $('.mstart', el) ? $('.mstart', el).value : '';
+      const isVid = sel && media[+sel.value].kind === 'video';
+      return { ...s, narration: $('.nar', el) ? $('.nar', el).value : '', caption: $('.capi', el).value,
+        ...(sel ? { image: +sel.value, start: isVid && stv !== '' ? parseFloat(stv) : -1 } : {}) };
     }),
   });
   const save = () => api(`/api/products/${encodeURIComponent(W.slug)}/script`, { method: 'PUT', json: collect() });

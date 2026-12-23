@@ -137,6 +137,8 @@ def make_short(p: Product, out_root: Path, font: str, *, ai="auto", model="claud
             print(f"  · 장면 {i + 1}/{len(script.scenes)} [drama] {dur:.1f}s (클립 소리 사용)")
             continue
         m = media[sc.image % len(media)]
+        if m.kind == "video" and sc.start is not None and sc.start >= 0:
+            m.cursor = float(sc.start)  # 여러 영상 섞기: 이 장면은 그 초부터
         canvas = work / f"canvas_{sc.image % len(media)}.png"
         if m.kind == "image" and not canvas.exists():
             render.scene_canvas(m.image).save(canvas)
@@ -146,7 +148,8 @@ def make_short(p: Product, out_root: Path, font: str, *, ai="auto", model="claud
         if sc.kind == "hook":
             layer.alpha_composite(render.caption_png(sc.caption, font, 96, 1430))
         elif sc.kind == "price":
-            many = sc.caption.count("\n") >= 2  # 드라마 모드처럼 3줄 이상이면 작게, 아래로
+            body_lines = [l for l in sc.caption.split("\n") if not render.is_tag_line(l)]
+            many = len(body_lines) >= 3  # 드라마 모드처럼 3줄 이상이면 작게, 아래로 ([ ] 소제목 줄은 빼고 셈)
             layer.alpha_composite(render.caption_png(sc.caption, font, 66 if many else 92, 1530 if many else 1450))
         else:
             layer.alpha_composite(render.caption_png(sc.caption, font, 76, 1480))

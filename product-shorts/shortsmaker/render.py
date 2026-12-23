@@ -194,6 +194,27 @@ def _wrap(text: str, font: ImageFont.FreeTypeFont, max_w: int) -> list[str]:
 _ALLOWED = re.compile(r"[^0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ\s.,!?%~*()+\-:'\"/&#·…]")
 
 
+def is_tag_line(line: str) -> bool:
+    """자막 첫 줄의 [소제목] 표시인지."""
+    l = line.strip()
+    return len(l) > 2 and l.startswith("[") and l.endswith("]")
+
+
+def tag_sticker(draw_layer: Image.Image, tag: str, font_path: str, size: int, cx: float, bottom: float):
+    """본 자막 위에 작은 빨간 스티커(흰 글씨)."""
+    f = ImageFont.truetype(font_path, size)
+    tw = f.getlength(tag)
+    l, t, r, b = f.getbbox(tag)
+    px, py = size * 0.55, size * 0.32
+    rect = [cx - tw / 2 - px, bottom - (b - t) - 2 * py, cx + tw / 2 + px, bottom]
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([rect[0], rect[1] + 6, rect[2], rect[3] + 6], int(size * 0.45), fill=(0, 0, 0, 90))
+    draw_layer.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
+    d = ImageDraw.Draw(draw_layer)
+    d.rounded_rectangle(rect, int(size * 0.45), fill=(232, 38, 43, 255))
+    d.text((cx - tw / 2 - l, rect[1] + py - t), tag, font=f, fill=WHITE)
+
+
 def clean_caption(text: str) -> str:
     text = text.replace("↓", " 할인 ").replace("→", " ")
     text = _ALLOWED.sub("", text)
@@ -204,11 +225,18 @@ def caption_png(text: str, font_path: str, size: int, y_center: int, box: bool =
                 style: str = "outline") -> Image.Image:
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     font = ImageFont.truetype(font_path, size)
+    tag = None
+    first, _, rest = text.partition("\n")
+    if is_tag_line(first):  # 첫 줄이 [소제목]이면 작은 스티커로 따로 그린다
+        tag = clean_caption(first.strip()[1:-1])
+        text = rest
     text = clean_caption(text)
     lines = _wrap(text, font, W - 160)
     lh = int(size * 1.28)
     total = lh * len(lines)
     y = y_center - total // 2
+    if tag:
+        tag_sticker(layer, tag, font_path, max(20, int(size * 0.56)), W / 2, y - int(size * 0.35))
     box_color = STYLES[style][0]
     outline = style == "outline"
     if outline:

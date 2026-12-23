@@ -574,7 +574,26 @@ async function research() {
         ${seg('size', Object.entries(SIZES).map(([k, [l]]) => [k, l]), R.size)}
         ${seg('y', [['ratio', '구독자 대비'], ['views', '조회수']], R.y)}</div>
       <p class="muted" style="margin:10px 0 0">검색 1번에 유튜브 API 사용량 약 100유닛 (기본 하루 10,000유닛). 같은 검색은 6시간 동안 저장해 다시 써요.</p></div>
+    <div class="card mt"><div class="row"><h2 class="sp" style="margin:0">🌏 해외 트렌드 참고</h2>
+      <span class="muted">위 검색어로 새 탭에서 열어요</span></div>
+      <div class="row mt" style="gap:8px">
+        <button class="btn sm" data-ext="xhs">샤오홍슈 검색</button>
+        <button class="btn sm" data-ext="douyin">더우인 검색</button>
+        <button class="btn sm" data-ext="tiktok">틱톡 검색</button>
+        <button class="btn sm" data-ext="dlbunny">샤오홍슈 영상 저장 (dlbunny)</button></div>
+      <p class="muted" style="margin:10px 0 0">⚠️ 해외 영상은 <b>상품 찾기와 연출 참고용</b>으로만 보세요. 남의 영상을 그대로 쓰거나 자막만 지워 올리면
+        저작권 신고와 '재사용 콘텐츠' 판정을 받을 수 있어요. 영상은 직접 찍거나 Flow로 만드세요.</p></div>
     <div id="rbody" class="mt"></div>`;
+  const EXT = {
+    xhs: q => `https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(q)}`,
+    douyin: q => `https://www.douyin.com/search/${encodeURIComponent(q)}`,
+    tiktok: q => `https://www.tiktok.com/search?q=${encodeURIComponent(q)}`,
+    dlbunny: () => 'https://dlbunny.com/ko/xhs',
+  };
+  view.querySelectorAll('[data-ext]').forEach(b => b.onclick = () => {
+    const q = $('#rq').value.trim() || '收纳 好物';
+    window.open(EXT[b.dataset.ext](q), '_blank', 'noopener');
+  });
   if ($('#rkeysave')) $('#rkeysave').onclick = async () => { try { await api('/api/research/key', { json: { key: $('#rkey').value } }); toast('API 키를 저장했어요'); route(); } catch (e) { fail(e); } };
   const go = async (fresh) => {
     R.q = $('#rq').value.trim(); if (!R.q) return toast('검색어를 넣어 주세요');

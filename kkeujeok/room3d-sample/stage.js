@@ -20,6 +20,7 @@ export async function stage(text){const out=document.getElementById('c'),o2=out.
   return S}
 // 입체 한글 낱자
 const JM={'ㅅ':[[0,.13],[.19,0],[.5,.53],[.81,0],[1,.13],[.67,.7],[.62,1],[.38,1],[.33,.7]],'ㅈ':[[0,.12],[.18,0],[.5,.48],[.82,0],[1,.12],[.66,.63],[.62,.77],[1,.77],[1,1],[0,1],[0,.77],[.38,.77],[.34,.63]],
+  'ㄷ':[[0,0],[1,0],[1,.27],[.29,.27],[.29,.73],[1,.73],[1,1],[0,1]],'ㅋ':[[.77,0],[1,0],[1,1],[0,1],[0,.79],[.77,.79],[.77,.56],[.04,.56],[.04,.35],[.77,.35]],'ㄱ':[[.72,0],[1,0],[1,1],[0,1],[0,.73],[.72,.73]],'ㅠ':[[.2,0],[.4,0],[.4,.72],[.6,.72],[.6,0],[.8,0],[.8,.72],[1,.72],[1,1],[0,1],[0,.72],[.2,.72]],'하트':[...Array(26)].map((_,i)=>{const a=i/26*6.2832;return[.5+Math.sin(a)**3*.5,.54+(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/32]}).reverse(),
   '번개':[[.35,1],[.85,1],[.6,.62],[.9,.62],[.2,0],[.42,.45],[.12,.45]]};
 export const jamo=(to,c,color)=>{const s=new THREE.Shape(JM[c].map(([x,y])=>new THREE.Vector2(x-.5,y-.5))),g0=new THREE.ExtrudeGeometry(s,{depth:.2,bevelThickness:.03,bevelSize:.03,bevelSegments:3,steps:1});g0.translate(0,0,-.1);g0.deleteAttribute('uv');g0.deleteAttribute('normal');const g=mergeVertices(g0,1e-4);g.computeVertexNormals();return mesh(g,chMat(color,{value:col('#fff')}),{ink:true,to})};
 // 노란 시계 (회의실 장면과 같은 물건)

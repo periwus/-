@@ -1,6 +1,6 @@
 // 장면마다 같이 쓰는 무대: 그리기, 카메라, 움직임 번짐, 빛 번짐, 입체 글자, 노란 시계
 import * as THREE from 'three';
-import {V,tex,chMat,mesh,inkT,soft} from './cast.js';
+import {V,tex,chMat,mesh,sweep,dyn,inkT,soft} from './cast.js';
 import {finish} from './fx.js';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -29,3 +29,14 @@ export function clock(){let lab='1:00',fr=1;const G=new THREE.Group(),K={ink:tru
   G.btn=mesh(new THREE.CylinderGeometry(.036,.036,.07,24),rm,{...K,p:[0,.2,0]});for(const s of[-1,1]){mesh(new THREE.SphereGeometry(.034,18,14),rm,{...K,p:[s*.125,.14,0]});mesh(new THREE.SphereGeometry(.024,16,12),ym,{...K,p:[s*.09,-.165,.01]})}
   G.set=n=>{const l=n>=60?'1:00':'0:'+String(n).padStart(2,'0');if(l!==lab){lab=l;fr=n/60;wt.redraw()}};G.tint=T.value;
   G.at=(to,p,r=[0,0,0],s=.78)=>{if(G.parent!==to)to.add(G);G.position.set(...p);G.rotation.set(...r);G.scale.setScalar(s);G.visible=true};return G}
+
+// 해, 보조 빛, 멈춘 세상의 조명
+export function lights(scene){const sun=new THREE.DirectionalLight('#ffe2a0',4.4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.015;sun.shadow.radius=2.4;const key=new THREE.DirectionalLight('#fff4ff',1.3);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0006;key.shadow.normalBias=.02;key.shadow.radius=7;const hemi=new THREE.HemisphereLight('#f3ecff','#ffb066',.8),spot=new THREE.SpotLight('#fff0b8',0,9,.55,.55,1);scene.add(sun,sun.target,key,key.target,hemi,spot,spot.target);
+  const aim=(l,q,d,e)=>{l.target.position.set(...q);l.position.set(q[0]+d[0],q[1]+d[1],q[2]+d[2]);Object.assign(l.shadow.camera,{left:-e,right:e,top:e,bottom:-e,near:.05,far:26});l.shadow.camera.updateProjectionMatrix()},W=col('#fff'),VI=col('#5a45d8');
+  return{sun,key,hemi,spot,aim,freeze(fz,sp,sq,o={}){sun.intensity=(o.sun??4.4)*(1-fz);key.intensity=(o.key??1.3)*(1-.85*fz);hemi.intensity=(o.hemi??.8)-.45*fz;hemi.color.copy(W).lerp(VI,fz);scene.environmentIntensity=(o.env??.62)*(1-.77*fz);spot.intensity=30*fz;spot.position.set(...sp);spot.target.position.set(...sq)}}}
+// 목도리에서 풀려 나온 노란 실과 귀에 닿는 물결
+export function yarnKit(scene,cam){const M=()=>new THREE.MeshBasicMaterial({color:'#fff200',...soft(1)}),yarn=dyn(scene,new THREE.MeshBasicMaterial({color:'#fff200'}),{ink:true,shadow:false}),glow=dyn(scene,new THREE.MeshBasicMaterial({color:'#ffd000',opacity:.3,...soft(1)}),{ink:false,shadow:false}),pulse=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.TorusGeometry(1,.022,10,72),M());scene.add(m);return m}),ring=new THREE.Mesh(new THREE.TorusGeometry(1,.02,10,80),M());ring.rotation.x=Math.PI/2;scene.add(ring);
+  return{off(){yarn.visible=glow.visible=ring.visible=false;pulse.forEach(m=>m.visible=false)},
+    draw(P0,k,t,w=.02,r=.0085){if(k<.005)return;const c=new THREE.CatmullRomCurve3(P0.map(p=>V(...p)),false,'centripetal'),P=[],n=26;yarn.visible=glow.visible=true;for(let i=0;i<=n;i++){const p=c.getPoint(i/n*k),e=Math.sin(i/n*Math.PI),u=i/n*k;p.y+=Math.sin(u*34-t*13)*w*e;p.x+=Math.cos(u*29-t*11)*w*e;P.push(p)}yarn.set(sweep(P,r,r,{n:100,m:8}));glow.set(sweep(P,r*3.2,r*3.2,{n:70,m:8}))},
+    wave(p,v,s=1){if(v>0)pulse.forEach((m,n)=>{const k=(v*1.1+n/3)%1;m.visible=true;m.position.set(...p);m.lookAt(cam.position);m.scale.setScalar(s*(.42+.75*k));m.material.opacity=.5*(1-k)})},
+    press(p,v){const w=v/.55;if(w>0&&w<1){ring.visible=true;ring.position.set(...p);ring.scale.setScalar(.1+3*ex(w));ring.material.opacity=1-w}}}}

@@ -27,3 +27,14 @@ node render.js 1.2 5                     # 정지 그림 out/stills
 PAGE=s02 node render.js 1.2 14.6 27.9                     # 정지 그림 out/stills_s02
 PAGE=s02 FROM=0 TO=265 N=1 OUT=out/p0.mp4 node render.js  # 네 조각으로 나눠 동시에 뽑으면 빠름
 ```
+
+## 3장: 골목길 고양이 (12초)
+
+- `cat.js` 고양이(표정, 꼬리, 털색을 바꿔 여러 마리)
+- `s03.js` 골목 세트, 시간표, 카메라 8컷, 연기, 자막 (3장 시간에 맞춤)
+- `stage.js`에 조명과 노란 실을 함께 쓰는 부품으로 추가 (`lights`, `yarnKit`)
+
+```bash
+PAGE=s03 node render.js 4.5 8.5                            # 정지 그림 out/stills_s03
+PAGE=s03 FROM=0 TO=369 N=1 OUT=out/p0.mp4 node render.js
+```

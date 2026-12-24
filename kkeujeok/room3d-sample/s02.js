@@ -81,7 +81,7 @@ function world(t,i){const v=t-shots[i].a,L=LOC(i),tipOut=i===11&&v>.72,inY=L==='
   if(i===21){const k=cl(v/.18),b=v>.18?.05*Math.exp(-(v-.18)*10)*Math.abs(Math.sin((v-.18)*20)):0;ck.at(scene,[0,.36+.29+1.3*(1-k*k)+b,.72],[-.06,.02,.05*Math.exp(-v*6)*Math.sin(v*40)],1.5)}
   if(i>=22)ck.at(hero.body,[-.3,-.02,.02],[0,Math.PI/2,0],.6),ck.visible=false;
   /* 주인공 */
-  hero.scarf(t>=12.32);hero.rotation.y=i>=8&&i<=11?Math.PI/2:i===16||i>=22?Math.PI:i===18?1.15:0;hero.position.set(...(i<8?[0,0,-.02]:i<=11?[0,0,.3]:i===16?[.8,0,-1.72]:i===17?[SX,0,0]:i===18?[-.72,Y,-7.15]:i<22?[0,0,i===20?.12:.02]:[.8,0,-1.55]));hero.rotation.z=0;
+  hero.scarf(t>=12.32);hero.rotation.y=i>=8&&i<=11?Math.PI/2:i===16||i>=22?Math.PI:i===18?1.15:0;hero.position.set(...(i<8?[0,0,-.02]:i<=11?[0,0,.3]:i===16?[.8,0,-1.72]:i===17?[SX,0,0]:i===18?[-.72,Y,-7.15]:i<22?[0,0,i===20?.12:-.24]:[.8,0,-1.55]));hero.rotation.z=0;
   let p={t:tf};const near=(a,b,k)=>mx(a,b,k);
   if(i===1){const k=cl((v-.3)/.2);p={...p,...SQ,lean:.22,hL:[-.25,.18,.46],hR:[.25,.18,.46],gL:'open',gR:'open',dL:[.3,-.2,.9],dR:[-.3,-.2,.9],mouth:k?'grin':'smile',brow:-.1,browH:.6,open:1,blush:.6,look:[0,-.7],pitch:.15,sq:.02*Math.sin(t*46)*k,sway:.03*Math.sin(t*40)}}
   if(i===2){const two=t>=3.95,f=t<3.6?a1:two?a2:1,ey=two?a2:a1;p={...p,...SQ,lean:.05,hL:[-.3,.3,.36],hR:[.3,.3,.36],gL:'open',gR:'open',mouth:t<3.75?(t<3.3?'gasp':'grin'):two?'flat':'smile',brow:t<3.8?-.2:-.05,browH:t<3.8?.7:.15,open:t<4.0?1:.6,blush:t<3.9?.5:0,yaw:lerp(0,-.55,ey),roll:two?-.08:0,look:[-.8*ey,.8*Math.sin(ey*3.14)-.5*ey],blink:bl(t,4.55),pitch:.1*ey-.25*Math.sin(ey*3.14)}}

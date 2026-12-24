@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {V,tex,chMat,mesh,sweep,dyn,person,inkT,soft} from './cast.js';
 import {build,box,put,std,bowl} from './room.js';
 import {finish} from './fx.js';
+import {outline} from './stage.js';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 const out=document.getElementById('c'),o2=out.getContext('2d');
 const R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.setSize(1920,1080,false);R.shadowMap.enabled=true;R.shadowMap.autoUpdate=false;R.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -21,13 +22,13 @@ const pulses=[0,1,2].map(()=>put(new THREE.TorusGeometry(1,.022,10,72),new THREE
 const jj=bowl(scene,0),jb=bowl(scene,1);
 /* 글자를 장면 속 물건으로: 소제목은 떠 있는 판, 추임새는 진짜 입체 글자 */
 const JM={'ㄷ':[[0,0],[1,0],[1,.27],[.29,.27],[.29,.73],[1,.73],[1,1],[0,1]],'ㅋ':[[.77,0],[1,0],[1,1],[0,1],[0,.79],[.77,.79],[.77,.56],[.04,.56],[.04,.35],[.77,.35]]};
-const jamo=(c,col)=>{const s=new THREE.Shape(JM[c].map(([x,y])=>new THREE.Vector2(x-.5,y-.5))),g0=new THREE.ExtrudeGeometry(s,{depth:.2,bevelThickness:.03,bevelSize:.03,bevelSegments:3,steps:1});g0.translate(0,0,-.1);g0.deleteAttribute('uv');g0.deleteAttribute('normal');const g=mergeVertices(g0,1e-4);g.computeVertexNormals();return mesh(g,chMat(col,{value:new THREE.Color(1,1,1)}),{ink:true,to:scene})};
+const jamo=(c,col)=>{const ja=window.JAG?.(c),s=ja?outline(ja):new THREE.Shape(JM[c].map(([x,y])=>new THREE.Vector2(x-.5,y-.5))),g0=new THREE.ExtrudeGeometry(s,{depth:.2,bevelThickness:.03,bevelSize:.03,bevelSegments:3,steps:1});g0.translate(0,0,-.1);g0.deleteAttribute('uv');g0.deleteAttribute('normal');const g=mergeVertices(g0,1e-4);g.computeVertexNormals();return mesh(g,chMat(col,{value:new THREE.Color(1,1,1)}),{ink:true,to:scene})};
 const dd=[0,1].map(()=>jamo('ㄷ','#00d5ff')),kk=['#ff4fa3','#ffe600','#12e08a','#00d5ff'].map(c=>jamo('ㅋ',c));
 const subT=tex(1760,420,(g,w,h)=>{g.clearRect(0,0,w,h);g.font='250px "Black Han Sans"';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';for(const[lw,c]of[[74,'#24104f'],[40,'#fff']]){g.lineWidth=lw;g.strokeStyle=c;g.strokeText('월요일 회의 ㅠㅠ',w/2,h/2+8)}g.fillStyle='#ff1f6b';g.fillText('월요일 회의 ㅠㅠ',w/2,h/2+8)}),sub=put(new THREE.PlaneGeometry(2.5,.597),new THREE.MeshBasicMaterial({map:subT,side:THREE.DoubleSide,...soft()}),scene,[-.35,2.06,-.1],[0,-Math.PI/2,0],{cast:false});
 /* ---------- 시간표 ---------- */
 export const T={slam:5.15,world:5.3,back:9.35,end:12};const io=k=>{k=cl(k);return k*k*k*(k*(6*k-15)+10)},ex=k=>k>=1?1:1-Math.pow(2,-9*cl(k)),mx=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
 // 말소리에 맞추기: [실제 시간, 이야기 시간] 짝을 부드럽게 잇는다. 줄 시작(LN)은 ../sokmaeum-main/timeline.json 1장
-const LN=[0,2.71,5.95,8.22,11.36],END=15.35,HT=13.95,KEY=[[0,0],[1.4,.62],[2.71,1.8],[3.95,3.15],[4.85,3.95],[5.0,4.12],[6.0,4.24],[6.1,4.3],[7.55,5.15],[7.7,5.3],[7.9,5.45],[8.22,5.85],[9.25,6.35],[9.4,6.45],[10.3,7.35],[10.85,8.35],[11.38,9.35],[12.5,9.95],[12.95,10.35],[HT,11],[END,12]];
+const J1=window.JA1,LN=J1?.LN||[0,2.71,5.95,8.22,11.36],END=J1?.END||15.35,HT=J1?.HT||13.95,KT=J1?.KT||12.5,KEY=J1?.KEY||[[0,0],[1.4,.62],[2.71,1.8],[3.95,3.15],[4.85,3.95],[5.0,4.12],[6.0,4.24],[6.1,4.3],[7.55,5.15],[7.7,5.3],[7.9,5.45],[8.22,5.85],[9.25,6.35],[9.4,6.45],[10.3,7.35],[10.85,8.35],[11.38,9.35],[12.5,9.95],[12.95,10.35],[HT,11],[END,12]];
 const mono=K=>{const n=K.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((K[i+1][1]-K[i][1])/(K[i+1][0]-K[i][0]));for(let i=0;i<n;i++)m.push(i===0?0:i===n-1?d[n-2]:2*d[i-1]*d[i]/(d[i-1]+d[i]));return r=>{if(r<=K[0][0])return K[0][1];if(r>=K[n-1][0])return K[n-1][1];let i=0;while(r>K[i+1][0])i++;const h=K[i+1][0]-K[i][0],u=(r-K[i][0])/h,a=u*u,b=a*u;return K[i][1]*(2*b-3*a+1)+h*m[i]*(b-2*a+u)+K[i+1][1]*(3*a-2*b)+h*m[i+1]*(b-a)}};
 const remap=mono(KEY);let RT=0;
 const orb=(c,r,a,y)=>[c[0]-Math.cos(a)*r,y,c[2]+Math.sin(a)*r];const BH=[2.72,1.6,0];
@@ -66,7 +67,7 @@ function world(t){const fz=frz=io((t-T.world)/.35)*(1-io((t-T.back)/.2)),tf=t<T.
   // 소제목과 추임새
   const sk=pop(RT/.22);sub.visible=t<1.2&&sk>0;sub.scale.setScalar(Math.max(.001,sk));sub.position.y=2.06+.02*Math.sin(RT*7);
   dd.forEach((m,i)=>{const k=pop((t-4.0-i*.05)/.1)*(1-io((t-4.3)/.12));m.visible=k>.1;m.scale.setScalar(.15*Math.max(.001,k));m.position.set(1.42+i*.215+.011*Math.sin(RT*95+i*2),1.47-i*.03+.009*Math.cos(RT*81+i),-.8);m.rotation.set(0,.15,-.12+.1*Math.sin(RT*70+i*3))});
-  kk.forEach((m,i)=>{const v=RT-12.5-i*.13,G=9.5,h0=1.15,f=Math.sqrt(2*h0/G);let y=h0,r=0;m.visible=v>0;if(v>0){let u=v,e=h0;y=0;if(u<f)y=h0-G*u*u/2;else{u-=f;for(let b=0;b<3;b++){e*=.16;const d=2*Math.sqrt(2*e/G);if(u<d){y=Math.sqrt(2*G*e)*u-G*u*u/2;break}u-=d}}r=Math.exp(-v*3.2)*Math.sin(v*17+i)*.5}m.scale.setScalar(.15);m.position.set([.46,.65,.84,1.03][i],.744+.08+y,[-.38,-.32,-.36,-.3][i]);m.rotation.set(0,[.2,-.12,.15,-.2][i],r+[.07,-.06,.05,-.09][i])});
+  kk.forEach((m,i)=>{const v=RT-KT-i*.13,G=9.5,h0=1.15,f=Math.sqrt(2*h0/G);let y=h0,r=0;m.visible=v>0;if(v>0){let u=v,e=h0;y=0;if(u<f)y=h0-G*u*u/2;else{u-=f;for(let b=0;b<3;b++){e*=.16;const d=2*Math.sqrt(2*e/G);if(u<d){y=Math.sqrt(2*G*e)*u-G*u*u/2;break}u-=d}}r=Math.exp(-v*3.2)*Math.sin(v*17+i)*.5}m.scale.setScalar(.15);m.position.set([.46,.65,.84,1.03][i],.744+.08+y,[-.38,-.32,-.36,-.3][i]);m.rotation.set(0,[.2,-.12,.15,-.2][i],r+[.07,-.06,.05,-.09][i])});
   const mt=t>=T.world&&t<T.back+.1?'오늘 점심 후보':'이번 달 매출';if(rm.memo.t!==mt){rm.memo.t=mt;rm.graph.redraw()}
   const w=(t-T.slam)/.55;ring.visible=w>0&&w<1;ring.scale.setScalar(.1+4*ex(w));ring.material.opacity=1-cl(w)}
 const proj=p=>{const v=V(...p).project(cam);return[(v.x*.5+.5)*1920,(-v.y*.5+.5)*1080]};

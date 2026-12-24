@@ -1,16 +1,26 @@
 # 효과음 + 배경 음악 + 목소리 -> out/속마음_완성.mp4   (먼저 python3 mix.py 로 out/voice_track.wav 를 만든다)
-import json,subprocess,pathlib,sys,numpy as np,mido
+import json,os,re,subprocess,pathlib,sys,numpy as np,mido
 from scipy.signal import butter,sosfilt,sosfiltfilt,resample_poly
 import music as M
-H=pathlib.Path(__file__).parent;SR=48000;rng=np.random.default_rng(7)
+JA=bool(os.environ.get('JA'));H=pathlib.Path(__file__).parent;SR=48000;rng=np.random.default_rng(7)
 SC=json.loads((H.parent/'sokmaeum-main/timeline.json').read_text(encoding='utf8'))
 nf=lambda f:int(subprocess.run(['ffprobe','-v','error','-show_entries','stream=nb_frames','-of','csv=p=0',f],capture_output=True,text=True,check=True).stdout)
 ST={};T=0
 for s in SC: ST[s['no']]=T/30;T+=nf(next((H/'out').glob(f"{s['no']:02}_*_음성맞춤.mp4")))
-END=T/30;N=int(END*SR)
+END=T/30;W=lambda t:t;even=np.arange;ENDX=END;O=H/'out'
+if JA:  # 일본어판: 아래에 적힌 한국판 시각을 이야기 시각을 거쳐 일본어판 시각으로 옮긴다
+    from scipy.interpolate import PchipInterpolator as PC
+    O=H/'out/ja';rj=lambda f:json.loads(re.search(r'TIMING=(.*);',(H/f).read_text(encoding='utf8'))[1]);KK,KJ=rj('timing.js'),rj('../sokmaeum-ja/timing.js');KK['s01']=eval(re.search(r'KEY=J1\?\.KEY\|\|(\[\[.*?\]\]);',(H/'main.js').read_text(encoding='utf8'))[1],{'HT':13.95,'END':15.35});KJ['s01']=json.loads((H/'../sokmaeum-ja/data.js').read_text(encoding='utf8').split('JAD=',1)[1].rstrip().rstrip(';'))['S1']['KEY']
+    SJ={};T=0
+    for s in SC: SJ[s['no']]=T/30;T+=nf(next(O.glob(f"{s['no']:02}_*_음성맞춤.mp4")))
+    ENDX=T/30;pa=[];pb=[]
+    for n in ST:
+        A,B=np.array(KK[f's{n:02}'],float),np.array(KJ[f's{n:02}'],float);y=np.linspace(0,A[-1,1],4000);ra,rb=np.linspace(0,A[-1,0],4000),np.linspace(0,B[-1,0],4000);ya,yb=PC(A[:,0],A[:,1])(ra),PC(B[:,0],B[:,1])(rb);pa+=list(ST[n]+np.interp(y,ya,ra)-(1e-4 if n>1 else 0));pb+=list(SJ[n]+np.interp(y,yb,rb))
+    pa,pb=np.maximum.accumulate(pa),np.maximum.accumulate(pb);W=lambda t:float(np.interp(t,pa,pb));even=lambda a,b,s:np.interp(np.arange(W(a),W(b),s),pb,pa)  # 초침처럼 고르게 나야 하는 소리
+N=int(ENDX*SR)
 rd=lambda f:np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-vn','-ac','1','-ar',str(SR),'-f','f32le','-'],stdout=subprocess.PIPE,check=True).stdout,np.float32)
 def fit(a): b=np.zeros((N,)+a.shape[1:],np.float32);b[:min(N,len(a))]=a[:N];return b
-voice=fit(rd(H/'out/voice_track.wav'))
+voice=fit(rd(O/'voice_track.wav'))
 # ---------- 소리 재료 ----------
 tt=lambda d:np.arange(int(d*SR))/SR
 flt=lambda x,k,f,o=2:sosfilt(butter(o,f,k,fs=SR,output='sos'),x,axis=0)
@@ -81,9 +91,11 @@ def load():
 I=load();fx=np.zeros((N,2),np.float32);LOG=[]
 def put(t,x,db,pan=0,name=''):  # 가장 큰 곳을 db 로 맞춰 t초에 놓는다
     x=np.asarray(x,np.float32);x=x if x.ndim==2 else np.stack([x*np.cos((pan+1)*np.pi/4),x*np.sin((pan+1)*np.pi/4)],1)*1.2
-    x=x/(abs(x).max()+1e-9)*10**(db/20);i=int(t*SR);x=x[:max(0,N-i)];fx[i:i+len(x)]+=x;LOG.append((round(t,2),name,db))
+    x=x/(abs(x).max()+1e-9)*10**(db/20);i=int(W(t)*SR);x=x[:max(0,N-i)];fx[i:i+len(x)]+=x;LOG.append((round(W(t),2),name,db))
 def bed(a,b,x,rms,name='',fi=.4,fo=.5):  # 깔리는 소리
-    x=np.asarray(x,np.float32);x=x if x.ndim==2 else np.stack([x,x],1);x=x[:int((b-a)*SR)].copy();n,m=int(fi*SR),int(fo*SR);x[:n]*=np.linspace(0,1,n)[:,None];x[-m:]*=np.linspace(1,0,m)[:,None]
+    a,b=W(a),W(b);x=np.asarray(x,np.float32);x=x if x.ndim==2 else np.stack([x,x],1);L=int((b-a)*SR)
+    while len(x)<L: c=min(SR//5,len(x)//4);e=np.linspace(0,1,c)[:,None];x=np.concatenate([x[:-c],x[-c:]*(1-e)+x[:c]*e,x[c:]]).astype(np.float32)
+    x=x[:L].copy();n,m=int(fi*SR),int(fo*SR);x[:n]*=np.linspace(0,1,n)[:,None];x[-m:]*=np.linspace(1,0,m)[:,None]
     x*=10**(rms/20)/np.sqrt((x**2).mean());i=int(a*SR);x=x[:N-i];fx[i:i+len(x)]+=x;LOG.append((round(a,2),name+'~'+str(round(b,2)),rms))
 P=lambda ts,x,db,name,pan=0:[put(t,x() if callable(x) else x,db,pan if not isinstance(pan,(list,tuple)) else pan[i%len(pan)],name) for i,t in enumerate(ts)]
 def tuned(n,t): k=KEYS.get(max(s for s in ST if ST[s]<=t),0);return n+(str(k) if k else '')
@@ -92,12 +104,12 @@ FZ=[(7.62,11.38),(29.68,40.58),(55.25,59.05),(67.8,78.71),(88.1,99.02),(111.23,1
 for a,b in FZ: put(a,click(),-11,0,'딸깍');put(a+.07,freeze(),-15,0,'멈춤');put(a+.2,I[tuned('harp',a)],-22,.2,'실');put(b-.5,thaw(),-19,0,'풀림')
 for t in(8.2,34.4,56.69,68.93,88.8,111.87,133.21,153.12,157.17,162.27,165.28,170.7): put(t,I[tuned('ear',t)],-18,.25,'귀에 톡')
 for a,b in FZ:  # 멈춘 세상의 초침
-    for i,t in enumerate(np.arange(a+1,b-.45,.5)): put(t,tick(2100 if i%2 else 1700),-27 if a!=55.25 else -20,-.1,'초침')
+    for i,t in enumerate(even(a+1,b-.45,.5)): put(t,tick(2100 if i%2 else 1700),-27 if a!=55.25 else -20,-.1,'초침')
 # 1 회의
 put(3.95,thud(),-11,0,'부장님 쿵');P([4.95,5.1],lambda:pop(330),-17,'ㄷㄷ',(-.3,.3));P([9.35,10.25],lambda:pop(600),-17,'짜장 짬뽕',(-.5,.5));P([12.7,12.88,13.06,13.24],lambda:pop(rng.uniform(420,760)),-18,'ㅋㅋㅋㅋ',(-.5,-.2,.2,.5));put(13.95,thud(90,.08),-17,0,'현타')
 # 2 택배
 put(15.54,thud(80,.12),-12,0,'상자 쿵');put(17.05,slide(.3,900,5000),-20,0,'상자 열기');P([18.06,19.12,20.66],lambda:pop(480),-15,'쏙',(-.3,-.1,.2));P([18.79,19.94],lambda:thud(100,.07),-15,'김치통',-.3);P([23.74,24.11,24.49],lambda:thud(120,.06)+.4*metal()[:int(.5*SR)],-13,'시계 던짐',(-.1,.3,.1));put(25.73,slide(.25,2500,8000),-22,0,'쪽지');put(28.0,slide(.5,600,2600),-24,0,'목도리');put(30.0,whoosh(.9),-20,0,'한 바퀴');put(32.6,whoosh(.9),-17,.2,'창밖으로');P([36.53],lambda:pop(260),-16,'허리')
-P(np.arange(40.95,42.6,.17),lambda:thud(150,.03),-21,'계단',(-.2,.2));P([41.01,41.28,41.54,41.8],lambda:pop(rng.uniform(500,700)),-18,'ㅈㅅㅈㅅ',(-.5,-.25,.25,.5));P([43.88,45.05],lambda:pop(420),-15,'손가락');put(46.32,thud(),-11,0,'일 분 쿵');put(48.62,whoosh(.3),-20,0,'')
+P(even(40.95,42.6,.17),lambda:thud(150,.03),-21,'계단',(-.2,.2));P([41.01,41.28,41.54,41.8],lambda:pop(rng.uniform(500,700)),-18,'ㅈㅅㅈㅅ',(-.5,-.25,.25,.5));P([43.88,45.05],lambda:pop(420),-15,'손가락');put(46.32,thud(),-11,0,'일 분 쿵');put(48.62,whoosh(.3),-20,0,'')
 # 3 고양이
 put(51.45,whoosh(.25),-20,0,'');put(53.87,I['gong'],-17,0,'눈싸움');P([54.23],lambda:pop(280),-18,'ㅡㅡ');put(59.95,whoosh(.6,False),-21,0,'멀어짐')
 # 4 소개팅
@@ -112,7 +124,7 @@ P([128.66,128.95],lambda:pop(560),-17,'말풍선',(-.1,.2));put(129.85,I['bell']
 # 8 속마음 맛집
 put(148.73,thud(),-13,0,'간판');P([150.5,150.83,151.09,151.28,151.44,151.58,151.71,151.84],click,-13,'딸깍 연타',(-.3,.3));P([152.02,155.92,159.97,163.9,168.83],lambda:whoosh(.26),-18,'다음');P([152.3,154.44],lambda:metal(),-18,'역기');put(158.04,whoosh(.7),-19,0,'의자 빙글');P([158.5,159.0],lambda:pop(700),-19,'');bed(160.0,163.85,rumble(3.9,200),-33,'버스',.15,.2);put(162.29,thud(),-13,0,'가스 불');put(163.95,I['cafe'],-20,.2,'카페 문');put(167.34,pop(500),-17,0,'컵');bed(168.85,174.85,rumble(6,240),-33,'지하철',.15,.3);put(169.98,thud(110,.06),-17,0,'고개 툭')
 # 9 서연
-put(179.55,click(),-13,0,'딸깍');put(179.62,freeze(),-20,0,'멈춤');put(180.15,I['ear'],-23,0,'');[put(t,tick(1700 if i%2 else 1500),-24,0,'초침') for i,t in enumerate(np.arange(180.6,187.1,.75))];put(189.2,thud(180,.03),-21,0,'시계 내려놓음')
+put(179.55,click(),-13,0,'딸깍');put(179.62,freeze(),-20,0,'멈춤');put(180.15,I['ear'],-23,0,'');[put(t,tick(1700 if i%2 else 1500),-24,0,'초침') for i,t in enumerate(even(180.6,187.1,.75))];put(189.2,thud(180,.03),-21,0,'시계 내려놓음')
 # 10 포장마차: 끝까지 빗소리
 bed(ST[10]-.2,ST[11]+.5,rain(ST[11]-ST[10]+.7),-33,'비',.8,1.2);P([202.16,202.71],click,-12,'안 눌림');P([206.3,206.55,206.8,207.0],click,-17,'낮에 연타');put(208.5,thud(200,.03),-24,0,'')
 # 11 엄마 전화
@@ -121,13 +133,13 @@ P([227.1,228.35],lambda:I['ring'][:int(1.15*SR)],-19,'전화벨',.3);P([227.1,22
 bed(ST[12]-.1,ST[13]+.1,rumble(ST[13]-ST[12]+.3,170),-35,'기차',.3,.5);bed(ST[12],ST[13],rail(ST[13]-ST[12]+.1),-33,'덜컹덜컹',.2,.5);put(251.75,slide(.35,1500,6000),-23,0,'가방')
 # 13 엄마 집: 국 끓는 소리는 멈춘 동안 사라졌다가 다시 난다
 put(252.72,slide(.55,250,1500),-20,-.2,'문');bed(253.0,263.1,simmer(10.2),-41,'국 끓는 소리',.6,.05);put(259.55,thud(260,.03)+.25*metal()[:int(.5*SR)],-19,0,'국그릇');put(263.08,click(),-13,0,'딸깍');put(263.15,freeze(),-20,0,'멈춤')
-P([264.9,266.1,267.3],heart,-17,'두근');put(268.7,I['ear'],-24,0,'');P(np.arange(287.2,291.3,1.0),lambda:tick(1500),-29,'초침');bed(291.46,307.0,simmer(15.7),-42,'다시 끓는 소리',.3,1.5);put(299.95,slide(.5,250,1500),-21,.3,'이불장');put(302.95,thud(75,.1),-17,.2,'이불 풀썩')
+P([264.9,266.1,267.3],heart,-17,'두근');put(268.7,I['ear'],-24,0,'');P(even(287.2,291.3,1.0),lambda:tick(1500),-29,'초침');bed(291.46,307.0,simmer(15.7),-42,'다시 끓는 소리',.3,1.5);put(299.95,slide(.5,250,1500),-21,.3,'이불장');put(302.95,thud(75,.1),-17,.2,'이불 풀썩')
 # 14 두고 온 시계
 put(309.0,tick(1700),-27,0,'');put(311.5,I['msg'],-20,0,'톡');put(312.2,I['msg2'],-20,0,'톡')
 # 15 또 월요일
 put(318.47,thud(),-12,0,'부장님 쿵');P([319.1,319.25],lambda:pop(330),-17,'ㄷㄷ',(-.3,.3));P([323.9,324.65],lambda:tick(1300),-22,'정적');put(325.98,I['choir'],-20,0,'짬짜면 후광');put(326.63,thud(),-12,0,'ㅇㅈ');put(330.8,I['harp'],-23,0,'실');put(332.85,slide(.3,1500,5000),-18,-.3,'ㅊㄹ 툭')
 # ---------- 음악 놓기 ----------
-bgm=np.zeros((N,2),np.float32);Q=M.cues(ST,END)
+bgm=np.zeros((N,2),np.float32);Q=M.cues(ST,END,W)
 for (nm,a,b,g,_),x in zip(Q,M.render_all(Q)):
     n=int((b-a)*SR);tail=int({'15c':.01,'01':.2,'08':.01,'10a':1.6,'09':.9,'13c':1.6,'15a':.6}.get(nm,.5)*SR);x=x[:n+tail].copy();body=x[:n];lo,hi=(-27,0) if nm in('09','10a','10b','11','12','13a','13b','13c','13d') else (-24.5,0)
     x*=10**((lo+g)/20)/np.sqrt((body**2).mean());k=min(tail,len(x));x[-k:]*=np.linspace(1,0,k)[:,None]**1.5
@@ -135,7 +147,7 @@ for (nm,a,b,g,_),x in zip(Q,M.render_all(Q)):
         m=int(.55*SR);seg=x[n-m:n].copy();pos=(np.linspace(0,1,m)-np.linspace(0,1,m)**2/2)*m;x[n-m:n]=np.stack([np.interp(pos,np.arange(m),seg[:,c]) for c in(0,1)],1)*np.linspace(1,.25,m)[:,None];x=x[:n]
     i=int(a*SR);x=x[:N-i];bgm[i:i+len(x)]+=x
 def ramp(pts):  # [(초, 값)] 을 부드럽게 잇는 조절선
-    t,v=zip(*pts);return np.interp(np.arange(N)/SR,t,v).astype(np.float32)
+    t,v=zip(*pts);t=[W(q) for q in t];return np.interp(np.arange(N)/SR,t,v).astype(np.float32)
 wet=ramp([(0,0)]+[p for a,b in FZ for p in((a,0),(a+.12,1),(b-.15,1),(b,0))]+[(END,0)])[:,None]  # 멈춘 세상에서는 음악이 먹먹하고 작게
 bgm=bgm*(1-wet)+sosfiltfilt(butter(2,620,'low',fs=SR,output='sos'),bgm,axis=0).astype(np.float32)*wet*1.0
 bgm*=ramp([(0,1),(75.9,1),(76.0,.35),(78.65,.35),(78.71,0),(80.2,0),(80.5,1),(99.35,1),(99.5,.45),(101.6,.45),(102,1),(END,1)])[:,None]
@@ -144,8 +156,8 @@ for i,o in enumerate(on): z+=(o-z)*(1/50 if o>z else 1/320);duck[i]=z
 duck=np.interp(np.arange(N),np.arange(len(duck))*48,duck).astype(np.float32)[:,None]
 mid=sosfiltfilt(butter(1,[1200,4200],'band',fs=SR,output='sos'),bgm,axis=0).astype(np.float32);bgm=(bgm-.45*mid*duck)*10**(-9*duck/20);fx*=10**(-3.5*duck/20)
 # ---------- 합치기 ----------
-vo=np.stack([voice,voice],1);mix=vo+bgm+fx;np.savez_compressed(H/'out/stems.npz',v=voice[::4],b=bgm[::4,0],f=fx[::4,0]);(H/'out/fx_log.json').write_text(json.dumps(LOG,ensure_ascii=False))
-w=H/'out/mix.wav';subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-c:a','pcm_f32le',w],input=mix.astype(np.float32).tobytes(),check=True)
+vo=np.stack([voice,voice],1);mix=vo+bgm+fx;np.savez_compressed(O/'stems.npz',v=voice[::4],b=bgm[::4,0],f=fx[::4,0]);(O/'fx_log.json').write_text(json.dumps(LOG,ensure_ascii=False))
+w=O/'mix.wav';subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-c:a','pcm_f32le',w],input=mix.astype(np.float32).tobytes(),check=True)
 r=subprocess.run(['ffmpeg','-i',w,'-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr;L=float(r[r.rindex('I:')+2:].split()[0])
-o=H/'out/속마음_완성.mp4';subprocess.run(['ffmpeg','-y','-v','error','-i',H/'out/속마음_전체_소리없음.mp4','-i',w,'-map','0:v','-map','1:a','-c:v','copy','-af',f'volume={-14.5-L:.2f}dB,alimiter=limit=0.79:level=false:attack=3:release=80,apad','-t',str(END),'-ar','48000','-c:a','aac','-b:a','256k','-movflags','+faststart',o],check=True)
+o=O/'속마음_완성.mp4';subprocess.run(['ffmpeg','-y','-v','error','-i',O/'속마음_전체_소리없음.mp4','-i',w,'-map','0:v','-map','1:a','-c:v','copy','-af',f'volume={-14.5-L:.2f}dB,alimiter=limit=0.79:level=false:attack=3:release=80,apad','-t',str(ENDX),'-ar','48000','-c:a','aac','-b:a','256k','-movflags','+faststart',o],check=True)
 print('섞은 크기',L,'효과음',len(LOG),'개',o)

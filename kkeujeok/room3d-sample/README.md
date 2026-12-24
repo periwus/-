@@ -15,3 +15,15 @@ N=4 node render.js                       # out/sample.mp4
 FROM=0 TO=90 OUT=out/a.mp4 node render.js # 일부 구간만
 node render.js 1.2 5                     # 정지 그림 out/stills
 ```
+
+## 2장: 엄마 택배 (35초)
+
+- `stage.js` 다음 장면들도 같이 쓰는 무대: 카메라, 움직임 번짐, 입체 낱자, 노란 시계
+- `s02_sets.js` 내 방, 아파트 마당과 택배 트럭, 계단, 상자, 김치통, 물컵, 쪽지
+- `s02.js` 시간표, 카메라 24컷, 연기, 자막 (`../sokmaeum-main/timeline.json`의 2장 시간에 맞춤)
+- `cast.js`에 택배 기사님 옷과 모자, 쪼그려 앉기와 뛰기(`fL`, `fR`), 목도리 벗기(`scarf`)를 더함
+
+```
+PAGE=s02 node render.js 1.2 14.6 27.9                     # 정지 그림 out/stills_s02
+PAGE=s02 FROM=0 TO=265 N=1 OUT=out/p0.mp4 node render.js  # 네 조각으로 나눠 동시에 뽑으면 빠름
+```

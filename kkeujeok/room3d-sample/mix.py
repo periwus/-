@@ -6,7 +6,8 @@ pcm=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',src,'-ac','1','-ar'
 last=max(x['src'][1] for s in SC for x in s['lines'] if x['src']);L=len(pcm)/SR
 print(f'소리 {L:.2f}초, 자막 끝 {last:.2f}초')
 if abs(L-last)>1.5: sys.exit('소리와 자막의 길이가 다릅니다. 같은 프로젝트에서 받은 파일인지 확인이 필요합니다.')
-fr=[round((s['end']-s['start'])*30) for s in SC];out=np.zeros(int(sum(fr)/30*SR)+1,np.float32);T=0;k=int(.008*SR);place=[]
+nf=lambda f:int(subprocess.run(['ffprobe','-v','error','-show_entries','stream=nb_frames','-of','csv=p=0',f],capture_output=True,text=True,check=True).stdout)
+fr=[nf(next((H/'out').glob(f"{s['no']:02}_*_음성맞춤.mp4"))) for s in SC];out=np.zeros(int(sum(fr)/30*SR)+1,np.float32);T=0;k=int(.008*SR);place=[]
 for s,n in zip(SC,fr):  # 장면의 실제 장수로 시작 시각을 잡아 뒤로 갈수록 밀리지 않게 한다
     for x in s['lines']:
         if not x['src']: continue

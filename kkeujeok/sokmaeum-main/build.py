@@ -17,7 +17,7 @@ pos=0
 for l in (H/'script.txt').read_text(encoding='utf8').splitlines():
     if not l.strip() or l[0]=='#': continue
     p=[x.strip() for x in l.lstrip('@').split('|')]
-    if l[0]=='@': SC.append(dict(no=int(p[0]),place=p[1],role=p[2],lines=[]));continue
+    if l[0]=='@': SC.append(dict(no=int(p[0]),place=p[1],role=p[2],sub=p[3] if len(p)>3 else '',subhow=p[4] if len(p)>4 else '',lines=[]));continue
     slow=SC[-1]['no'] in SLOW;n+=1;t=p[1];syl=len(re.findall('[가-힣]',t));src=None
     if SRT and syl:
         k=han(t);got=''.join(c for c,_,_ in SRT[pos:pos+len(k)])
@@ -25,7 +25,8 @@ for l in (H/'script.txt').read_text(encoding='utf8').splitlines():
         src=[round(SRT[pos][1],3),round(SRT[pos+len(k)-1][2],3)];pos+=len(k);d=src[1]-src[0]+(.35 if slow else .08)
     elif syl==0: d=2.5 if slow else 1.5
     else: v,g,a,b=(5.0,.25,.6,.8) if slow else (6.2,.1,.2,.3);d=syl/v+g*len(re.findall(r'[.,?!]+|…',t))+a+(b if '(속)' in p[0] else 0)
-    SC[-1]['lines'].append(dict(n=n,who=p[0],say=t,view=p[2],pop=p[3] if len(p)>3 else '',src=src,d=round(d,2),cuts=max(1,round(d/(3.5 if slow else 1.5)))))
+    if len(p)>4: d+=.35  # 추임새가 툭 들어갈 틈
+    SC[-1]['lines'].append(dict(n=n,who=p[0],say=t,view=p[2],pop=p[3] if len(p)>3 else '',how=p[4] if len(p)>4 else '',src=src,d=round(d,2),cuts=max(1,round(d/(3.5 if slow else 1.5)))))
 T=0
 for s in SC:
     s['start']=round(T,2)
@@ -33,9 +34,9 @@ for s in SC:
     T+=.8 if s['no'] in SLOW else .15;s['end']=round(T,2)
 mm=lambda s:f'{int(s//60)}:{int(s%60):02}'
 (H/'timeline.json').write_text(json.dumps(SC,ensure_ascii=False,indent=1),encoding='utf8')
-o=['# 남의 속마음이 들린다면? 단, 하루에 1분만 — 대본과 콘티 (6차, 줄임말과 카톡 글자)','',f'- 예상 길이: 약 {mm(T)} (음성이 나오기 전 어림값)',f'- 장면 {len(SC)}개, 대사 {n}줄','- **해설**은 보는 사람에게 말을 겁니다. **당신**은 주인공이 직접 하는 말입니다.','- **화면 글씨**는 톡톡 튀어나오는 글자이고, 소리로는 읽지 않습니다.','- "(속)"은 세상이 멈춘 동안 들리는 속마음입니다.','']
+o=['# 남의 속마음이 들린다면? 단, 하루에 1분만 — 대본과 콘티 (7차, 소제목과 추임새)','',f'- 예상 길이: 약 {mm(T)} (음성이 나오기 전 어림값)',f'- 장면 {len(SC)}개, 대사 {n}줄','- **해설**은 보는 사람에게 말을 겁니다. **당신**은 주인공이 직접 하는 말입니다.','- **소제목**은 장면이 열릴 때, **추임새**는 말이 끝나고 툭 나옵니다. 둘 다 장면 속 물건처럼 보이고 소리로는 읽지 않습니다. 감동 장면에는 없습니다.','- "(속)"은 세상이 멈춘 동안 들리는 속마음입니다.','']
 for s in SC:
-    o+=[f"## {s['no']}. {s['place']} ({mm(s['start'])}~{mm(s['end'])})",'',f"**{s['role']}** · {'천천히' if s['no'] in SLOW else '빠르게'}",'','| 번호 | 누가 | 말 | 화면과 카메라 | 화면 글씨 | 컷 |','|---|---|---|---|---|---|']+[f"| {x['n']} | {x['who']} | {x['say']} | {x['view']} | {x['pop']} | {x['cuts']} |" for x in s['lines']]+['']
+    o+=[f"## {s['no']}. {s['place']} ({mm(s['start'])}~{mm(s['end'])})",'',f"**{s['role']}** · {'천천히' if s['no'] in SLOW else '빠르게'}",'',*([f"소제목: **{s['sub']}** — {s['subhow']}",''] if s['sub'] else []),'| 번호 | 누가 | 말 | 화면과 카메라 | 추임새 글자 | 컷 |','|---|---|---|---|---|---|']+[f"| {x['n']} | {x['who']} | {x['say']} | {x['view']} | {('**'+x['pop']+'** — '+x['how']) if x['how'] else x['pop']} | {x['cuts']} |" for x in s['lines']]+['']
 (H/'대본_콘티.md').write_text('\n'.join(o),encoding='utf8')
 B=[(x,s['no'] in SLOW,s) for s in SC for x in s['lines'] if re.search('[가-힣]',x['say'])]
 (H/'브루_원고.txt').write_text('\n'.join(say2(x['say'],sl) for x,sl,_ in B)+'\n',encoding='utf8')

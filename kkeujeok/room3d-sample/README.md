@@ -38,3 +38,17 @@ PAGE=s02 FROM=0 TO=265 N=1 OUT=out/p0.mp4 node render.js  # 네 조각으로 나
 PAGE=s03 node render.js 4.5 8.5                            # 정지 그림 out/stills_s03
 PAGE=s03 FROM=0 TO=369 N=1 OUT=out/p0.mp4 node render.js
 ```
+
+## 4장부터 15장까지
+
+- `kit.js` 함께 쓰는 부품: 옷(`wear`), 방(`boxRoom`), 가구, 창밖 그림(`cityDraw`), 생각 풍선, 시간표 돌리기(`go`). 한 장면에서 여러 번 멈추려면 `segs`
+- `office.js` 첫 장면의 회의실을 다시 쓰는 부품 (9장, 15장)
+- `s04.js` 소개팅, `s05.js` 커피 내기, `s06.js` 층간소음, `s07.js` 중고 책상, `s08.js` 속마음 맛집, `s09.js` 서연 씨, `s10.js` 포장마차, `s11.js` 엄마 전화, `s12.js` 기차, `s13.js` 엄마 집, `s14.js` 두고 온 시계, `s15.js` 또 월요일 회의
+- 지금 시간은 글자 수로 어림한 것입니다. 목소리 파일이 오면 장면마다 `shots`, `lines`, `thinks`의 시각을 다시 맞춥니다.
+
+```bash
+./shot.sh s13 1.6 20.5 41.6              # 정지 그림 모아 보기 out/sheet_s13.jpg
+./full.sh s13 13_엄마집_56초 1680        # 한 장면 전체 (초 x 30)
+./queue.sh s14 14_두고온시계_8초 238     # 앞 장면이 끝나면 이어서
+./join.sh                                # 열다섯 장을 한 편으로
+```

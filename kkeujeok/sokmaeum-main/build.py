@@ -3,7 +3,7 @@
 import re,json,pathlib
 SLOW={9,10,11,13,14}  # 마음을 건드리는 장면만 천천히. 나머지는 샘플처럼 쉴 틈 없이
 H=pathlib.Path(__file__).parent;SC=[];n=0
-SEOU={'엄마','상대','서연','고양이','직원','신입','학생'}  # 서우 목소리. 나머지는 모두 테오
+SEOU={'엄마','상대','서연','고양이','직원','신입','학생'}  # 선아 목소리. 나머지는 모두 테오
 def say2(t,slow):  # 브루용: 앞의 말줄임표를 떼고, 빠른 장면은 쉼표도 빼서 쉬지 않게 한다
     t=re.sub(r'^…\s*','',t); return t if slow else t.replace(',','')
 han=lambda t:re.sub(r'[^가-힣0-9A-Za-z]','',t)
@@ -46,11 +46,11 @@ def rng(ns):
         if o and o[-1][1]==k-1:o[-1][1]=k
         else:o.append([k,k])
     return ', '.join(f'{a}' if a==b else f'{a}~{b}' for a,b in o)
-voice=lambda x:'서우' if x['who'].split('(')[0] in SEOU else '테오'
+voice=lambda x:'선아' if x['who'].split('(')[0] in SEOU else '테오'
 chars=sum(len(say2(x['say'],sl)) for x,sl,_ in B)
 v=['# 브루 목소리 순서표','',f'- 원고 {len(B)}줄 = 클립 {len(B)}개, 약 {chars}자 (100자에 1크레딧이면 약 {-(-chars//100)}크레딧)','',
  '1. 모든 클립: **테오, 속도 +3**',
- '2. 서우로 바꿀 클립: **'+rng([i for i,(x,_,_) in enumerate(B,1) if voice(x)=='서우'])+'**',
+ '2. 선아로 바꿀 클립: **'+rng([i for i,(x,_,_) in enumerate(B,1) if voice(x)=='선아'])+'**',
  '3. 속도를 0으로 바꿀 클립(감동 장면): **'+rng([i for i,(_,sl,_) in enumerate(B,1) if sl])+'**','','| 클립 | 목소리 | 속도 | 누가 | 말 |','|---|---|---|---|---|']
 v+=[f"| {i} | {voice(x)} | {'0' if sl else '+3'} | {x['who']} | {say2(x['say'],sl)} |" for i,(x,sl,_) in enumerate(B,1)]
 (H/'브루_목소리표.md').write_text('\n'.join(v)+'\n',encoding='utf8')

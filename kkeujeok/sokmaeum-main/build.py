@@ -17,7 +17,7 @@ for s in SC:
     T+=.8;s['end']=round(T,2)
 mm=lambda s:f'{int(s//60)}:{int(s%60):02}'
 (H/'timeline.json').write_text(json.dumps(SC,ensure_ascii=False,indent=1),encoding='utf8')
-o=['# 하루에 딱 1분, 속마음이 들린다면? — 대본과 콘티 (1차)','',f'- 예상 길이: 약 {mm(T)} (음성이 나오기 전 어림값)',f'- 장면 {len(SC)}개, 대사 {n}줄','- "(속)"은 세상이 멈춘 동안 들리는 속마음입니다.','']
+o=['# 남의 속마음이 들린다면? 단, 하루에 1분만 — 대본과 콘티 (2차, 주인공은 당신)','',f'- 예상 길이: 약 {mm(T)} (음성이 나오기 전 어림값)',f'- 장면 {len(SC)}개, 대사 {n}줄','- **해설**은 보는 사람에게 말을 겁니다. **당신**은 주인공이 직접 하는 말입니다.','- "(속)"은 세상이 멈춘 동안 들리는 속마음입니다.','']
 for s in SC:
     o+=[f"## {s['no']}. {s['place']} ({mm(s['start'])}~{mm(s['end'])})",'',f"**{s['role']}**",'','| 번호 | 누가 | 말 | 화면과 카메라 |','|---|---|---|---|']+[f"| {x['n']} | {x['who']} | {x['say']} | {x['view']} |" for x in s['lines']]+['']
 (H/'대본_콘티.md').write_text('\n'.join(o),encoding='utf8')

@@ -1,16 +1,31 @@
-# 대본(script.txt) -> 콘티, 브루 원고, 시간표. 음성이 나오면 audio/001.mp3 … 길이로 시간표를 다시 맞춘다.
-import re,json,subprocess,pathlib
+# 대본(script.txt) -> 콘티, 브루 원고, 목소리 순서표, 시간표.
+# 브루에서 받은 audio/voice.srt 가 있으면(소리는 audio/voice.mp3) 실제 말 길이로 시간표를 다시 맞춘다. 줄 사이 빈 소리는 버린다.
+import re,json,pathlib
 SLOW={9,10,11,13,14}  # 마음을 건드리는 장면만 천천히. 나머지는 샘플처럼 쉴 틈 없이
 H=pathlib.Path(__file__).parent;SC=[];n=0
+SEOU={'엄마','상대','서연','고양이','직원','신입','학생'}  # 서우 목소리. 나머지는 모두 테오
+def say2(t,slow):  # 브루용: 앞의 말줄임표를 떼고, 빠른 장면은 쉼표도 빼서 쉬지 않게 한다
+    t=re.sub(r'^…\s*','',t); return t if slow else t.replace(',','')
+han=lambda t:re.sub(r'[^가-힣0-9A-Za-z]','',t)
+SRT=[]
+def sec(x): h,m,z=x.replace(',','.').split(':');return int(h)*3600+int(m)*60+float(z)
+f=H/'audio'/'voice.srt'
+if f.exists():  # 글자마다 시각을 어림해 두고, 대본 순서대로 잘라 쓴다
+    for a,b,t in re.findall(r'(\d+:\d+:\d+[,.]\d+) --> (\d+:\d+:\d+[,.]\d+)[^\n]*\n(.*?)(?=\n\s*\n|\Z)',f.read_text(encoding='utf-8-sig').replace('\r',''),re.S):
+        a,b,t=sec(a),sec(b),han(t); SRT+=[(c,a+(b-a)*i/len(t),a+(b-a)*(i+1)/len(t)) for i,c in enumerate(t)]
+pos=0
 for l in (H/'script.txt').read_text(encoding='utf8').splitlines():
     if not l.strip() or l[0]=='#': continue
     p=[x.strip() for x in l.lstrip('@').split('|')]
     if l[0]=='@': SC.append(dict(no=int(p[0]),place=p[1],role=p[2],lines=[]));continue
-    slow=SC[-1]['no'] in SLOW;n+=1;t=p[1];syl=len(re.findall('[가-힣]',t));f=H/'audio'/f'{n:03}.mp3'
-    if f.exists(): d=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(f)]))+(.35 if slow else .08)
+    slow=SC[-1]['no'] in SLOW;n+=1;t=p[1];syl=len(re.findall('[가-힣]',t));src=None
+    if SRT and syl:
+        k=han(t);got=''.join(c for c,_,_ in SRT[pos:pos+len(k)])
+        if got!=k: raise SystemExit(f'{n}번 줄이 음성 자막과 다릅니다: 대본 "{k}" / 자막 "{got}"')
+        src=[round(SRT[pos][1],3),round(SRT[pos+len(k)-1][2],3)];pos+=len(k);d=src[1]-src[0]+(.35 if slow else .08)
     elif syl==0: d=2.5 if slow else 1.5
     else: v,g,a,b=(5.0,.25,.6,.8) if slow else (6.2,.1,.2,.3);d=syl/v+g*len(re.findall(r'[.,?!]+|…',t))+a+(b if '(속)' in p[0] else 0)
-    SC[-1]['lines'].append(dict(n=n,who=p[0],say=t,view=p[2],d=round(d,2),cuts=max(1,round(d/(3.5 if slow else 1.5)))))
+    SC[-1]['lines'].append(dict(n=n,who=p[0],say=t,view=p[2],src=src,d=round(d,2),cuts=max(1,round(d/(3.5 if slow else 1.5)))))
 T=0
 for s in SC:
     s['start']=round(T,2)
@@ -22,7 +37,22 @@ o=['# 남의 속마음이 들린다면? 단, 하루에 1분만 — 대본과 콘
 for s in SC:
     o+=[f"## {s['no']}. {s['place']} ({mm(s['start'])}~{mm(s['end'])})",'',f"**{s['role']}** · {'천천히' if s['no'] in SLOW else '빠르게'}",'','| 번호 | 누가 | 말 | 화면과 카메라 | 컷 |','|---|---|---|---|---|']+[f"| {x['n']} | {x['who']} | {x['say']} | {x['view']} | {x['cuts']} |" for x in s['lines']]+['']
 (H/'대본_콘티.md').write_text('\n'.join(o),encoding='utf8')
-(H/'브루_원고.txt').write_text('\n'.join(x['say'] for s in SC for x in s['lines'] if re.search('[가-힣]',x['say']))+'\n',encoding='utf8')
+B=[(x,s['no'] in SLOW,s) for s in SC for x in s['lines'] if re.search('[가-힣]',x['say'])]
+(H/'브루_원고.txt').write_text('\n'.join(say2(x['say'],sl) for x,sl,_ in B)+'\n',encoding='utf8')
+def rng(ns):
+    o=[]
+    for k in ns:
+        if o and o[-1][1]==k-1:o[-1][1]=k
+        else:o.append([k,k])
+    return ', '.join(f'{a}' if a==b else f'{a}~{b}' for a,b in o)
+voice=lambda x:'서우' if x['who'].split('(')[0] in SEOU else '테오'
+chars=sum(len(say2(x['say'],sl)) for x,sl,_ in B)
+v=['# 브루 목소리 순서표','',f'- 원고 {len(B)}줄 = 클립 {len(B)}개, 약 {chars}자 (100자에 1크레딧이면 약 {-(-chars//100)}크레딧)','',
+ '1. 모든 클립: **테오, 속도 +3**',
+ '2. 서우로 바꿀 클립: **'+rng([i for i,(x,_,_) in enumerate(B,1) if voice(x)=='서우'])+'**',
+ '3. 속도를 0으로 바꿀 클립(감동 장면): **'+rng([i for i,(_,sl,_) in enumerate(B,1) if sl])+'**','','| 클립 | 목소리 | 속도 | 누가 | 말 |','|---|---|---|---|---|']
+v+=[f"| {i} | {voice(x)} | {'0' if sl else '+3'} | {x['who']} | {say2(x['say'],sl)} |" for i,(x,sl,_) in enumerate(B,1)]
+(H/'브루_목소리표.md').write_text('\n'.join(v)+'\n',encoding='utf8')
 who={}
 for s in SC:
     for x in s['lines']: who[x['who'].split('(')[0]]=who.get(x['who'].split('(')[0],0)+1

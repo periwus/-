@@ -3,9 +3,12 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 export const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const grad=new THREE.DataTexture(new Uint8Array([150,205,255]),3,1,THREE.RedFormat);grad.needsUpdate=true;
-export const toon=(c,o={})=>new THREE.MeshToonMaterial({color:c,gradientMap:grad,...o});
+// 가장자리 빛: 왼쪽은 하늘색, 오른쪽은 분홍색
+export const rim={k:{value:1},a:{value:new THREE.Color('#19e6ff')},b:{value:new THREE.Color('#ff4fd8')}};
+export const toon=(c,o={})=>{const m=new THREE.MeshToonMaterial({color:c,gradientMap:grad,...o});m.onBeforeCompile=s=>{s.uniforms.rk=rim.k;s.uniforms.ra=rim.a;s.uniforms.rb=rim.b;
+  s.fragmentShader='uniform float rk;uniform vec3 ra,rb;\n'+s.fragmentShader.replace('#include <opaque_fragment>','float rf=1.-max(dot(normal,normalize(vViewPosition)),0.);float rw=smoothstep(.62,.86,rf)*smoothstep(.15,.6,abs(normal.x));outgoingLight=mix(outgoingLight,normal.x<0.?ra:rb,rw*rk*.7);\n#include <opaque_fragment>')};return m};
 export const flat=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o});
-export const inkMat=new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{t:{value:.0032}},vertexShader:'uniform float t;void main(){vec4 m=modelViewMatrix*vec4(position,1.);m.xyz+=normalize(normalMatrix*normal)*t*-m.z;gl_Position=projectionMatrix*m;}',fragmentShader:'void main(){gl_FragColor=vec4(.06,.06,.08,1.);}'});
+export const inkMat=new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{t:{value:.0032}},vertexShader:'uniform float t;void main(){vec4 m=modelViewMatrix*vec4(position,1.);m.xyz+=normalize(normalMatrix*normal)*t*-m.z;gl_Position=projectionMatrix*m;}',fragmentShader:'void main(){gl_FragColor=vec4(.075,.03,.2,1.);}'});
 export function mesh(g,m,o={}){const a=new THREE.Mesh(g,m);a.castShadow=o.shadow!==false;a.receiveShadow=true;if(o.ink!==false){a.ink=new THREE.Mesh(g,inkMat);a.add(a.ink)}if(o.p)a.position.set(...o.p);if(o.r)a.rotation.set(...o.r);if(o.s)a.scale.set(...o.s);o.to?.add(a);return a}
 export const box=(w,h,d,m,o={})=>mesh(new RoundedBoxGeometry(w,h,d,3,Math.min(o.rad??.02,w/2.01,h/2.01,d/2.01)),m,o);
 export function tex(w,h,draw,o={}){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(o.rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...o.rep)}t.redraw=()=>{draw(g,w,h);t.needsUpdate=true};return t}
@@ -24,8 +27,8 @@ const cap=(k,h,s)=>{const rim=[],W=96,H=28,g=new THREE.SphereGeometry(1,W,H,0,Ma
   for(let i=0;i<=W;i++){const f=i/W*Math.PI*2;let lo=0,hi=Math.PI;for(let n=0;n<24;n++){const m=(lo+hi)/2,q=pt(f,m);q[1]>h+q[2]*s?lo=m:hi=m}if(i%6===0)rim.push(V(...pt(f,lo)));for(let j=0;j<=H;j++)p.setXYZ(j*(W+1)+i,...pt(f,lo*j/H))}g.computeVertexNormals();g.rim=rim;return g};
 const hairCap=(F,m,...a)=>{const g=cap(...a);mesh(g,m,{to:F});mesh(sweep(g.rim,.012,.012,{taper:false,n:96}),m,{to:F,ink:false,shadow:false})};
 const on=(x,y,off=0)=>{const v=y/HH,r=HW*(1-EG*v)*Math.sqrt(Math.max(0,1-v*v))+off;return V(x,y,Math.sqrt(Math.max(.0001,r*r-x*x)))};
-const BLACK=toon('#17171c');
-const knit=tex(64,64,(g)=>{g.fillStyle='#ffcf1f';g.fillRect(0,0,64,64);g.strokeStyle='#b98200';g.lineWidth=6;g.lineCap='round';for(const x of[0,32])for(const y of[0,32]){g.beginPath();g.moveTo(x+5,y+6);g.lineTo(x+16,y+22);g.lineTo(x+27,y+6);g.stroke()}},{rep:[1,1]});
+const BLACK=new THREE.MeshToonMaterial({color:'#17131f',gradientMap:grad});
+const knit=tex(64,64,(g)=>{g.fillStyle='#fff200';g.fillRect(0,0,64,64);g.strokeStyle='#ff9d00';g.lineWidth=6;g.lineCap='round';for(const x of[0,32])for(const y of[0,32]){g.beginPath();g.moveTo(x+5,y+6);g.lineTo(x+16,y+22);g.lineTo(x+27,y+6);g.stroke()}},{rep:[1,1]});
 const knitM=(u,v)=>{const t=knit.clone();t.repeat.set(u,v);t.needsUpdate=true;return toon('#ffffff',{map:t})};
 function ik(a,t,l,pole){const d=t.clone().sub(a),L=Math.min(d.length(),2*l-.002),u=d.clone().normalize(),h=Math.sqrt(Math.max(0,l*l-L*L/4)),p=pole.clone().addScaledVector(u,-pole.dot(u)).normalize();return[a,a.clone().addScaledVector(u,L/2).addScaledVector(p,h),a.clone().addScaledVector(u,L)]}
 export function person(o){
@@ -47,7 +50,7 @@ export function person(o){
   const eyes=[-1,1].map(()=>mesh(new THREE.SphereGeometry(1,28,20),BLACK,{to:F,ink:false,shadow:false})),lids=[-1,1].map(()=>dyn(F,BLACK,{ink:false,shadow:false})),brows=[-1,1].map(()=>dyn(F,BLACK,{ink:false,shadow:false})),mouth=dyn(F,BLACK,{ink:false,shadow:false}),hole=mesh(new THREE.SphereGeometry(1,20,14),BLACK,{to:F,ink:false,shadow:false});
   let mus;if(o.mus){mus=dyn(F,BLACK,{ink:false});mus.set(sweep([on(-.13,-.115,.012),on(-.06,-.065,.022),on(0,-.085,.024),on(.06,-.065,.022),on(.13,-.115,.012)],.026,.016,{pow:4}))}
   const arms=[-1,1].map(()=>dyn(B,top)),hands=[-1,1].map(()=>{const h=new THREE.Group();mesh(new THREE.SphereGeometry(.068,20,16),skin,{to:h,s:[1,.85,1.1]});mesh(new THREE.SphereGeometry(.028,12,10),skin,{to:h,p:[.05,.02,.045]});B.add(h);return h}),legs=[-1,1].map(()=>dyn(G,pants)),shoes=[-1,1].map(()=>mesh(new THREE.SphereGeometry(1,20,14),BLACK,{to:G,s:[.075,.055,.12]}));
-  let S;if(o.scarf){S={b1:mesh(new THREE.TorusGeometry(.17,.072,16,48),knitM(22,3),{to:B,p:[0,.47,0],r:[Math.PI/2+.08,.05,0],s:[1.08,.95,1]}),b2:mesh(new THREE.TorusGeometry(.19,.066,16,48),knitM(24,3),{to:B,p:[0,.415,.012],r:[Math.PI/2+.16,-.08,0],s:[1.08,.95,1]}),tail:dyn(B,knitM(4,9)),fr:[...Array(7)].map(()=>dyn(B,toon('#ffcf1f')))}}
+  let S;if(o.scarf){S={b1:mesh(new THREE.TorusGeometry(.17,.072,16,48),knitM(22,3),{to:B,p:[0,.47,0],r:[Math.PI/2+.08,.05,0],s:[1.08,.95,1]}),b2:mesh(new THREE.TorusGeometry(.19,.066,16,48),knitM(24,3),{to:B,p:[0,.415,.012],r:[Math.PI/2+.16,-.08,0],s:[1.08,.95,1]}),tail:dyn(B,knitM(4,9)),fr:[...Array(7)].map(()=>dyn(B,toon('#fff200')))}}
   G.H=H;G.B=B;G.F=F;
   G.pose=p=>{const f={brow:0,browH:0,look:[0,0],mouth:'flat',blink:0,yaw:0,pitch:0,roll:0,lean:0,twist:0,t:0,...p};
     B.rotation.set(f.lean,f.twist,0);H.rotation.set(f.pitch,f.yaw,f.roll);

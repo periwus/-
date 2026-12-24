@@ -50,10 +50,10 @@ class Cue:
         return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',w,'-f','f32le','-ac','2','-ar',str(SR),'-'],stdout=subprocess.PIPE,check=True).stdout,np.float32).reshape(-1,2).copy()
 R=range
 SWING=[(42,(0,1,2,3),44),(42,(.5,1.5,2.5,3.5),28),(37,(1,3),52),(36,(0,2),60)]
-def cues(ST,END,W=lambda t:t):
+def cues(ST,END,at=lambda t:t):
     """(이름, 시작 초, 끝 초, 크기 dB, Cue). ST: 장면 시작 초"""
     Q=[];S=lambda n:ST[n];E=lambda n:ST[n+1] if n<15 else END
-    def new(n,a,b,key,mode,beats,g): a,b=W(a),W(b);c=Cue(n,key,mode,beats,b-a,len(Q)+3);Q.append((n,a,b,g,c));return c
+    def new(n,a,b,key,mode,beats,g): a,b=at(a),at(b);c=Cue(n,key,mode,beats,b-a,len(Q)+3);Q.append((n,a,b,g,c));return c
     # 1 회의: 살금살금
     c=new('01',S(1),E(1),57,MIN,32,0);B=R(8);c.tune(12,B,1,84,.5);c.tune(45,R(4,8),1,66,.4);c.off(45,B,0,60);c.bass(32,B);c.drum(B,SWING);c.n=[x for x in c.n if x[1]<31-.1];c.end([(45,1),(12,1),(32,-2)])
     # 2 택배: 신나는 우쿨렐레풍

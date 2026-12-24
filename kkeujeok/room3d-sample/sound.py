@@ -10,9 +10,9 @@ for s in SC: ST[s['no']]=T/30;T+=nf(next((H/'out').glob(f"{s['no']:02}_*_음성�
 END=T/30;W=lambda t:t;even=np.arange;ENDX=END;O=H/'out'
 if JA:  # 일본어판: 아래에 적힌 한국판 시각을 이야기 시각을 거쳐 일본어판 시각으로 옮긴다
     from scipy.interpolate import PchipInterpolator as PC
-    O=H/'out/ja';rj=lambda f:json.loads(re.search(r'TIMING=(.*);',(H/f).read_text(encoding='utf8'))[1]);KK,KJ=rj('timing.js'),rj('../sokmaeum-ja/timing.js');KK['s01']=eval(re.search(r'KEY=J1\?\.KEY\|\|(\[\[.*?\]\]);',(H/'main.js').read_text(encoding='utf8'))[1],{'HT':13.95,'END':15.35});KJ['s01']=json.loads((H/'../sokmaeum-ja/data.js').read_text(encoding='utf8').split('JAD=',1)[1].rstrip().rstrip(';'))['S1']['KEY']
+    O=H/'out/ja';JD={s['no']:round((s['end']-s['start'])*30) for s in json.loads((H/'../sokmaeum-ja/timeline.json').read_text(encoding='utf8'))};rj=lambda f:json.loads(re.search(r'TIMING=(.*);',(H/f).read_text(encoding='utf8'))[1]);KK,KJ=rj('timing.js'),rj('../sokmaeum-ja/timing.js');KK['s01']=eval(re.search(r'KEY=J1\?\.KEY\|\|(\[\[.*?\]\]);',(H/'main.js').read_text(encoding='utf8'))[1],{'HT':13.95,'END':15.35});KJ['s01']=json.loads((H/'../sokmaeum-ja/data.js').read_text(encoding='utf8').split('JAD=',1)[1].rstrip().rstrip(';'))['S1']['KEY']
     SJ={};T=0
-    for s in SC: SJ[s['no']]=T/30;T+=nf(next(O.glob(f"{s['no']:02}_*_음성맞춤.mp4")))
+    for s in SC: SJ[s['no']]=T/30;T+=JD[s['no']]
     ENDX=T/30;pa=[];pb=[]
     for n in ST:
         A,B=np.array(KK[f's{n:02}'],float),np.array(KJ[f's{n:02}'],float);y=np.linspace(0,A[-1,1],4000);ra,rb=np.linspace(0,A[-1,0],4000),np.linspace(0,B[-1,0],4000);ya,yb=PC(A[:,0],A[:,1])(ra),PC(B[:,0],B[:,1])(rb);pa+=list(ST[n]+np.interp(y,ya,ra)-(1e-4 if n>1 else 0));pb+=list(SJ[n]+np.interp(y,yb,rb))
@@ -159,5 +159,6 @@ mid=sosfiltfilt(butter(1,[1200,4200],'band',fs=SR,output='sos'),bgm,axis=0).asty
 vo=np.stack([voice,voice],1);mix=vo+bgm+fx;np.savez_compressed(O/'stems.npz',v=voice[::4],b=bgm[::4,0],f=fx[::4,0]);(O/'fx_log.json').write_text(json.dumps(LOG,ensure_ascii=False))
 w=O/'mix.wav';subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-c:a','pcm_f32le',w],input=mix.astype(np.float32).tobytes(),check=True)
 r=subprocess.run(['ffmpeg','-i',w,'-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr;L=float(r[r.rindex('I:')+2:].split()[0])
+if '--test' in sys.argv: print('소리만',L,len(LOG));sys.exit()
 o=O/'속마음_완성.mp4';subprocess.run(['ffmpeg','-y','-v','error','-i',O/'속마음_전체_소리없음.mp4','-i',w,'-map','0:v','-map','1:a','-c:v','copy','-af',f'volume={-14.5-L:.2f}dB,alimiter=limit=0.79:level=false:attack=3:release=80,apad','-t',str(ENDX),'-ar','48000','-c:a','aac','-b:a','256k','-movflags','+faststart',o],check=True)
 print('섞은 크기',L,'효과음',len(LOG),'개',o)

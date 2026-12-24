@@ -20,7 +20,7 @@ for x,(p,q) in zip(LN,cut):
     if max(abs(p-x['src'][0]),abs(q-x['src'][1]))>.04: print('경계 옮김',x['n'],x['src'],'->',(p,q),x['say'])
 lv=[speech(pcm[int(p*SR):int(q*SR)]) for p,q in cut];mid=np.median([v for v in lv if v is not None])
 nf=lambda f:int(subprocess.run(['ffprobe','-v','error','-show_entries','stream=nb_frames','-of','csv=p=0',f],capture_output=True,text=True,check=True).stdout)
-fr=[nf(next(O.glob(f"{s['no']:02}_*_음성맞춤.mp4"))) for s in SC];out=np.zeros(int(sum(fr)/30*SR)+1,np.float32);T=0;k=int(.008*SR);place=[];j=0
+fr=[round((s['end']-s['start'])*30) if JA else nf(next(O.glob(f"{s['no']:02}_*_음성맞춤.mp4"))) for s in SC];out=np.zeros(int(sum(fr)/30*SR)+1,np.float32);T=0;k=int(.008*SR);place=[];j=0
 for s,n in zip(SC,fr):  # 장면의 실제 장수로 시작 시각을 잡아 뒤로 갈수록 밀리지 않게 한다
     for x in s['lines']:
         if not x['src']: continue

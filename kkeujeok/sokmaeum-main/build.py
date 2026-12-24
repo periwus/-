@@ -19,7 +19,7 @@ for l in (H/'script.txt').read_text(encoding='utf8').splitlines():
     p=[x.strip() for x in l.lstrip('@').split('|')]
     if l[0]=='@': SC.append(dict(no=int(p[0]),place=p[1],role=p[2],sub=p[3] if len(p)>3 else '',subhow=p[4] if len(p)>4 else '',lines=[]));continue
     slow=SC[-1]['no'] in SLOW;n+=1;t=p[1];syl=len(re.findall('[가-힣]',t));src=None
-    if SRT and syl:
+    if pos<len(SRT) and syl:  # 자막이 앞부분만 있으면 거기까지만 맞추고, 나머지는 어림값
         k=han(t);got=''.join(c for c,_,_ in SRT[pos:pos+len(k)])
         if got!=k: raise SystemExit(f'{n}번 줄이 음성 자막과 다릅니다: 대본 "{k}" / 자막 "{got}"')
         src=[round(SRT[pos][1],3),round(SRT[pos+len(k)-1][2],3)];pos+=len(k);d=src[1]-src[0]+(.35 if slow else .08)
@@ -57,4 +57,4 @@ v+=[f"| {i} | {voice(x)} | {'0' if sl else '+3'} | {x['who']} | {say2(x['say'],s
 who={}
 for s in SC:
     for x in s['lines']: who[x['who'].split('(')[0]]=who.get(x['who'].split('(')[0],0)+1
-print('컷',sum(x['cuts'] for s in SC for x in s['lines']),mm(T),n,'줄',len(SC),'장면',who)
+print('음성에 맞춘 줄',sum(x['src'] is not None for s in SC for x in s['lines']),'/',sum(bool(re.search('[가-힣]',x['say'])) for s in SC for x in s['lines']));print('컷',sum(x['cuts'] for s in SC for x in s['lines']),mm(T),n,'줄',len(SC),'장면',who)

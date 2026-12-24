@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {V,tex,chMat,mesh,sweep,dyn,person,soft,knitMap} from './cast.js';
 import {box,put,std} from './room.js';
-import {stage,io,ex,mx,bl,col,jamo,clock} from './stage.js';
+import {stage,endAt,io,ex,mx,bl,col,jamo,clock} from './stage.js';
 import {room,parcel,kimchi,water,note,yard,stairs,SX,SH,SD} from './s02_sets.js';
 const S=await stage('시작은지난주,엄마가보낸택배였어요.김치한통또그리고직접뜬목도리맨밑에는고등학교때당신이세번집어던진자명종이번엔던지지마라두르고딱눌렀더니헐세상이멈춰요실이한가닥풀리더니창밖기사님귀에톡무슨두통이야허리나가겠네물이라도잔달랄걸…들리죠?저분속마음이에요미안해진들고뛰어내려가요규칙은개하루에딱사람1분그러니까진짜중요한데만써야돼요ㅎㅠ송장받는꿀사과10kg빠름주의시간표월화수목금수능D-동층:23456789 -!'),{scene,cam,R,o2}=S;
 const rm=room(scene),yd=yard(scene),st=stairs(scene),bx=parcel(scene),k1=kimchi(scene),k2=kimchi(scene),k3=kimchi(scene),k4=kimchi(scene),glass=water(scene),nt=note(scene),ck=clock(),Y=yd.Y;
@@ -127,4 +127,4 @@ const think=(t,a,b,s,x,y,w,to)=>{if(t<a||t>=b)return;const k=pop((t-a)/.2);group
 function overlay(t){const fl=t-PRESS;if(fl>=0&&fl<.12){o2.fillStyle=`rgba(255,240,180,${.75*(1-fl/.12)})`;o2.fillRect(0,0,1920,1080)}const fb=t-BACK;if(fb>=0&&fb<.12){o2.fillStyle=`rgba(255,255,255,${.6*(1-fb/.12)})`;o2.fillRect(0,0,1920,1080)}
   const H=S.proj([CH[0],CH[1]+.45,CH[2]]);think(t,19.5,21.1,'무슨 김치가 두 통이야.',960,165,960,[H[0]-960,H[1]-165]);think(t,21.2,22.25,'허리 나가겠네.',610,190,640,[330,150]);think(t,22.35,24.1,'물이라도 한 잔 달랄걸…',960,160,1080,[H[0]-960,H[1]-160]);
   let s='';for(const[a,x]of lines)if(t>=a)s=x;caption(s)}
-S.run({shots,hits,world,overlay});window.ready=(async()=>{ck.set(59);ck.set(60);render(0);return END})();
+S.run({shots,hits,world,overlay});window.ready=(async()=>{ck.set(59);ck.set(60);render(0);return endAt(END)})();

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {V,tex,chMat,mesh,sweep,dyn,person,soft} from './cast.js';
 import {box,put,std} from './room.js';
-import {stage,io,ex,mx,bl,col,jamo,clock,lights,yarnKit} from './stage.js';
+import {stage,endAt,io,ex,mx,bl,col,jamo,clock,lights,yarnKit} from './stage.js';
 import {cat} from './cat.js';
 const S=await stage('화요일,냥이ㅡ당신은고양한테썼어요.맨날만보면째려봐킹받게…뭘봐츄르나내놔하,이한마디들으려고무릎까지꿇었어요세탁소전단지복덕방쓰레기금0:123456789↑'),{scene,cam,o2}=S,L=lights(scene),yk=yarnKit(scene,cam),NC={cast:false},basic=o=>new THREE.MeshBasicMaterial(o),INK='#24104f';
 const cyl=(a,b,h,m,to,p,r,o)=>put(new THREE.CylinderGeometry(a,b,h,32),m,to,p,r,o),G=new THREE.Group();scene.add(G);
@@ -78,4 +78,4 @@ const think=(t,a,b,s,x,y,w,to,z=86)=>{if(t<a||t>=b)return;const k=pop((t-a)/.2);
 function overlay(t){const fl=t-PRESS;if(fl>=0&&fl<.12){o2.fillStyle=`rgba(255,240,180,${.7*(1-fl/.12)})`;o2.fillRect(0,0,1920,1080)}const fb=t-BACK;if(fb>=0&&fb<.12){o2.fillStyle=`rgba(255,255,255,${.6*(1-fb/.12)})`;o2.fillRect(0,0,1920,1080)}
   if(t>6.05&&t<7.17){const H=S.proj([CX+.2,KY+.25,0]);think(t,6.05,7.17,'…',1530,215,360,[H[0]-1530,H[1]-215],150)}think(t,7.35,8.0,'뭘 봐.',400,215,440,[270,170],100);think(t,8.05,9.1,'츄르나 내놔.',410,215,640,[330,170],96);
   let s='';for(const[a,x]of lines)if(t>=a)s=x;caption(s)}
-S.run({shots,hits,world,overlay});window.ready=(async()=>{ck.set(59);ck.set(60);render(0);return END})();
+S.run({shots,hits,world,overlay});window.ready=(async()=>{ck.set(59);ck.set(60);render(0);return endAt(END)})();

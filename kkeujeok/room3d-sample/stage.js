@@ -1,10 +1,14 @@
 // 장면마다 같이 쓰는 무대: 그리기, 카메라, 움직임 번짐, 빛 번짐, 입체 글자, 노란 시계
+import{TIMING}from'./timing.js';
 import * as THREE from 'three';
 import {V,tex,chMat,mesh,sweep,dyn,inkT,soft} from './cast.js';
 import {finish} from './fx.js';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 export const io=k=>{k=cl(k);return k*k*k*(k*(6*k-15)+10)},ex=k=>k>=1?1:k<=0?0:1-Math.pow(2,-9*k),mx=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),bl=(t,...a)=>a.some(x=>t>x&&t<x+.12)?1:0,col=c=>new THREE.Color(c);
+// 실제 시각 -> 이야기 시각 (맞춤점을 부드럽게 잇는다). 맞춤점이 없는 장면은 그대로 둔다
+const PG=location.pathname.split('/').pop().replace('.html',''),mono=K=>{const n=K.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((K[i+1][1]-K[i][1])/(K[i+1][0]-K[i][0]));for(let i=0;i<n;i++)m.push(i===0?d[0]:i===n-1?d[n-2]:2*d[i-1]*d[i]/(d[i-1]+d[i]));return r=>{if(r<=K[0][0])return K[0][1];if(r>=K[n-1][0])return K[n-1][1];let i=0;while(r>K[i+1][0])i++;const h=K[i+1][0]-K[i][0],u=(r-K[i][0])/h,a=u*u,b=a*u;return K[i][1]*(2*b-3*a+1)+h*m[i]*(b-2*a+u)+K[i+1][1]*(3*a-2*b)+h*m[i+1]*(b-a)}},KEY=TIMING[PG];
+export const remap=KEY?mono(KEY):t=>t,endAt=e=>KEY?KEY[KEY.length-1][0]:e;
 export async function stage(text){const out=document.getElementById('c'),o2=out.getContext('2d'),R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.setSize(1920,1080,false);R.shadowMap.enabled=true;R.shadowMap.autoUpdate=false;R.shadowMap.type=THREE.PCFSoftShadowMap;
   await Promise.all(['400 60px Jua','700 60px Gaegu','400 60px "Black Han Sans"'].map(f=>document.fonts.load(f,text)));
   const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,16/9,.05,90),fx=finish(R);fx.U.nf.value.set(.05,90);scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
@@ -14,7 +18,7 @@ export async function stage(text){const out=document.getElementById('c'),o2=out.
   S.run=({shots,hits,world,overlay})=>{
     const camAt=t=>{let i=shots.length-1;while(i&&t<shots[i].a-1e-6)i--;const c=shots[i].cam(t-shots[i].a,t);c.p=[...c.p];c.r=c.r||0;c.p[0]+=Math.sin(t*2.3)*.005;c.p[1]+=Math.cos(t*2.9)*.005;for(const[h,a]of hits){const v=t-h;if(v>=0&&v<.5){const e=a*Math.exp(-v*9);c.p[1]+=Math.cos(v*80)*e;c.p[0]+=Math.sin(v*93)*e*.7;c.r+=Math.sin(v*70)*e*.5}}c.i=i;return c};
     const gl=document.createElement('canvas');gl.width=240;gl.height=135;const gx=gl.getContext('2d');
-    window.render=t=>{const a=camAt(t);setCam(a);world(t,a.i);R.shadowMap.needsUpdate=true;const t0=Math.max(shots[a.i].a,t-.012),b=camAt(t0);setCam(b);const m=V(...a.q).project(cam),mv=(Math.hypot(m.x*960,m.y*540)+Math.abs(a.f-b.f)*14+Math.hypot(a.p[0]-b.p[0],a.p[1]-b.p[1],a.p[2]-b.p[2])*420/Math.max(1,foc*.6)),n=mv<26?1:Math.round(cl(mv/8,4,12));
+    window.render=r=>{const t=remap(r),a=camAt(t);setCam(a);world(t,a.i);R.shadowMap.needsUpdate=true;const t0=Math.max(shots[a.i].a,remap(Math.max(0,r-.012))),b=camAt(t0);setCam(b);const m=V(...a.q).project(cam),mv=(Math.hypot(m.x*960,m.y*540)+Math.abs(a.f-b.f)*14+Math.hypot(a.p[0]-b.p[0],a.p[1]-b.p[1],a.p[2]-b.p[2])*420/Math.max(1,foc*.6)),n=mv<26?1:Math.round(cl(mv/8,4,12));
       for(let j=0;j<n;j++){setCam(n>1?camAt(lerp(t0,t,j/(n-1))):a);fx.draw(scene,cam,foc,S.frz);o2.globalAlpha=1/(j+1);o2.drawImage(R.domElement,0,0)}o2.globalAlpha=1;
       gx.filter='brightness(.62) contrast(2.6) blur(5px)';gx.drawImage(out,0,0,240,135);gx.filter='none';o2.globalCompositeOperation='screen';o2.globalAlpha=.2;o2.imageSmoothingQuality='high';o2.drawImage(gl,0,0,1920,1080);o2.globalCompositeOperation='source-over';o2.globalAlpha=1;setCam(a);ctx=o2;boil=Math.floor(t*7)%4;sid=0;overlay(t)}};
   return S}

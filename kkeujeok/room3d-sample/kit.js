@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {V,tex,chMat,mesh,sweep,dyn,person,soft,ln} from './cast.js';
 import {box,put,std} from './room.js';
-import {stage,io,ex,mx,col,jamo,clock,lights,yarnKit} from './stage.js';
+import {stage,endAt,io,ex,mx,col,jamo,clock,lights,yarnKit} from './stage.js';
 export {THREE,V,tex,chMat,mesh,sweep,dyn,person,soft,ln,box,put,std,io,ex,mx,col,jamo};
 export const INK='#24104f',NC={cast:false},basic=o=>new THREE.MeshBasicMaterial(o),G3=(to,p=[0,0,0],r=[0,0,0])=>{const g=new THREE.Group();g.position.set(...p);g.rotation.set(...r);to.add(g);return g},cyl=(a,b,h,m,to,p,r,o)=>put(new THREE.CylinderGeometry(a,b,h,36),m,to,p,r,o),lathe=(P,m,to,p,r,o)=>put(new THREE.LatheGeometry(P.map(q=>new THREE.Vector2(...q)),44),m,to,p,r,o),ball=(r,m,to,p,s=[1,1,1],o={})=>put(new THREE.SphereGeometry(r,26,18),m,to,p,[0,0,0],{s,...o});
 export const W1=col('#fff'),VI=col('#5a45d8'),at=(g,p,r=[0,0,0],s=1)=>{g.visible=true;g.position.set(...p);g.rotation.set(...r);g.scale.setScalar(Math.max(.001,s))};
@@ -35,7 +35,7 @@ export async function kit(text,o={}){const S=await stage(text+'0123456789:…?!.
   const go=({END,PRESS=1e9,FZ=PRESS+.07,BACK=1e9,segs=[[PRESS,BACK]],shots,hits=[],world,lines=[],thinks=[],says=[],over})=>{
     S.run({shots,hits:[...hits,...segs.map(q=>[q[0],.025])],world:(t,i)=>{let fz=0,tf=t,on=false;for(const[a,b]of segs){const f=a+.07;fz=Math.max(fz,io((t-f)/.25)*(1-io((t-b)/.2)));tf-=Math.max(0,Math.min(t,b)-f);on=on||t>f&&t<b}S.frz=fz;yk.off();scene.background.copy(BG).lerp(BF,fz);hero.tint.copy(W1).lerp(VI,fz*.15);hero.visible=true;ck.visible=false;world(t,i,t-shots[i].a,{fz,tf,on})},
       overlay:t=>{for(const[h,c,a]of segs.flatMap(q=>[[q[0],'255,240,180',.7],[q[1],'255,255,255',.6]])){const v=t-h;if(v>=0&&v<.12){o2.fillStyle=`rgba(${c},${a*(1-v/.12)})`;o2.fillRect(0,0,1920,1080)}}over?.(t,S);thinks.forEach(q=>think(t,q));says.forEach(q=>say(t,q));let s='';for(const[a,x]of lines)if(t>=a)s=x;caption(s)}});
-    window.ready=(async()=>{ck.set(59);ck.set(60);render(0);return END})()};
+    window.ready=(async()=>{ck.set(59);ck.set(60);render(0);return endAt(END)})()};
   return{S,scene,cam,o2,L,yk,ck,hero,go,at}}
 export const light=(L,q,d=[4,7,5.5],e=5,kd=[-3,3.5,5])=>{L.aim(L.sun,q,d,e);L.aim(L.key,q,kd,e)};
 // ㅎ 입체 글자, 귤, 귤 봉지

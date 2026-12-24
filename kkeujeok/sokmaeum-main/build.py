@@ -2,6 +2,7 @@
 # 브루에서 받은 audio/voice.srt 가 있으면(소리는 audio/voice.mp3) 실제 말 길이로 시간표를 다시 맞춘다. 줄 사이 빈 소리는 버린다.
 import re,json,pathlib
 SLOW={9,10,11,13,14}  # 마음을 건드리는 장면만 천천히. 나머지는 샘플처럼 쉴 틈 없이
+LEAD={2:.3,4:.35,5:.35,6:.25,8:.25,13:.9};GAP={63:.45}  # 장면을 열고 말이 나오기까지, 그 줄이 끝나고 쉬는 시간(초)
 H=pathlib.Path(__file__).parent;SC=[];n=0
 SEOU={'엄마','상대','서연','고양이','직원','신입','학생'}  # 선아 목소리. 나머지는 모두 테오
 def say2(t,slow):  # 브루용: 앞의 말줄임표를 떼고, 빠른 장면은 쉼표도 빼서 쉬지 않게 한다
@@ -25,11 +26,12 @@ for l in (H/'script.txt').read_text(encoding='utf8').splitlines():
         src=[round(SRT[pos][1],3),round(SRT[pos+len(k)-1][2],3)];pos+=len(k);d=src[1]-src[0]+(.35 if slow else .08)
     elif syl==0: d=2.5 if slow else 1.5
     else: v,g,a,b=(5.0,.25,.6,.8) if slow else (6.2,.1,.2,.3);d=syl/v+g*len(re.findall(r'[.,?!]+|…',t))+a+(b if '(속)' in p[0] else 0)
+    d+=GAP.get(n,0)
     if len(p)>4: d+=.35  # 추임새가 툭 들어갈 틈
     SC[-1]['lines'].append(dict(n=n,who=p[0],say=t,view=p[2],pop=p[3] if len(p)>3 else '',how=p[4] if len(p)>4 else '',src=src,d=round(d,2),cuts=max(1,round(d/(3.5 if slow else 1.5)))))
 T=0
 for s in SC:
-    s['start']=round(T,2)
+    s['start']=round(T,2);T+=LEAD.get(s['no'],0)
     for x in s['lines']: x['t']=round(T,2);T+=x['d']
     T+=.8 if s['no'] in SLOW else .15;s['end']=round(T,2)
 mm=lambda s:f'{int(s//60)}:{int(s%60):02}'

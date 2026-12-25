@@ -1,0 +1,39 @@
+// 엄마 부엌, 송년회 무대, 커다란 손바닥
+import {THREE,G3,ib,ic,is,ink,M,put,std,basic,NC,INK,T,tex,box,boxRoom,pic,cityDraw,plant,crowd,twin,fire,hairs,omelet,smoke,dyn,sweep,soft,mx} from './e2.js';
+export * from './e2.js';
+const CO=['#ffe600','#ff4fa3','#00d5ff','#7dff5a','#ff8a1a'];
+export const pot=(to,c='#ff5a4a')=>{const g=G3(to);ic(.24,.22,.2,c,g,[0,.1,0]);ic(.21,.21,.02,'#c8782a',g,[0,.2,0]);for(const s of[-1,1])ink(new THREE.TorusGeometry(.05,.014,8,20),INK,g,[s*.26,.14,0],[0,0,0]);return g};
+export const ladle=to=>{const g=G3(to);ic(.014,.014,.5,'#c8d0f0',g,[0,.25,0]);ink(new THREE.SphereGeometry(.085,24,12,0,6.283,1.57,1.57),M('#c8d0f0',{side:2}),g,[0,.04,.06],[.3,0,0]);g.soup=put(new THREE.CircleGeometry(.075,24),basic({color:'#e09a3a'}),g,[0,.045,.055],[-1.3,0,0],NC);return g};
+export const pan=to=>{const g=G3(to);ic(.24,.2,.06,'#3a3a5a',g,[0,.03,0]);ic(.21,.21,.01,'#5a5a80',g,[0,.062,0]);ib(.42,.035,.05,'#ff5a4a',g,[.42,.05,0]);return g};
+export const burner=to=>{const g=G3(to);ib(.5,.1,.4,'#c8d0f0',g,[0,.05,0]);is(.04,'#ff2f5e',g,[.17,.05,.2]);for(let i=0;i<8;i++){const a=i*.785;put(new THREE.ConeGeometry(.025,.08,8),basic({color:'#00a8ff'}),g,[Math.cos(a)*.11,.13,Math.sin(a)*.11],[0,0,0],NC)}return g};
+export const phone=(to,c='#ff4fa3')=>{const g=G3(to);ib(.12,.27,.03,c,g);return g};
+const egg=(g,x,y,s,r=0,f=0)=>{g.save();g.translate(x,y);g.rotate(r);g.scale(s,s);g.lineWidth=7;g.strokeStyle=INK;g.fillStyle=f?'#ff8ac6':'#5fa8ff';g.beginPath();g.roundRect(-34,40,68,90,26);g.fill();g.stroke();g.lineWidth=18;g.strokeStyle=INK;for(const q of[-1,1]){g.beginPath();g.moveTo(q*30,62);g.lineTo(q*74,f?95:20);g.stroke();g.beginPath();g.moveTo(q*16,126);g.lineTo(q*24,170);g.stroke()}g.lineWidth=7;g.fillStyle='#fff';g.beginPath();g.ellipse(0,0,50,58,0,0,7);g.fill();g.stroke();g.fillStyle=INK;if(f){for(let i=0;i<9;i++){g.fillStyle='#4a2a7a';g.beginPath();g.arc(-52+i*13,-40-18*Math.sin(i/8*3.14),16,0,7);g.fill()}}else{g.fillRect(-46,-50,92,14)}g.fillStyle=INK;for(const q of[-1,1]){g.beginPath();g.ellipse(q*18,-4,7,10,0,0,7);g.fill()}g.beginPath();g.ellipse(0,24,10,f?4:13,0,0,7);g.fill();g.restore()};
+export function kitchen(to,o={}){const G=G3(to);boxRoom(G,{b:[-2.7,2.7,-1.6,3.2],h:2.8,wall:['tile','#fff2c4','#ffe290'],low:'#ff9a6a',floor:['wood','#e89a5a','#d8844a'],ceil:'#fff6e0'});pic(G,1.35,1.0,[1.1,1.75,-1.57],[0,0,0],cityDraw(o.mode||'day'),{fr:'#fff',cross:1});
+  G.photo=G3(G,[-1.0,1.8,-1.55]);pic(G.photo,.95,.72,[0,0,.01],[0,0,0],(g,w,h)=>{g.fillStyle='#bfe8ff';g.fillRect(0,0,w,h);g.fillStyle='#ffb45c';g.fillRect(0,h*.86,w,h);g.fillStyle='#c0703a';g.fillRect(0,0,w,h*.09);g.lineWidth=8;g.strokeStyle=INK;g.beginPath();g.moveTo(0,h*.09);g.lineTo(w,h*.09);g.stroke();egg(g,w*.42,h*.27,1.75,.35);egg(g,w*.78,h*.55,1.5,0,1)},{fr:'#ff4fa3'});
+  ib(1.0,.05,.26,'#ff4fa3',G,[0,1.35,-1.45]);['#e8381a','#ffc21a','#2a9a3a','#c8782a'].forEach((c,i)=>{ic(.08,.08,.2,c,G,[-.35+i*.23,1.48,-1.45]);ic(.085,.085,.04,'#fff',G,[-.35+i*.23,1.6,-1.45])});
+  const C=G.ct=G3(G,[0,0,.62]);ib(3.2,.66,.62,'#5ad0c0',C,[0,.33,0]);ib(3.3,.06,.7,'#ffffff',C,[0,.69,0]);for(let i=0;i<4;i++){ib(.68,.46,.03,'#7ee8d8',C,[-1.18+i*.79,.34,.31]);is(.03,'#ffe600',C,[-1.18+i*.79,.45,.34])}
+  G.bd=ib(.62,.04,.36,'#e8b06a',C,[-.1,.74,.05]);for(let i=0;i<6;i++)ic(.045,.045,.03,'#8ae06a',C,[-.3+i*.08,.775,.05],[Math.PI/2,0,0]);const b=burner(C);b.position.set(.95,.72,0);G.pot=pot(C);G.pot.position.set(.95,.86,0);return G}
+/* ---------- 송년회 무대 ---------- */
+export function hall(to){const G=G3(to);boxRoom(G,{b:[-5.2,5.2,-3,8.5],h:4.5,wall:['stripe','#6a3ad8','#7a4ae6'],low:'#ff4fa3',trim:'#ffe600',floor:['wood','#d88a5a','#c87a4a'],ceil:'#3a2090'});
+  const P=G3(G,[0,0,-.9]);ib(7.6,.5,3.5,'#ff4fa3',P,[0,.25,0]);ib(7.62,.05,3.52,'#ffb45c',P,[0,.49,0]);G.bulb=[...Array(20)].map((_,i)=>put(new THREE.SphereGeometry(.06,14,10),basic({color:i%2?'#ffe600':'#ffffff'}),P,[-3.7+i*.39,.28,1.79],[0,0,0],NC));
+  pic(G,5.6,2.5,[0,2.55,-2.93],[0,0,0],(g,w,h)=>{const s=g.createRadialGradient(w/2,h/2,50,w/2,h/2,w*.55);s.addColorStop(0,'#ffb01a');s.addColorStop(1,'#ff2f7a');g.fillStyle=s;g.fillRect(0,0,w,h);g.fillStyle='rgba(255,240,60,.3)';for(let i=0;i<20;i++){const a=i/20*6.283;g.beginPath();g.moveTo(w/2,h/2);g.arc(w/2,h/2,w,a,a+.157);g.fill()}T(g,'송년회 장기 자랑',w/2,h*.36,h*.3,'#fff','Black Han Sans',{sw:h*.06,sc:INK});T(g,'일등 상품 휴가 일주일!',w/2,h*.72,h*.16,'#ffe600','Black Han Sans',{sw:h*.04,sc:INK})},{px:2048,fr:'#ffe600'});
+  G.cu=[-1,1].map(s=>{const q=G3(P,[s*3.35,.5,-.9]);for(let i=0;i<5;i++)ic(.15,.17,3.9,i%2?'#e81a4a':'#ff2f5e',q,[s*(.36-i*.2),1.95,.1*(i%2)]);return q});
+  [...Array(17)].forEach((_,i)=>{const x=-4+i*.5,y=4.15-.32*Math.sin(i/16*Math.PI);ink(new THREE.ConeGeometry(.15,.3,3),CO[i%5],G,[x,y,-2.0],[Math.PI,0,0],[1,1,.2])});
+  for(const[x,y,z,c]of[[-4.6,2.2,-1.6,'#ffe600'],[-4.3,2.7,-1.9,'#00d5ff'],[-4.8,2.8,-1.4,'#ff4fa3'],[4.6,2.3,-1.6,'#7dff5a'],[4.3,2.75,-1.9,'#ff8a1a'],[4.85,2.85,-1.4,'#ffe600']]){is(.24,c,G,[x,y,z],[1,1.15,1]);put(new THREE.CylinderGeometry(.006,.006,1.9,6),basic({color:'#fff'}),G,[x,y-1.2,z],[0,0,0],NC)}
+  // 천장 환풍기
+  const F=G.fan=G3(G,[.6,4.32,.6]);ink(new THREE.TorusGeometry(.95,.09,14,48),'#c8d0f0',F,[0,0,0],[Math.PI/2,0,0]);put(new THREE.CircleGeometry(.92,40),basic({color:'#1a1040'}),F,[0,.1,0],[Math.PI/2,0,0],NC);F.b=G3(F,[0,-.02,0]);for(let i=0;i<5;i++){const b=G3(F.b,[0,0,0],[0,i*1.2566,0]);ib(.62,.03,.3,'#8a90d8',b,[.46,0,0],[.35,0,0])}is(.15,'#ff2f5e',F.b,[0,0,0]);
+  // 옆문
+  const D=G.door=G3(G,[5.12,0,2.2],[0,-Math.PI/2,0]);ib(1.5,2.6,.06,'#ffe600',D,[0,1.3,0]);D.lt=put(new THREE.PlaneGeometry(1.25,2.4),basic({color:'#fffbe0'}),D,[0,1.2,.04],[0,0,0],NC);D.h=G3(D,[-.625,0,.07]);ib(1.25,2.4,.06,'#00a8d8',D.h,[.625,1.2,0]);is(.06,'#ffe600',D.h,[1.12,1.15,.06]);
+  const L=[];for(let r=0;r<3;r++)for(let i=0;i<9;i++)L.push([-3.9+i*.95+(r%2)*.45,3.2+r*.95,0,Math.PI]);G.cr=crowd(G,L);
+  G.go=(t,e=1)=>{G.cr.forEach(c=>c.go(t,e));G.bulb.forEach((b,i)=>b.material.color.set((i+Math.floor(t*3))%2?'#ffe600':'#ff8ad0'));F.b.rotation.y=t*9};G.P=P;return G}
+export const mic=(to,c='#ffe600')=>{const g=G3(to);ic(.022,.016,.2,INK,g,[0,0,0]);is(.045,c,g,[0,.13,0]);return g};
+// 다섯 쌍둥이: 매듭 모양까지
+export function five(scene,hero){const A=[hero,...[1,2,3,4].map(i=>twin({ph:i}))];A.slice(1).forEach(q=>scene.add(q));const F=A.map(q=>{const f=fire(q);f.position.set(0,1.42,.32);f.rotation.x=.25;return f}),H=A.map(()=>hairs(scene));
+  const o={A,F,H,n:5,vis:n=>A.forEach((q,i)=>q.visible=i<n),fire:(k,t)=>F.forEach((f,i)=>f.go(k,t+i*.37,1.1,1.3)),
+   // 매듭 k를 중심으로 부채꼴로 매달린다
+   tie:(k,s,t,h=.22,sp=.55,sw=1)=>{A.forEach((q,i)=>{const a=(i-2)*sp+.12*sw*Math.sin(t*2.3+i),d=(i%2?.35:-.3),L=1.83*s+h,u=[-Math.sin(a)*Math.cos(d*.6),Math.cos(a),Math.sin(d)*.5];q.position.set(k[0]-u[0]*L,k[1]-u[1]*L,k[2]-u[2]*L);q.rotation.set(-d*.35,0,a);q.scale.setScalar(s);const T0=[k[0]-u[0]*(h+.02),k[1]-u[1]*(h+.02),k[2]-u[2]*(h+.02)];H[i].set([-1,0,1].map(j=>[[T0[0]+j*.012,T0[1],T0[2]],mx(T0,k,.5).map((v,z)=>v+(z===0?j*.03:0)),[k[0]+j*.012,k[1],k[2]],[k[0]+.05*Math.cos(i*1.3+j),k[1]+.05+.02*j,k[2]+.04*Math.sin(i*1.3+j)]]),.009)})},
+   free:()=>H.forEach(h=>h.set(null))};return o}
+// 커다란 손바닥 (위를 보고 오목하게)
+export const palm=(to,c='#ffffff')=>{const g=G3(to),m=M('#ffffff');ink(new THREE.SphereGeometry(1,40,24),m,g,[0,-.07,0],[0,0,0],[.36,.1,.27]);for(let i=0;i<4;i++){const a=-.55+i*.36;ink(new THREE.CapsuleGeometry(.062,.2,8,20),m,g,[-.36-.06*Math.cos(a),.03,.0+.24*Math.sin(a)*1.2],[0,0,.75])}ink(new THREE.CapsuleGeometry(.065,.17,8,20),m,g,[.1,.02,.29],[-.8,0,-.2]);const cf=ic(.2,.22,.2,'#ffffff',g,[.44,-.1,0],[0,0,Math.PI/2-.1]);ic(.24,.3,.7,'#33327a',g,[.86,-.14,0],[0,0,Math.PI/2-.1]);return g};
+// 감자 한 알
+export const potato=(to,s=1)=>{const g=G3(to);is(.1,'#e09a3a',g,[0,0,0],[1.15,.9,1]);is(.03,'#b8702a',g,[.05,.05,.08],[1,.6,.5]);is(.02,'#b8702a',g,[-.06,.01,.09],[1,.6,.5]);g.scale.setScalar(s);return g};

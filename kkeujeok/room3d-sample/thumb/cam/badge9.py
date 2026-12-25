@@ -10,6 +10,7 @@ for p in([(330,215),(285,130),(215,95)],[(400,200),(400,110),(430,40)],[(470,215
 d.polygon(egg(310),fill=K);d.polygon(egg(280),fill=R);d.polygon(egg(238),fill=Y)
 f=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Black.otf',430);d.text((400,478),'3',font=f,fill=R,anchor='mm',stroke_width=12,stroke_fill=R)
 if len(sys.argv)>7:b.save(sys.argv[7])
+if len(sys.argv)>8:b=Image.open(sys.argv[8]).convert('RGBA').resize((N,N),Image.LANCZOS)
 a=np.array(b).astype(np.float32);A=a[...,3:]/255;c=a[...,:3][...,::-1]*A
 # 천의 물결에 맞춰 살짝 휘고 기울인다
 c4=np.cos(np.radians(an));s4=np.sin(np.radians(an));src=np.float32([[0,0],[N,0],[N,N],[0,N]]);q=np.float32([[-.46,-.52],[.40,-.44],[.46,.50],[-.42,.46]])*sz;q=np.float32([[x+u*c4-v*s4,y+u*s4+v*c4]for u,v in q])

@@ -1,5 +1,6 @@
 // 채널 아이콘과 배너: 인물을 한 명씩 배경 없이 찍어(cut) 큰 그림판에 겹쳐 붙인다
 import {THREE,person,kit,wear,INK} from '../kit.js';import {cat} from '../cat.js';import {inkT} from '../cast.js';
+const JF='"Mochiy Pop One"',JT='もしも、あなたなら？ラーメンえっ！おやつご飯は';await document.fonts.load(`400 60px ${JF}`,JT);
 const TXT='만약에,당신이라면?짜장짬뽕츄르내놔반했네밥은먹었니들켰다ㅋ딸깍…!';
 const K=await kit(TXT,{stand:true}),{S,scene,L,ck,hero}=K,{R}=S;await Promise.all(['Jua','"Black Han Sans"','Gaegu'].map(f=>document.fonts.load(`700 60px ${f}`,TXT)));
 const boss=person({id:'boss',p:[0,0,0],stand:true,pants:'#33327a',cuff:'#ffffff',hair:'comb',mus:true,old:true,bw:.056,rx:.043,ry:.062,shoe:INK,ph:1}),
@@ -19,7 +20,7 @@ function put(o,im,x,y,s,{fl=0,rot=0,edge,glow,wide=10,line=4}={}){o.save();o.tra
 function rays(o,cx,cy,rad,n,a,b,off=0){for(let i=0;i<n;i++){o.fillStyle=i%2?a:b;const t0=off+i/n*Math.PI*2,t1=off+(i+1.02)/n*Math.PI*2;o.beginPath();o.moveTo(cx,cy);o.lineTo(cx+Math.cos(t0)*rad,cy+Math.sin(t0)*rad);o.lineTo(cx+Math.cos(t1)*rad,cy+Math.sin(t1)*rad);o.fill()}}
 function dots(o,x0,y0,x1,y1,st,c,fn){o.fillStyle=c;for(let j=0,y=y0;y<y1;y+=st*.5,j++)for(let x=x0+(j%2)*st/2;x<x1;x+=st){const r=fn(x,y)*st*.36;if(r>.6){o.beginPath();o.arc(x,y,r,0,7);o.fill()}}}
 function word(o,s,x,y,z,c,{font='Jua',ink=.27,fat=.03,al='center',sh=.07}={}){o.font=`400 ${z}px ${font}`;o.textAlign=al;o.textBaseline='alphabetic';o.lineJoin='round';const m=o.measureText(s),Y=y+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;o.strokeStyle='#160a33';o.lineWidth=z*ink;o.strokeText(s,x,Y+z*sh);o.strokeText(s,x,Y);o.fillStyle=o.strokeStyle=c;o.lineWidth=z*fat;o.strokeText(s,x,Y);o.fillText(s,x,Y)}
-function think(o,x,y,w,h,s,z,to){o.save();o.fillStyle='#fff';o.strokeStyle='#160a33';const P=[];for(let i=0;i<13;i++){const a=i/13*Math.PI*2;P.push([x+Math.cos(a)*w*.42,y+Math.sin(a)*h*.36,Math.min(w,h)*.3])}for(const q of[1,0]){for(const[a,b,r]of P){o.beginPath();o.arc(a,b,r+(q?12:0),0,7);o.fillStyle=q?'#160a33':'#fff';o.fill()}}o.beginPath();o.ellipse(x,y,w*.42,h*.36,0,0,7);o.fill();for(const[k,r]of[[.66,21],[.92,13]]){const X=x+(to[0]-x)*k,Y=y+(to[1]-y)*k;o.lineWidth=12;o.beginPath();o.arc(X,Y,r,0,7);o.stroke();o.fill()}o.fillStyle='#160a33';o.font=`400 ${z}px "Black Han Sans"`;o.textAlign='center';o.textBaseline='middle';o.fillText(s,x,y+z*.05);o.restore()}
+function think(o,x,y,w,h,s,z,to,F='"Black Han Sans"'){o.save();o.fillStyle='#fff';o.strokeStyle='#160a33';const P=[];for(let i=0;i<13;i++){const a=i/13*Math.PI*2;P.push([x+Math.cos(a)*w*.42,y+Math.sin(a)*h*.36,Math.min(w,h)*.3])}for(const q of[1,0]){for(const[a,b,r]of P){o.beginPath();o.arc(a,b,r+(q?12:0),0,7);o.fillStyle=q?'#160a33':'#fff';o.fill()}}o.beginPath();o.ellipse(x,y,w*.42,h*.36,0,0,7);o.fill();for(const[k,r]of[[.66,21],[.92,13]]){const X=x+(to[0]-x)*k,Y=y+(to[1]-y)*k;o.lineWidth=12;o.beginPath();o.arc(X,Y,r,0,7);o.stroke();o.fill()}o.fillStyle='#160a33';o.font=`400 ${z}px ${F}`;o.textAlign='center';o.textBaseline='middle';o.fillText(s,x,y+z*.05);o.restore()}
 const vivid=(o,f)=>{const c=o.canvas,k=cv(c.width,c.height);k.getContext('2d').drawImage(c,0,0);o.save();o.filter=f;o.drawImage(k,0,0);o.restore()};
 const HERO={t:0,sc:1,open:.6,ol:[.58,.76],lid:.08,look:[.1,.12],bq:[[.3,-.5],[-.15,1.45]],mouth:'smirk',roll:.1,yaw:.1};
 const zero=(o,ry=0)=>{o.position.set(0,0,0);o.rotation.set(0,ry,0);o.scale.setScalar(1)},BC={p:[0,1.25,4.3],q:[0,1.17,0],f:32,ink:1.05};
@@ -33,7 +34,8 @@ const heads={
 window.icon=(bg=0)=>{const W=1600,c=cv(W,W),o=c.getContext('2d'),[a,b,d,gl]=[['#7a1cff','#8f3bff','#4b00c8','#00eaff'],['#ff1f7d','#ff3f95','#c8005c','#ffffff'],['#00a6ff','#22b8ff','#0066e0','#ffffff']][bg];
   rays(o,800,800,1400,28,a,b,.06);dots(o,0,0,W,W,64,d,(x,y)=>Math.max(0,Math.min(1,(Math.hypot(x-800,y-800)-520)/420)));put(o,heads.icon(),800,800,1.5,{edge:'#ffffff',glow:gl,wide:9,line:6});vivid(o,'saturate(1.22) contrast(1.1)');return c.toDataURL('image/png')};
 // 배너: 2560x1440. 컴퓨터는 가운데 띠(2560x423), 휴대전화는 그 가운데 1546칸만 보인다
-window.banner=(guide=0)=>{const W=2560,H=1440,c=cv(W,H),o=c.getContext('2d'),Y=720,
+window.bannerja=g=>window.banner(g,1);
+window.banner=(guide=0,ja=0)=>{const F=ja?JF:'"Black Han Sans"',W=2560,H=1440,c=cv(W,H),o=c.getContext('2d'),Y=720,
   P=[[-200,330,'#ff4a1f','#ff6a2e','#d81b00'],[330,610,'#ff2f9a','#ff57b2','#d4006e'],[610,2030,'#6a14ff','#8433ff','#3d00b8'],[2030,2300,'#00c2b2','#1fdcc6','#008a90'],[2300,2760,'#ffb400','#ffc933','#ff8a00']],K1=130;
   P.forEach(([x0,x1,a,b,d],i)=>{const q=new Path2D(),t=(x,y)=>x+(Y-y)/Y*K1;q.moveTo(t(x0,0),0);q.lineTo(t(x1,0),0);q.lineTo(t(x1,H),H);q.lineTo(t(x0,H),H);q.closePath();o.save();o.clip(q);const cx=i===2?860:(x0+x1)/2;rays(o,cx,Y+40,2600,i===2?44:26,a,b,.05);dots(o,x0-200,0,x1+200,H,52,d,(x,y)=>Math.max(0,Math.min(1,(Math.abs(y-Y)-120)/620)));o.restore();P[i].q=q});
   P.forEach(([x0,x1],i)=>{if(i<4){const t=y=>x1+(Y-y)/Y*K1;for(const[w,k]of[[30,'#160a33'],[15,'#fff']]){o.strokeStyle=k;o.lineWidth=w;o.beginPath();o.moveTo(t(-20),-20);o.lineTo(t(H+20),H+20);o.stroke()}}});
@@ -43,8 +45,8 @@ window.banner=(guide=0)=>{const W=2560,H=1440,c=cv(W,H),o=c.getContext('2d'),Y=7
   at(heads.boss(),132,1.19);at(heads.date(),448,1.13);at(heads.mom(),2458,1.17);
   o.save();const rp=new Path2D();rp.addPath(P[3].q);rp.addPath(P[4].q);o.clip(rp);o.lineJoin='round';o.strokeStyle='#160a33';o.lineWidth=12;for(let j=0;j<4;j++)for(let i=-1;i<9;i++){o.fillStyle=['#ff8ac4','#ff6fb4','#ff9ed0'][(i*2+j+5)%3];o.beginPath();o.roundRect(1930+i*110+(j%2)*55,1180+j*76,110,76,8);o.fill();o.stroke()}o.fillStyle='#7a3bff';for(let i=-1;i<10;i++){o.beginPath();o.roundRect(1900+i*92,1130,92,58,[26,26,8,8]);o.fill();o.stroke()}o.restore();
   at(heads.cat(),2168,.892,987);at(heads.hero(),845,1.23,905,{glow:'#00eaff',wide:8});
-  think(o,205,330,250,170,'짬뽕?',72,[165,500]);think(o,520,250,240,170,'어머!',72,[455,480]);think(o,2235,300,250,170,'츄르!',72,[2190,520]);think(o,2410,125,220,160,'밥은?',66,[2440,470]);
-  o.save();o.translate(1618,Y-4);o.rotate(-.03);word(o,'만약에,',-150,-98,172,'#fff');word(o,'당신이라면?',0,84,175,'#ffe600');o.restore();
+  think(o,205,330,250,170,ja?'ラーメン？':'짬뽕?',ja?50:72,[165,500],F);think(o,520,250,240,170,ja?'えっ！':'어머!',ja?66:72,[455,480],F);think(o,2235,300,250,170,ja?'おやつ！':'츄르!',ja?54:72,[2190,520],F);think(o,2410,125,220,160,ja?'ご飯は？':'밥은?',ja?46:66,[2440,470],F);
+  o.save();o.translate(1618,Y-4);o.rotate(-.03);ja?(word(o,'もしも、',-140,-92,150,'#fff',{font:JF,fat:.01}),word(o,'あなたなら？',2,80,130,'#ffe600',{font:JF,fat:.01})):(word(o,'만약에,',-150,-98,172,'#fff'),word(o,'당신이라면?',0,84,175,'#ffe600'));o.restore();
   vivid(o,'saturate(1.18) contrast(1.08)');
   if(guide){o.strokeStyle='#0f0';o.lineWidth=6;o.strokeRect(0,508,2560,423);o.strokeStyle='#f00';o.strokeRect(507,508,1546,423)}return c.toDataURL('image/png')};
 window.ready=1;

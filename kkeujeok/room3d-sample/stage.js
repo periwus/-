@@ -12,7 +12,7 @@ export const remap=KEY?mono(KEY):t=>t,endAt=e=>KEY?KEY[KEY.length-1][0]:e;
 export async function stage(text){const out=document.getElementById('c'),o2=out.getContext('2d'),R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.setSize(1920,1080,false);R.shadowMap.enabled=true;R.shadowMap.autoUpdate=false;R.shadowMap.type=THREE.PCFSoftShadowMap;
   await Promise.all(['400 60px Jua','700 60px Gaegu','400 60px "Black Han Sans"'].map(f=>document.fonts.load(f,text)));
   const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,16/9,.05,90),fx=finish(R);fx.U.nf.value.set(.05,90);scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
-  const S={scene,cam,R,o2,frz:0};let foc=2;
+  const S={scene,cam,R,o2,fx,frz:0};let foc=2;
   const setCam=c=>{foc=c.foc||Math.hypot(c.p[0]-c.q[0],c.p[1]-c.q[1],c.p[2]-c.q[2]);cam.position.set(...c.p);cam.up.set(...(c.up||[0,1,0]));cam.fov=c.f;cam.lookAt(...c.q);cam.rotateZ(c.r||0);cam.updateProjectionMatrix();cam.updateMatrixWorld();inkT.value=.0044*Math.tan(c.f*Math.PI/360)/Math.tan(.4)};
   S.proj=p=>{const v=V(...p).project(cam);return[(v.x*.5+.5)*1920,(-v.y*.5+.5)*1080]};
   S.run=({shots,hits,world,overlay})=>{

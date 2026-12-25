@@ -1,13 +1,14 @@
 #version 300 es
 precision highp float;
-uniform vec3 eye,at;uniform float fov,roll;uniform vec2 res;uniform vec3 hf,gf;uniform int pass;uniform float capeA,mood;
+uniform vec3 eye,at;uniform float fov,roll;uniform vec2 res;uniform vec3 hf,gf;uniform int pass;uniform float capeA,top,big;
 out vec4 o;
 float el(vec3 p,vec3 c,vec3 r){p-=c;float a=length(p/r),b=length(p/(r*r));return a*(a-1.)/max(b,1e-4);}
 float cp(vec3 p,vec3 a,vec3 b,float r,float s){vec3 q=p-a,d=b-a;float h=clamp(dot(q,d)/dot(d,d),0.,1.);return length(q-d*h)-mix(r,s,h);}
 float sm(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
 float bx(vec3 p,vec3 c,vec3 b,float r){p=abs(p-c)-b;return length(max(p,0.))+min(max(p.x,max(p.y,p.z)),0.)-r;}
 mat3 look(vec3 f){f=normalize(f);vec3 r=normalize(cross(vec3(0,1,0),f)),u=cross(f,r);return mat3(r,u,f);}
-const vec3 HH=vec3(-1.4,1.62,.12),GH=vec3(1.3,2.36,.25);const float GS=1.32;
+#define GH (vec3(1.3,2.36,.25)+vec3(-.12,-.3,.3)*top)
+const vec3 HH=vec3(-1.4,1.62,.12);const float GS=1.32;
 vec2 mn(vec2 a,float d,float m){return d<a.x?vec2(d,m):a;}
 vec2 map(vec3 p){vec2 r=vec2(1e3,0.);
  // 책상
@@ -20,21 +21,23 @@ vec2 map(vec3 p){vec2 r=vec2(1e3,0.);
  float ha=el(q,vec3(0,.2,-.06),vec3(.61,.66,.61));float cut=q.z*.62-q.y+.17+.1*sin(q.x*3.4+.5);ha=max(ha,cut);ha=sm(ha,cp(q,vec3(.3,.62,.3),vec3(-.3,.72,.28),.13,.1),.14);
  ha=sm(ha,cp(q,vec3(.12,.56,.46),vec3(-.02,.36,.56),.08,.045),.06);ha=sm(ha,cp(q,vec3(-.02,.36,.56),vec3(-.1,.3,.56),.045,.02),.03);r=mn(r,ha,2.);
  for(int i=0;i<3;i++){float s=float(i)-1.;float d=min(cp(q,vec3(s*.05,.68,-.05),vec3(s*.12,.92,-.05),.035,.03),cp(q,vec3(s*.12,.92,-.05),vec3(s*.3+.05,1.02,-.05),.03,.02));r=mn(r,d,2.);}
+ vec3 W=mix(vec3(-.27,1.05,.97),vec3(-.72,.98,1.02),top);
  float b=cp(p,vec3(-1.62,-.9,0),vec3(-1.55,.58,.05),.46,.34);
- b=sm(b,cp(p,vec3(-1.5,.62,.4),vec3(-.95,.14,.82),.15,.13),.12);b=min(b,cp(p,vec3(-.95,.14,.82),vec3(-.27,1.05,.97),.13,.1));
+ b=sm(b,cp(p,vec3(-1.5,.62,.4),vec3(-.95,.14,.82),.15,.13),.12);b=min(b,cp(p,vec3(-.95,.14,.82),W,.13,.1));
  b=sm(b,cp(p,vec3(-1.5,.6,-.35),vec3(-.95,.14,-.25),.15,.13),.12);b=min(b,cp(p,vec3(-.95,.14,-.25),vec3(-1.0,.72,.02),.13,.1));r=mn(r,b,4.);
  // 턱 괸 손
  float h=el(p,vec3(-1.03,.9,.08),vec3(.17,.17,.17));for(int i=0;i<3;i++){float s=float(i)*.085-.085;h=sm(h,cp(p,vec3(-.98+s*.3,.9,.12+s),vec3(-1.02,1.08,.12+s),.05,.045),.02);}r=mn(r,h,1.);
  // 겨루는 손: 세 손가락은 접고 새끼손가락만
- vec3 H=vec3(-.13,1.27,1.);h=el(p,H,vec3(.17,.18,.17));h=sm(h,cp(p,vec3(-.27,1.05,.97),H,.09,.12),.06);
+ vec3 H=mix(vec3(-.13,1.27,1.),vec3(-.55,1.14,1.06),top);h=el(p,H,vec3(.17,.18,.17));h=sm(h,cp(p,W,H,.09,.12),.06);
  for(int i=0;i<3;i++){float s=float(i)*.1;vec3 k=H+vec3(.11-s*.35,.1+s*.45,.02);h=sm(h,cp(p,k,k+vec3(.1,-.02,.08),.058,.056),.02);h=sm(h,cp(p,k+vec3(.1,-.02,.08),k+vec3(.03,-.1,.16),.056,.05),.015);}
  h=sm(h,cp(p,H+vec3(-.06,.0,.13),H+vec3(.05,.1,.2),.055,.05),.03);
- h=sm(h,cp(p,H+vec3(.08,-.08,.02),vec3(.07,1.02,1.03),.062,.055),.03);h=sm(h,cp(p,vec3(.07,1.02,1.03),vec3(.07,.6,1.03),.055,.05),.02);r=mn(r,h,1.);
+ vec3 J=mix(vec3(.07,1.02,1.03),vec3(-.12,1.1,1.1),top);float pk=1.+.35*top;h=sm(h,cp(p,H+vec3(.08,-.08,.02),J,.062*pk,.055*pk),.03);h=sm(h,cp(p,J,vec3(.09,.62,1.04),.055*pk,.05*pk),.02);r=mn(r,h,1.);
  // 망토
  vec3 c=p-vec3(-1.62,.86,.05);vec3 d=normalize(vec3(-1.,.35*capeA+.02,-.35));float t=dot(c,d);vec3 sd=normalize(cross(d,vec3(0,1,0))),up=cross(sd,d);float w=.36+.42*clamp(t,0.,3.);float v=dot(c,sd),u=dot(c,up)-.22*sin(t*2.6+v*1.3)-.1*sin(v*5.+t);
  float cc=max(abs(u)-.035,max(abs(v)-w,max(-t,t-2.6)))*.55;r=mn(r,cc,3.);
  float kn=min(cp(p,vec3(-1.62,.86,-.36),vec3(-1.18,.8,.2),.1,.1),cp(p,vec3(-1.62,.86,.46),vec3(-1.18,.8,.2),.1,.1));kn=sm(kn,el(p,vec3(-1.14,.78,.22),vec3(.12,.12,.12)),.05);kn=min(kn,cp(p,vec3(-1.14,.76,.2),vec3(-1.06,.5,.02),.05,.1));kn=min(kn,cp(p,vec3(-1.14,.76,.24),vec3(-1.04,.5,.4),.05,.1));r=mn(r,kn,3.);}
  // ---- 거인 ----
+ p=(p-vec3(.1,0.,1.05))/big+vec3(.1,0.,1.05);vec2 keep=r;r=vec2(1e3,0.);
  if(length(p-vec3(1.9,1.,.3))<3.4){
  float tk=el(p,vec3(2.4,.7,0),vec3(.8,1.15,1.05));tk=sm(tk,el(p,vec3(1.85,1.2,.42),vec3(.42,.42,.52)),.1);tk=sm(tk,el(p,vec3(1.85,1.2,-.45),vec3(.42,.42,.52)),.1);r=mn(r,tk,6.);
  float a=el(p,vec3(2.2,1.78,.42),vec3(.42,.36,.6));a=sm(a,el(p,vec3(2.2,1.78,-.42),vec3(.42,.36,.6)),.2);a=sm(a,cp(p,vec3(2.0,1.7,.1),GH,.42,.34),.15);
@@ -44,7 +47,7 @@ vec2 map(vec3 p){vec2 r=vec2(1e3,0.);
  m=sm(m,el(p,vec3(1.6,.92,1.22),vec3(.4,.46,.42)),.06);m=sm(m,el(p,vec3(1.98,.72,1.3),vec3(.36,.56,.38)),.07);m=sm(m,cp(p,vec3(1.62,.32,1.3),vec3(1.8,.6,1.3),.24,.28),.08);
  float f=cp(p,vec3(1.55,.36,1.28),vec3(.52,.36,1.06),.32,.17);f=sm(f,el(p,vec3(1.25,.48,1.18),vec3(.46,.34,.36)),.08);f=sm(f,el(p,vec3(1.2,.34,1.42),vec3(.45,.27,.24)),.05);m=sm(m,f,.05);
  // 핏줄
- m=sm(m,min(cp(p,vec3(1.35,1.2,1.5),vec3(1.4,.95,1.62),.02,.03),cp(p,vec3(1.4,.95,1.62),vec3(1.55,.75,1.6),.03,.02)),.04);
+ if(top<.5)m=sm(m,min(cp(p,vec3(1.35,1.2,1.5),vec3(1.4,.95,1.62),.02,.03),cp(p,vec3(1.4,.95,1.62),vec3(1.55,.75,1.6),.03,.02)),.04);
  m=sm(m,min(cp(p,vec3(.62,.5,1.2),vec3(.95,.6,1.42),.025,.03),cp(p,vec3(.95,.6,1.42),vec3(1.3,.52,1.62),.03,.03)),.04);
  a=sm(a,m,.05);
  // 먼 팔: 책상을 움켜쥔다
@@ -61,10 +64,10 @@ vec2 map(vec3 p){vec2 r=vec2(1e3,0.);
  for(int i=0;i<2;i++){float s=i==0?1.:-1.;r=mn(r,el(q,vec3(s*.155,.1,.36),vec3(.17,.19,.15))*GS,11.);}
  float gh=el(q,vec3(0,.2,-.06),vec3(.45,.45,.45));gh=max(gh,q.z*.9-q.y+.14);r=mn(r,gh*GS,7.);
  float mu=min(cp(q,vec3(0,-.12,.5),vec3(.2,-.14,.44),.075,.07),cp(q,vec3(.2,-.14,.44),vec3(.36,-.05,.36),.065,.02));vec3 qm=vec3(-q.x,q.yz);mu=min(mu,min(cp(qm,vec3(0,-.12,.5),vec3(.2,-.14,.44),.075,.07),cp(qm,vec3(.2,-.14,.44),vec3(.36,-.05,.36),.065,.02)));r=mn(r,mu*GS,7.);}
- return r;}
+ r.x*=big;return keep.x<r.x?keep:r;}
 float bow(vec2 q,vec2 a,vec2 b,float w){vec2 d=b-a;float h=clamp(dot(q-a,d)/dot(d,d),0.,1.);return length(q-a-d*h)-w;}
 // 칠: 눈, 입, 줄무늬
-vec3 paint(float m,vec3 p){
+vec3 paint(float m,vec3 p){if((m>4.8&&m<7.6)||m>10.5)p=(p-vec3(.1,0.,1.05))/big+vec3(.1,0.,1.05);
  if(m<1.5){vec3 c=vec3(1.);if(length(p-HH)<.85){vec3 q=(p-HH)*look(hf);if(q.z>.1){for(int i=0;i<2;i++){float s=i==0?1.:-1.;vec2 e=vec2(q.x-s*.2,q.y+.0);float r=length(e/vec2(.165,.17));float lid=.035;if(r<1.&&e.y<lid){c=vec3(1.);if(length(e-vec2(.0,-.03))<.075)c=vec3(.12,.1,.25);}if(abs(r-1.)<.035&&e.y<lid)c=vec3(.1);if(abs(e.y-lid)<.012&&abs(e.x)<.19)c=vec3(.1);
    float br=s>0.?min(bow(q.xy,vec2(.08,.25),vec2(.2,.3),.024),bow(q.xy,vec2(.2,.3),vec2(.34,.25),.024)):min(bow(q.xy,vec2(-.08,.2),vec2(-.2,.22),.024),bow(q.xy,vec2(-.2,.22),vec2(-.34,.17),.024));if(br<0.)c=vec3(.1);}
    float mo=min(bow(q.xy,vec2(-.12,-.3),vec2(.08,-.33),.009),bow(q.xy,vec2(.08,-.33),vec2(.2,-.26),.009));if(mo<0.)c=vec3(.1);}}return c;}

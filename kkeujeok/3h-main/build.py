@@ -1,16 +1,86 @@
-import pathlib,collections
+# script.txt(한국어, 화면, 카메라) + ja.txt(일본어) + action.txt(말 없는 액션) -> 콘티, 원고, 음성 지시문
+import pathlib,collections,re
 D=pathlib.Path(__file__).parent;S=[];n=0
-for l in (D/'script.txt').read_text(encoding='utf8').split('\n'):
+R=lambda f:(D/f).read_text(encoding='utf8').split('\n')
+J=[l for l in R('ja.txt') if l and l[0]!='#'];JT=[l[2:] for l in R('ja.txt') if l[:2]=='# ']
+for l in R('script.txt'):
     if l.startswith('# '): t=l[2:].split('|');assert len(t)==4,l;S.append((*t,[]))
     elif l:
-        t=l.split('|');assert len(t)==5,l;n+=1;S[-1][4].append((n,*t))
-def sec(x): return len(x.replace(' ',''))*.1771
-T=0;m=[];rows=[]
-for s in S:
-    d=sum(sec(x[2]) for x in s[4]);rows.append((T,s));m+=[f'## {s[0]}. {s[1]} ({s[2]}, {int(T//60)}:{int(T%60):02d}부터)','']
-    if s[3]:m+=[f'**뜻밖의 한 방:** {s[3]}','']
-    m+=['| 번호 | 누가 | 대사 | 화면 | 카메라 | 추임새 |','|---|---|---|---|---|---|']+['| '+' | '.join(map(str,x))+' |' for x in s[4]]+[''];T+=d
-h=['# 하루 딱 세 시간만 초능력이 생긴다면? — 한국어 대본과 카메라 콘티','',f'- 장면 {len(S)}개, 대사 {n}줄, 약 {int(T//60)}분 {int(T%60)}초 (지난 편 말 빠르기로 어림)','- 저녁 일곱 시부터 화면 구석에 손목시계가 늘 떠 있음','']
-(D/'세시간만_초능력_대본_콘티.md').write_text('\n'.join(h+m),encoding='utf8');(D/'원고_한국어.txt').write_text('\n'.join(x[2] for s in S for x in s[4])+'\n',encoding='utf8')
-c=[x[4] for s in S for x in s[4]];print(len(S),n,f'{T/60:.1f}분','카메라 겹침',[k for k,v in collections.Counter(c).items() if v>1]);print(collections.Counter(x[1] for s in S for x in s[4]))
-for t,s in rows:print(f'{int(t//60)}:{int(t%60):02d}',s[0],s[1])
+        t=l.split('|');assert len(t)==5,l;n+=1;S[-1][4].append((n,*t,J[n-1]))
+assert len(J)==n and len(JT)==len(S)
+AC={}
+for l in R('action.txt'):
+    if l:
+        no,a,ti,s,c=l.split('|');h=[x[0] for x in S[int(no)-1][4] if x[2].startswith(a)];assert len(h)==1,(l[:40],h);AC[h[0]]=(ti,int(s),c.split(';'))
+sec=lambda x:len(x.replace(' ',''))*.1771
+T=0;m=[];A=[x for s in S for x in s[4]]
+for s,jt in zip(S,JT):
+    m+=[f'## {s[0]}. {s[1]} / {jt} ({s[2]}, {int(T//60)}:{int(T%60):02d}부터)',''];m+=[f'**뜻밖의 한 방:** {s[3]}',''] if s[3] else []
+    H=['| 번호 | 누가 | 한국어 | 일본어 | 화면 | 카메라 | 추임새 |','|---|---|---|---|---|---|---|'];m+=H
+    for i,x in enumerate(s[4]):
+        m+=[f'| {x[0]} | {x[1]} | {x[2]} | {x[6]} | {x[3]} | {x[4]} | {x[5]} |'];T+=sec(x[2])
+        if x[0] in AC:
+            t=AC[x[0]];T+=t[1];m+=['',f'**액션: {t[0]} ({t[1]}초, 말 없이 소리와 움직임만)**','']+[f'{k+1}. {c}' for k,c in enumerate(t[2])]+['']+(H if i<len(s[4])-1 else [])
+    m+=['']
+W=sum(t[1] for t in AC.values());C=sum(len(t[2]) for t in AC.values())
+h=['# 하루 딱 세 시간만 초능력이 생긴다면? / もし一日三時間だけ超能力が使えたら？','',f'- 장면 {len(S)}개, 대사 {n}줄, 약 {int(T//60)}분 {int(T%60)}초 (지난 편 말 빠르기로 어림)',f'- 말 없이 몰아치는 액션 구간 {len(AC)}곳, 컷 {C}개, 모두 {W}초','- 화면은 말하는 동안에도 늘 움직인다. 웃기거나 뭉클한 곳에서만 일부러 멈춘다','- 저녁 일곱 시부터 화면 구석에 손목시계가 늘 떠 있음','- 일본판에서 바꾼 것: 치킨은 피자, 만 이천 원은 천이백 엔, 한우는 와규, 제주 귤은 에히메 귤, 보증금은 시키킨','']
+(D/'세시간만_초능력_대본_콘티.md').write_text('\n'.join(h+m),encoding='utf8')
+RD=[('美咲','みさき'),('お兄ちゃん','おにいちゃん'),('お兄さん','おにいさん'),('九時','くじ'),('七時','しちじ'),('二十四時間','にじゅうよじかん'),('四時','よじ'),('十分後','じゅっぷんご'),('九時五十分','くじごじゅっぷん'),('五十分','ごじゅっぷん'),('四十分','よんじゅっぷん'),('二十分','にじゅっぷん'),('三十分','さんじゅっぷん'),('十本目','じゅっぽんめ'),('十一本目','じゅういっぽんめ'),('十箱','じゅっぱこ'),('一箱','ひとはこ'),('二箱','ふたはこ'),('百本','ひゃっぽん'),('一本','いっぽん'),('二本','にほん'),('一人','ひとり'),('二人','ふたり'),('七人','しちにん'),('八人','はちにん'),('一杯','いっぱい'),('十二個','じゅうにこ'),('一つ','ひとつ'),('羽根','はね'),('塀','へい'),('溝','みぞ'),('石うす','いしうす'),('一日','いちにち'),('四十年','よんじゅうねん'),('三十七回目','さんじゅうななかいめ'),('一晩中','ひとばんじゅう'),('路地','ろじ'),('和牛','わぎゅう'),('柵','さく'),('妻','つま'),('千円','せんえん'),('空き','あき'),('空いて','あいて')]
+RD.sort(key=lambda q:-len(q[0]))
+def rd(t):
+    t=t.replace('三時間も。','さんじかんも。')
+    for a,b in RD:t=t.replace(a,b)
+    return t
+def rng(v):
+    v=sorted(v);o=[];i=0
+    while i<len(v):
+        j=i
+        while j+1<len(v) and v[j+1]==v[j]+1:j+=1
+        o.append(str(v[i]) if i==j else f'{v[i]}~{v[j]}');i=j+1
+    return ', '.join(o)
+fem=rng([x[0] for x in A if x[1] in('서연','할머니','꼬마','사회자')])
+SL=['삼 주를 숨겼는데요','서연 씨. 저, 도망가는','아무도 초능력이 없는데요','열 시에 없어지는 게','글쎄요. 다들 그 시간에','당신이 잠든 동안에도','처음으로 손을 잡았어요','힘이 없어야 할 수','근데 도망가는 건','오늘은, 안 갈게요','버스가 기울어요','근데 손을, 못 놓겠어요','기계를 들어 흔들면','처음이었어요. 열 시가']
+sl=[]
+for q in SL:
+    h2=[x[0] for x in A if x[2].startswith(q)];assert len(h2)==1,(q,h2);sl+=h2
+sl=rng(sl)
+(D/'원고_한국어.txt').write_text('\n'.join(x[2] for x in A)+'\n',encoding='utf8');(D/'원고_일본어.txt').write_text('\n'.join(rd(x[6]) for x in A)+'\n',encoding='utf8')
+ck,cj=sum(len(x[2]) for x in A),sum(len(rd(x[6])) for x in A);cr=round((ck+cj)/100)
+g=f'''어사이드 지시문: 「세 시간만 초능력」 편 음성 (한국어, 일본어)
+
+다음 편 영상의 음성만 만듭니다. 대본은 진형님이 확정하셨습니다. 「엄마 반찬」 두 편을 올리는 일이 먼저이고, 이 일은 그 뒤에 해 주세요.
+
+[꼭 지켜 주세요]
+- 결제, 업그레이드, 크레딧 구매는 누르지 않습니다.
+- 비밀번호나 인증번호를 묻는 화면이 나오면 멈추고 진형님께 알려 주세요.
+- 전에 만든 프로젝트는 고치거나 지우지 않습니다.
+- 원고는 한 글자도 바꾸지 않습니다. 일본어에서 히라가나로 쓴 곳은 잘못 읽지 않게 한 것입니다. 자동 다듬기 제안도 받지 않습니다.
+
+[크레딧] 100자에 1크레딧으로 어림하면 두 나라 합쳐 약 {cr}크레딧입니다. 남은 크레딧이 {round(cr*1.25,-1):.0f}보다 적으면 시작하지 말고 알려 주세요.
+
+[1. 한국어] 새 프로젝트 이름: 끄적끄적_세시간_한국어 ({n}줄)
+- 기본: 테오, 속도 +3
+- 선아로 할 줄: {fem}
+- 속도 0으로 할 줄: {sl} (목소리는 위의 규칙 그대로)
+- 드라이브에 올릴 이름: sam_ko.srt, sam_ko_1.wav 부터 sam_ko_6.wav
+
+[2. 일본어] 새 프로젝트 이름: 끄적끄적_세시간_일본어 ({n}줄)
+- 기본: 미나토, 속도 +3
+- 쿄코 2로 할 줄: {fem}
+- 속도 0으로 할 줄: {sl}
+- 드라이브에 올릴 이름: sam_ja.srt, sam_ja_1.wav 부터 sam_ja_6.wav
+
+[음성 저장 방법] 지난 편과 같고, 길어서 여섯으로 나눕니다.
+- 자막을 저장한 뒤에는 프로젝트를 고치지 않습니다.
+- 클립별 음성을 순서대로 이어 붙여 똑같이 여섯으로 나눕니다. 24kHz, 모노, 16비트. 소리 크기 조절과 압축은 하지 않습니다.
+- 한 파일이 7메가를 넘지 않는지 확인해 주세요. 넘으면 일곱으로 나눕니다.
+- 드라이브 「속마음_음성」 폴더에 올립니다. 공개로 바꾸지 않습니다.
+
+[끝나면 알려 주세요] 클립 수, 전체 길이, 쓴 크레딧, 원고와 다르게 된 곳(없으면 없음)
+
+줄 번호는 아래 원고의 번호입니다. 붙여 넣을 때는 번호를 뺍니다.
+
+[한국어 원고]
+'''+'\n'.join(f'{x[0]}. {x[2]}' for x in A)+'\n\n[일본어 원고]\n'+'\n'.join(f'{x[0]}. {rd(x[6])}' for x in A)+'\n'
+(D/'어사이드_지시문_세시간_음성.txt').write_text(g,encoding='utf8')
+c=[x[4] for x in A];print(len(S),n,f'{T/60:.1f}분 액션 {len(AC)}곳 {C}컷 {W}초 글자 {ck} {cj} 크레딧 {cr} 카메라 겹침',[k for k,v in collections.Counter(c).items() if v>1]);print('여자',fem,'\n느리게',sl)

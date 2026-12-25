@@ -4,7 +4,7 @@ const K=await ep('- 엄마 -한 번에 하나씩만 먹어라섞어 먹지 말�
 const bx=G3(scene);ib(.95,.62,.72,'#e8a860',bx,[0,.31,0]);ib(.97,.05,.16,'#ffe600',bx,[0,.6,0]);pic(bx,.5,.34,[0,.33,.367],[0,0,0],(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);T(g,'엄마가',w/2,h*.5,h*.5,'#ff2f5e','Gaegu',{w:700})});const lid=[-1,1].map(s=>{const g=G3(bx,[0,.63,s*.36]);ib(.95,.03,.36,'#f0b870',g,[0,0,-s*.18]);return g});
 const tb=table(scene,[.6,0,.35],1.9),tubs=[0,1,2,3,4,5,6].map(i=>tub(scene,i));
 const nt=G3(scene);paper(nt,.62,.42,noteDraw('한 번에 하나씩만 먹어라.','섞어 먹지 말고.'),{p:[0,0,0]});
-const ks=chop(scene),km=ib(.09,.03,.08,'#ff3a1a',ks,[0,-.27,0]);const F=fire(scene),pf=smoke(scene,14);
+const ks=chop(scene),km=ib(.09,.03,.08,typeof JAD==='undefined'?'#ff3a1a':'#e08a2a',ks,[0,-.27,0]);const F=fire(scene),pf=smoke(scene,14);
 const br=G3(scene,[.98,.665,.75]);const bm=['#fff0d0','#c87a2a'].map(c=>new THREE.Color(c)),bmt=M('#fff');ink(new THREE.CapsuleGeometry(.13,.08,6,20),bmt,br,[0,.2,0],[0,0,0],[1.15,1,.32]);
 const P=pops(K,scene,{7:{p:[-1.25,2.0,1.0],s:.26},12:{p:[1.55,1.75,.6],s:.42,c:'#ff8a1a',f:.4,e:1.6}});
 const HX=.6;

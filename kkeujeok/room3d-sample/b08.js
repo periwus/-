@@ -1,6 +1,6 @@
 import {ep,PPL,officeB,G3,mx,ex,io,cl1,light,pops,chop,tub,lunch,extin,bulb,aura,talk,title2d,at,ib,wind} from './e2.js';
 const K=await ep(''),{S,scene,cam,hero,L}=K;const O=officeB(scene),d=O.desk([0,0,.65]),d2=O.desk([-1.95,0,-2.2]);[d,d2].forEach(q=>{q.pc.visible=q.kb.visible=false});const kim=PPL.kim(),boss=PPL.boss();scene.add(kim,boss);
-const tb=tub(scene,0),t2=tub(scene,3),ks=chop(scene,'#00c2ff'),km=ib(.09,.03,.08,'#ff3a1a',ks,[0,-.27,0]),ex1=extin(scene),bb=bulb(scene),lu=lunch(scene),au=aura(scene,[-1.95,.95,-2.1],1.3);tb.lid.visible=false;
+const tb=tub(scene,0),t2=tub(scene,3),ks=chop(scene,'#00c2ff'),km=ib(.09,.03,.08,typeof JAD==='undefined'?'#ff3a1a':'#e08a2a',ks,[0,-.27,0]),ex1=extin(scene),bb=bulb(scene),lu=lunch(scene),au=aura(scene,[-1.95,.95,-2.1],1.3);tb.lid.visible=false;
 const P=pops(K,scene,{52:{p:[-.05,2.0,.6],s:.34,c:'#ff4fa3',f:.3},56:{p:[-1.55,1.95,-1.9],s:.34,c:'#ffe600',f:.62,e:1.4},57:{p:[-1.25,1.95,-2.0],s:.24,c:'#b06aff',f:.3,e:2.2}});const BP=[-1.95,0,-2.75];
 K.play({shots:[
  {n:51,cam:(v,u)=>({p:mx([-.5,1.25,2.2],[-.1,1.45,2.35],io(u)),q:mx([0,.95,.5],[.15,1.3,.3],io(u)),f:48})},

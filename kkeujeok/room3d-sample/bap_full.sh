@@ -4,6 +4,7 @@ L=$1; O=out/bap_$L; mkdir -p $O/p; [ $L = ja ] && export JA=1; export N=1 O
 python3 - $L > $O/list.txt <<'P'
 import json,re,sys
 for s in json.loads(re.search(r'BAP=(.*);',open(f'../bap-main/tl_{sys.argv[1]}.js').read())[1]):
+    if str(s['no']) in __import__('os').environ.get('SKIP','').split(','): continue
     f=round(s['dur']*30)
     for a in range(0,f,150): print(s['no'],a,min(f,a+150))
 P

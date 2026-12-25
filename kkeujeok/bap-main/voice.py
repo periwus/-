@@ -11,10 +11,12 @@ assert len(READ)==len(SHOW)==168
 SLOWL=set([*range(77,83),93,*range(133,141),151,155,161,162,165]);CAP={0:.17,1:.5}
 nm=lambda t:re.sub(r'[\s。、？！?!.,…~]','',t);sec=lambda x:(lambda a,b,c:int(a)*3600+int(b)*60+float(c))(*x.replace(',','.').split(':'));SN=lambda t:[q for q in re.findall(r'[^.?!。？！…]+[.?!。？！…]*\s*',t)]
 pcm=np.concatenate([np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar',str(SR),'-f','f32le','-'],stdout=subprocess.PIPE,check=True).stdout,np.float32) for f in sorted(A.glob(f'bap_{LG}_[0-9].*'))])
+TP=dict(ko=.95).get(LG,1)  # 말 빠르기: 1보다 작으면 천천히
+if TP!=1: pcm=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-af',f'atempo={TP}','-f','f32le','-'],input=pcm.tobytes(),stdout=subprocess.PIPE,check=True).stdout,np.float32)
 db=20*np.log10(np.sqrt((pcm[:len(pcm)//h*h].reshape(-1,h)**2).mean(1))+1e-7);LOUD=db>-46
 S=[];last=0
 for a,b,t in re.findall(r'(\S+) --> (\S+)[^\n]*\n(.*?)(?=\n\s*\n|\Z)',(A/f'bap_{LG}.srt').read_text(encoding='utf-8-sig').replace('\r',''),re.S):
-    a,b,t=sec(a),sec(b),nm(t);last=max(last,b);S+=[(c,a+(b-a)*i/len(t),a+(b-a)*(i+1)/len(t)) for i,c in enumerate(t)]
+    a,b,t=sec(a)/TP,sec(b)/TP,nm(t);last=max(last,b);S+=[(c,a+(b-a)*i/len(t),a+(b-a)*(i+1)/len(t)) for i,c in enumerate(t)]
 print('소리',round(len(pcm)/SR,2),'초, 자막 끝',round(last,2),'초')
 if abs(len(pcm)/SR-last)>2: sys.exit('소리와 자막의 길이가 다릅니다. 다시 확인이 필요합니다.')
 got=''.join(c for c,_,_ in S);want=nm(''.join(READ))

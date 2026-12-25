@@ -1,6 +1,6 @@
 #version 300 es
 precision highp float;
-uniform vec3 eye,at;uniform float fov,roll;uniform vec2 res;uniform vec3 hf,gf;uniform int pass;uniform float capeA,top,big;
+uniform vec3 eye,at;uniform float fov,roll;uniform vec2 res;uniform vec3 hf,gf;uniform int pass;uniform float capeA,top,big,down;
 out vec4 o;
 float el(vec3 p,vec3 c,vec3 r){p-=c;float a=length(p/r),b=length(p/(r*r));return a*(a-1.)/max(b,1e-4);}
 float cp(vec3 p,vec3 a,vec3 b,float r,float s){vec3 q=p-a,d=b-a;float h=clamp(dot(q,d)/dot(d,d),0.,1.);return length(q-d*h)-mix(r,s,h);}
@@ -18,8 +18,8 @@ vec2 map(vec3 p){vec2 r=vec2(1e3,0.);
  if(length(p-vec3(-1.6,.7,.2))<3.6){
  vec3 q=(p-HH)*look(hf);
  float hd=el(q,vec3(0,.02,0),vec3(.55,.68,.54));hd=sm(hd,el(q,vec3(0,-.2,0),vec3(.53,.5,.52)),.1);r=mn(r,hd,1.);
- float ha=el(q,vec3(0,.2,-.06),vec3(.61,.66,.61));float cut=q.z*.62-q.y+.17+.1*sin(q.x*3.4+.5);ha=max(ha,cut);ha=sm(ha,cp(q,vec3(.3,.62,.3),vec3(-.3,.72,.28),.13,.1),.14);
- ha=sm(ha,cp(q,vec3(.12,.56,.46),vec3(-.02,.36,.56),.08,.045),.06);ha=sm(ha,cp(q,vec3(-.02,.36,.56),vec3(-.1,.3,.56),.045,.02),.03);r=mn(r,ha,2.);
+ float ha=el(q,vec3(0,.2,-.06),vec3(.61,.66,.61));float cut=q.z*.62-q.y+.27+.07*sin(q.x*3.4+.5)+.05*abs(sin(q.x*9.));ha=max(ha,cut);ha=sm(ha,cp(q,vec3(.3,.62,.3),vec3(-.3,.72,.28),.13,.1),.14);
+ r=mn(r,ha,2.);
  for(int i=0;i<3;i++){float s=float(i)-1.;float d=min(cp(q,vec3(s*.05,.68,-.05),vec3(s*.12,.92,-.05),.035,.03),cp(q,vec3(s*.12,.92,-.05),vec3(s*.3+.05,1.02,-.05),.03,.02));r=mn(r,d,2.);}
  vec3 W=mix(vec3(-.27,1.05,.97),vec3(-.72,.98,1.02),top);
  float b=cp(p,vec3(-1.62,-.9,0),vec3(-1.55,.58,.05),.46,.34);
@@ -81,7 +81,7 @@ vec3 paint(float m,vec3 p){if((m>4.8&&m<7.6)||m>10.5)p=(p-vec3(.1,0.,1.05))/big+
  if(m<10.5)return vec3(.8,.82,.95);
  if(m>11.5)return vec3(.6,.86,1.);vec3 q=(p-GH)*look(gf)/GS;float s=q.x>0.?1.:-1.;vec2 e=vec2(q.x-s*.155,q.y-.1);return length(e-vec2(0.,-.07))<.036?vec3(.08):vec3(1.);}
 vec3 nr(vec3 p){vec2 e=vec2(.0015,-.0015);return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}
-void main(){vec2 u=(gl_FragCoord.xy*2.-res)/res.y;float cr=cos(roll),sr=sin(roll);u=mat2(cr,-sr,sr,cr)*u;vec3 f=normalize(at-eye),r=normalize(cross(f,vec3(0,1,0))),up=cross(r,f);vec3 d=normalize(f+(u.x*r+u.y*up)*tan(fov*.5));
+void main(){vec2 u=((gl_FragCoord.xy+vec2(0.,down*res.y))*2.-res)/res.y;float cr=cos(roll),sr=sin(roll);u=mat2(cr,-sr,sr,cr)*u;vec3 f=normalize(at-eye),r=normalize(cross(f,vec3(0,1,0))),up=cross(r,f);vec3 d=normalize(f+(u.x*r+u.y*up)*tan(fov*.5));
  float t=.02;vec2 h=vec2(0.);bool ok=false;for(int i=0;i<150;i++){h=map(eye+d*t);if(abs(h.x)<.0012*t+.0004){ok=true;break;}t+=h.x*.8;if(t>14.)break;}
  if(!ok){if(pass==2){o=vec4(1.);return;}o=pass==0?vec4(1.,1.,1.,1.):vec4(.5,.5,.5,1.);return;}
  vec3 p=eye+d*t,n=nr(p);if(pass==2){float z=clamp(t/16.,0.,.9999)*255.;o=vec4(floor(z)/255.,fract(z),0.,1.);return;}if(pass==1){o=vec4(n*.5+.5,clamp(t/10.,0.,1.));return;}

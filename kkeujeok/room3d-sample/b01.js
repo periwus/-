@@ -15,4 +15,4 @@ K.play({shots:[
   const X=.06+.028,top=[X+.012*Math.sin(t*6),1.955,.045];str.set(sweep([V3(X+.02,1.79,.03),V3(X+.004,1.86,.05),V3(...top),V3(top[0]+.03,top[1]+.02,.05)],.005,.005,{side:V3(0,0,1),n:18,m:8}));
   hero.pose({t,mouth:n===4?(t>K.tm(4,.12)?'wavy':'o'):Math.sin(t*19)>0?'gasp':'o',open:1,brow:-1,browH:.6,sweat:n===4?0:1,tear:n===4?1:0,wet:n===4?1:0,hL:[.16,.62,.36],hR:[.32,.8,.34],gL:'fist',gR:'fist',look:n===3?[.5,.3]:[0,0],yaw:n===4?0:.15,roll:n===4?.05*Math.sin(t*2):0});
   const r=io((t-K.tm(2,.25))/.7),wig=.03*Math.sin(t*22)*(n<4?1:0);
-  boss.pose({t,look:n>1?[.35,.9]:[0,0],brow:n===2?.2:.9,browH:n===2?.4:-.2,mouth:n===2&&Math.sin(t*16)>0&&v<2?'o':'flat',open:n===2?1:.75,roll:n===2?-.05:0,hL:[-.32,.05,.2],hR:n<2?[.32,.05,.2]:mx([.32,.1,.3],n===3?[.3+wig,1.3,.12]:[.42+wig,1.2,.12],r),gR:'point',dR:[-.35,.9,0],aR:.275+.3*r});P(t)}});
+  boss.pose({t,look:n>1?[.35,.9]:[0,0],brow:n===2?.2:.9,browH:n===2?.4:-.2,mouth:n===2&&Math.sin(t*16)>0&&v<2?'o':'flat',open:n===2?1:.75,roll:n===2?-.05:0,hL:[-.32,.05,.2],hR:n<2?[.32,.05,.2]:mx([.32,.1,.3],n===3?[.3+wig,1.3,.12]:[.42+wig,1.2,.12],r),gR:n<2?'rest':'open',dR:[-.75,.35,.1],aR:.275+.3*r});P(t)}});

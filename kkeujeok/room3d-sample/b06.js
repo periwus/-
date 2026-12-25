@@ -13,7 +13,7 @@ K.play({shots:[
  world:(t,s,v)=>{const n=s.n;light(L,[0,.8,.3],[3,6,5],4.2);const all=[hero,...tw];pp.forEach((g,i)=>{g.visible=n<40||i!==4&&i!==5&&n!==41;g.scale.y=n>38?.5:1.15});D.forEach(d=>{d.pc.visible=n<39});
   all.forEach((q,i)=>{const a=i?v-.25-.16*i:9,on=n>39||n===39&&a>.05||!i;q.visible=on;if(i&&n===39)pf[i-1].go(a,[X[i],1.2,.1],1.3);else if(i)pf[i-1].go(-1);q.position.set(X[i],0,-.05);q.rotation.set(0,0,0);q.scale.setScalar(n===39&&i?Math.max(.01,pop(cl1((a-.05)/.25))):1);
    let h={t:t+i*.7,look:[0,0],mouth:'smile',brow:-.2,browH:.3};
-   if(n===38)h={...h,mouth:v>1.8?'smug':'wavy',brow:v>1.8?.4:-.8,sweat:v>1.8?0:1,look:v>1.8?[0,0]:[.6*Math.sin(t*2),.2],hR:v>1.8?[.3,.75,.3]:undefined,gR:'point',dR:[0,1,0]};
+   if(n===38)h={...h,mouth:v>1.8?'smug':'wavy',brow:v>1.8?.4:-.8,sweat:v>1.8?0:1,look:v>1.8?[0,0]:[.6*Math.sin(t*2),.2],hR:v>1.8?[.3,.75,.3]:undefined,gR:'open',dR:[0,1,0]};
    if(n===39)h={...h,mouth:talk(t+i)?'grin':'smile',brow:.3,open:1,hL:[-.24,.1,.3],hR:[.24,.1,.3]};
    if(n===40){const w=Math.floor(v*1.6+i)%2?1:-1;h={...h,mouth:['flat','o','flat','wavy','flat'][i],yaw:.45*w,look:[.8*w,0],hR:i%2?[.12,.55,.42]:undefined,gR:'point',dR:[w,.1,.4]}}
    if(n===41)h={...h,open:.03,mouth:'sleep',lean:.95,pitch:.35,roll:(i%2?-.25:.25),hL:[-.3,.3,.42],hR:[.3,.3,.42],rise:-.12+.02*Math.sin(t*2.2+i)};

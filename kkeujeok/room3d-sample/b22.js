@@ -22,6 +22,6 @@ K.play({shots:[
   if(n===164)h={...h,mouth:talk(t)?'gasp':'o',open:1,browH:.9,brow:-.4,look:[.5*Math.sin(t*2),.4],hR:[.12,.6,.42],gR:'open',dR:[0,1,.1]};
   if(n===165){h={...h,mouth:'smile',wet:.8,yaw:.2,brow:-.6,browH:.5};b={...b,mouth:'smile',open:.05,blush:.8};au.position.set(BX,1.6,-.6);au.go(.95*io(v/1.5)+.04*Math.sin(t*2),t,cam)}else au.go(0,t);
   if(n===166)h={...h,look:[0,0],mouth:talk(t)&&v<3?'o':'smile',brow:-.3,browH:.5,blush:.5,hR:[.24,.5+.03*Math.sin(t*4),.44],gR:'open',dR:[0,.3,1]};
-  if(n===167){const q=v>2.2;h={...h,look:q?[0,0]:[-.5,.5],mouth:q?'seal':'o',open:1,brow:q?-1:-.2,browH:q?.9:.5,sweat:q?1:0,hR:q?[.2,.06,.4]:[.1,.55,.42],gR:q?'rest':'point',dR:[0,1,.1]}}
+  if(n===167){const q=v>2.2;h={...h,look:q?[0,0]:[-.5,.5],mouth:q?'seal':'o',open:1,brow:q?-1:-.2,browH:q?.9:.5,sweat:q?1:0,hR:q?[.2,.06,.4]:[.1,.55,.42],gR:q?'rest':'open',dR:[0,1,.1]}}
   if(w){hero.position.set(-.75,0,-38.3);hero.rotation.y=Math.PI-.35;h={...h,look:[0,.2],hL:[-.3,.1,.2],hR:v>K.line(168).v*.3?[.3,.85+.05*Math.sin(t*12),.25]:[.3,.1,.1],gR:'open'};const x=-1.9+1.0*v;kt.position.set(x,1.55+.1*Math.sin(t*2.2),-.7);kt.rotation.set(0,.5,.12*Math.sin(t*1.7));kt.scale.setScalar(1.15);kt.pose({t,eye:'glare',open:.7,look:[.1,-.2],yaw:.2,mouth:v>2.2&&v<3.2?.4:0,swing:1.6})}
   hero.pose(h);boss.pose(b);P(t)},over:t=>title2d(t,K.title,.1)});

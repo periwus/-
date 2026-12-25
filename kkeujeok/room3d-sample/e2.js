@@ -115,7 +115,12 @@ export const talk=t=>Math.sin(t*17)>-.1;
 // 장면 제목: 앞쪽에 잠깐 떴다가 사라진다
 export const title2d=(t,s,a=0,b=2.4)=>{if(t<a||t>b)return;const v=t-a,k=pop(cl1(v/.25))*(1-io((t-b+.2)/.2));group(960,135,k,-.02+.012*Math.sin(t*5),()=>{let z=125;ctx.font=`400 ${z}px "Black Han Sans"`;const w=ctx.measureText(s).width;if(w>1500)z*=1500/w;txt(s,0,0,z,{font:'Black Han Sans',fill:'#ffe600',sw:40,stroke:'#24104f'})})};
 // 추임새 입체 글자를 줄에 맞춰 띄운다: P[줄]={p,s,c,f,…}
-export const pops=(K,to,P)=>{const W=Object.entries(P).map(([n,o])=>({n:+n,o,w:word(to,K.line(+n).pop,{s:o.s||.3,c:o.c,w:o.w})}));return t=>{for(const{n,o,w}of W){const v=t-K.tm(n,o.f??.35,o.d||0);w.position.set(...o.p);w.lookAt(K.S.cam.position);w.go(v,{end:o.e||1.5,shake:o.sh??.006,tilt:.05,jump:o.j||0})}}};
+// 효과 글씨가 화면 밖으로 잘리면 안쪽으로 옮기고, 너무 크면 줄인다 (near: 인물에 가리면 화면 자리는 그대로 두고 카메라 쪽으로 당긴다)
+const _q=new THREE.Vector3();
+const keep=(w,cam,near,n)=>{cam.updateMatrixWorld();const q=_q.copy(w.position).applyMatrix4(cam.matrixWorldInverse).multiplyScalar(near),D=-q.z;let f=near;
+  if(D>.1){const hy=D*Math.tan(cam.fov*Math.PI/360),hx=hy*16/9,x0=q.x,y0=q.y;if(Math.abs(x0)<1.45*hx&&Math.abs(y0)<1.45*hy){f*=Math.min(1,.95*hx/(w.wd*f),.5*hy/(w.k*f));const mx=.95*hx-(w.wd/2+(JA?.26:.14)*w.k)*f,ty=.95*hy-.62*w.k*f,by=-.6*hy+.5*w.k*f;q.x=Math.max(-mx,Math.min(mx,x0));q.y=Math.max(by,Math.min(ty,y0));if(n&&(Math.abs(q.x-x0)>.012*hx||Math.abs(q.y-y0)>.012*hy||f<.98))console.debug('CL '+n+' '+((q.x-x0)/hx).toFixed(2)+' '+((q.y-y0)/hy).toFixed(2)+' '+f.toFixed(2))}}
+  w.position.copy(q.applyMatrix4(cam.matrixWorld));w.scale.setScalar(w.k*f)};
+export const pops=(K,to,P)=>{const W=Object.entries(P).map(([n,o])=>({n:+n,o,w:word(to,K.line(+n).pop,{s:o.s||.3,c:o.c,w:o.w})}));return t=>{for(const{n,o,w}of W){const v=t-K.tm(n,o.f??.35,o.d||0);w.position.set(...o.p);o.free||keep(w,K.S.cam,o.near||1,v>0&&v<(o.e||1.5)&&n);w.lookAt(K.S.cam.position);w.go(v,{end:o.e||1.5,shake:o.sh??.006,tilt:.05,jump:o.j||0})}}};
 
 // 리모컨, 시금치, 엑스와 동그라미, 연근 구멍 화면
 export const remote=to=>{const g=G3(to);ib(.09,.26,.04,'#3a3a6a',g);for(let i=0;i<6;i++)is(.013,i?'#ffffff':'#ff2f5e',g,[(i%2?.02:-.02),.08-.045*(i/2|0),.022],[1,1,.5]);return g};

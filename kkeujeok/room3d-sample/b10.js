@@ -1,7 +1,7 @@
 import {ep,PPL,town,dusk,G3,mx,ex,io,cl1,light,pops,omelet,growl,leaves,hearts,run,wind,talk,title2d,at,is} from './e2.js';
 const K=await ep('',{bg:'#ff9a7a'}),{S,scene,hero,L}=K;town(scene,'dusk');dusk(L);K.sun={sun:3.4,env:.5};const seo=PPL.seo();scene.add(seo);
 const om=[omelet(scene,1),omelet(scene,1)],gr=growl(scene),lv=leaves(scene,190,1.9,.95),ht=hearts(scene),wd=wind(scene);lv.position.set(0,0,0);const fl=[...Array(26)].map((_,i)=>is(.1,['#ff8a1a','#ffc21a','#ff5a2a'][i%3],scene,[0,0,0],[1.2,.3,.85]));
-const P=pops(K,scene,{64:{p:[0,2.15,.3],s:.3,c:'#ff4fa3',f:.5,e:2,j:.05},67:{p:[.75,2.3,.4],s:.3,f:.5,e:1.6},73:{p:[.0,7.72,.75],s:.26,c:'#ff4fa3',f:.2,e:1.6},74:{p:[0,8.05,.4],s:.3,c:'#00d5ff',f:.6,e:1.4,sh:.012},75:{p:[0,2.05,.6],s:.38,c:'#ffe600',f:.42,e:1.5}});
+const P=pops(K,scene,{64:{p:[0,2.15,.3],s:.3,c:'#ff4fa3',f:.5,e:2,j:.05},67:{near:.6,p:[1.05,2.3,.4],s:.3,f:.5,e:1.6},73:{p:[.0,7.72,.75],s:.26,c:'#ff4fa3',f:.2,e:1.6},74:{p:[0,8.05,.4],s:.3,c:'#00d5ff',f:.6,e:1.4,sh:.012},75:{p:[0,2.05,.6],s:.38,c:'#ffe600',f:.42,e:1.5}});
 const Y=t=>{const a=t-K.tm(67,.3);if(a<0)return 0;const u=io(a/(K.tm(69,0)-K.tm(67,.3)));return 5.6*u+.06*Math.sin(t*1.8)*Math.min(1,a)};
 K.play({shots:[
  {n:64,cam:(v,u)=>{const k=io(u);return{p:mx([2.6,1.2,3.6],[.6,1.45,3.0],k),q:mx([0,1.3,0],[0,1.3,0],k),f:48}}},

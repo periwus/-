@@ -1,6 +1,6 @@
 import {ep,PPL,officeB,G3,mx,ex,io,cl1,light,pops,lotus,holes,talk,title2d,at,col} from './e2.js';import {cup} from './kit.js';
 const K=await ep(''),{S,scene,hero,L}=K;const O=officeB(scene),d=O.desk([0,0,.6]);d.pc.visible=d.kb.visible=false;const kim=PPL.kim(),boss=PPL.boss();scene.add(kim,boss);const lo=lotus(scene),cs=[...Array(10)].map((_,i)=>{const c=cup(scene,['#ffffff','#ffe9b0','#ffd1ec'][i%3],{lid:['#ff2f5e','#7a4ae6','#00c2ff'][i%3]});c.scale.setScalar(1.15);return c});const pop=k=>k<=0?0:k>=1?1:1+2.7*(k-1)**3+1.7*(k-1)**2;
-const P=pops(K,scene,{46:{p:[0,1.78,.9],s:.34,f:.45,e:1.7,j:.08},48:{p:[-.95,2.1,-.1],s:.26,c:'#ff4fa3',f:.75,e:2,sh:.014},49:{p:[.0,1.9,.2],s:.26,c:'#ff4fa3',f:.7,e:1.6}});
+const P=pops(K,scene,{46:{p:[0,1.78,.9],s:.34,f:.45,e:1.7,j:.08},48:{free:1,p:[-.95,2.1,-.1],s:.26,c:'#ff4fa3',f:.75,e:2,sh:.014},49:{p:[.0,1.9,.2],s:.26,c:'#ff4fa3',f:.7,e:1.6}});
 const HP=[-.62,0,.45],KP=[.62,0,.45];
 K.play({shots:[
  {n:44,cam:(v,u)=>({p:mx([-.5,1.5,2.6],[-.15,1.5,2.4],u),q:[.25,1.4,.3],f:46})},

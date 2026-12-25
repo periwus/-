@@ -1,6 +1,6 @@
 import {ep,PPL,hall,five,ladle,palm,tub,poof,smoke,G3,mx,ex,io,cl1,light,pops,ib,ic,is,aura,talk,title2d,at,conf} from './e2b.js';
 const K=await ep('송년회 장기 자랑일등 상품 휴가 일주일!'),{S,scene,cam,hero,L}=K;const H=hall(scene),boss=PPL.boss(),mom=PPL.mom();scene.add(boss,mom);const V5=five(scene,hero),A=V5.A,pm=palm(scene),la=ladle(scene),fk=G3(scene),pf=poof(scene),pf2=poof(scene),sp=tub(scene,3),au=aura(scene,[0,0,0],1.4),al=aura(scene,[4.8,1.4,2.2],3.2);ic(.075,.075,.3,'#00a8d8',fk,[0,.15,0]);ic(.078,.078,.05,'#ffe600',fk,[0,.18,0]);ic(.055,.06,.08,'#ff4fa3',fk,[0,.34,0]);
-const P=pops(K,scene,{141:{p:[3.6,2.45,2.9],s:.42,c:'#ff2f5e',f:.02,e:1.5,sh:.02},147:{p:[2.6,2.15,3.4],s:.3,f:.05,e:1.5}});
+const P=pops(K,scene,{141:{p:[3.6,2.45,2.9],s:.42,c:'#ff2f5e',f:.02,e:1.5,sh:.02},147:{near:.6,p:[1.98,2.15,3.4],s:.3,f:.05,e:1.5}});
 const G=2.4,s0=.16,DR=[4.35,0,2.2],PL=[2.6,1.36,3.3];const BP=[1.35,0,1.6];
 const sit=(c,t,ry,f)=>A.forEach((g,i)=>{const x=(i-2)*.135,z=i%2?-.06:.05,C=Math.cos(ry),q=Math.sin(ry);g.visible=true;g.scale.setScalar(s0);g.position.set(c[0]+x*C+z*q,c[1],c[2]-x*q+z*C);g.rotation.set(0,ry,0);g.pose({t:t+i*.7,...f(i)})});
 K.play({shots:[

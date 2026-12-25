@@ -1,0 +1,3 @@
+#!/bin/bash
+# 여러 카메라를 한꺼번에: try.sh 폴더 가로 이름 json ...
+S=$1;W=$2;shift 2;L=();while [ $# -gt 0 ];do (node cam.js $S $1 "$2" $W | grep -v GL;python3 pencil.py $S $1 $W $S/$1.png)& L+=($S/$1.png);shift 2;done;wait;[ ${#L[@]} -gt 1 ] && montage "${L[@]}" -tile 2x -geometry +6+6 $S/sheet.png

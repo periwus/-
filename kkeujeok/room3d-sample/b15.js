@@ -3,7 +3,7 @@ const K=await ep('송년회 장기 자랑일등 상품 휴가 일주일!- 엄마
 const mi=mic(scene),cf=conf(scene,110,[4,3.2,2]),tu=[0,1,2,3,4,5,6].map(i=>tub(scene,i)),lu=lunch(scene),fl=[-1,1].map(s=>{const g=G3(scene);ic(.018,.026,.5,'#ff8a1a',g,[0,-.25,0]);for(let i=0;i<4;i++)is(.01,INK,g,[0,-.14-.08*i,.022]);return g});
 const pl=[...Array(12)].map((_,i)=>{const g=G3(scene),st=ic(.012,.012,1,'#ffe600',g,[0,.5,0]),d=G3(g,[0,1,0]);ic(.2,.09,.05,['#ff2f5e','#ffffff','#00c2ff','#7dff5a'][i%4],d,[0,.03,0]);is(.05,'#ffe600',d,[.1,.06,0],[1,.4,1]);g.st=st;g.d=d;return g});
 const F=fire(scene),om=omelet(scene,1.5),mn=twin({ph:3});scene.add(mn);const nt=G3(scene);paper(nt,.62,.42,noteDraw('한 번에 하나씩만 먹어라.','섞어 먹지 말고.'));
-const P=pops(K,scene,{105:{p:[.85,2.45,-.2],s:.34,c:'#00d5ff',f:.5,e:1.7,sh:.014},106:{p:[1.9,2.95,-.2],s:.34,c:'#ff4fa3',f:.45,e:2},111:{p:[2.55,2.2,.3],s:.3,c:'#ff8a1a',f:.72,e:1.3}});
+const P=pops(K,scene,{105:{p:[.6,2.35,-.2],s:.26,c:'#00d5ff',f:.5,e:1.7,sh:.014},106:{p:[1.9,2.95,-.2],s:.34,c:'#ff4fa3',f:.45,e:2},111:{p:[2.55,2.2,.3],s:.3,c:'#ff8a1a',f:.72,e:1.3}});
 const HX=1.9;
 K.play({shots:[
  {n:104,cam:(v,u)=>{const k=ex(v/1.4);return{p:mx([3.4,3.6,7.4],[.4,1.9,4.6],k),q:mx([0,1.8,-1],[0,1.6,-.6],k),f:54}}},

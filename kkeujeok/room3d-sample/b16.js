@@ -1,6 +1,6 @@
 import {ep,PPL,hall,five,mic,lunch,G3,mx,ex,io,cl1,light,pops,poof,growl,aura,wind,lotus,holes,talk,title2d,at,conf} from './e2b.js';
 const K=await ep('송년회 장기 자랑일등 상품 휴가 일주일!'),{S,scene,cam,hero,L}=K;const H=hall(scene),mc=PPL.mc(),boss=PPL.boss();scene.add(mc,boss);const V5=five(scene,hero),A=V5.A,pf=A.map(()=>poof(scene)),gr=growl(scene,4),au=aura(scene,[0,1.35,.3],.9),lu=lunch(scene),al=aura(scene,[-4,1.2,1.9],1.5),wd=wind(scene);const FN=[.6,4.32,.6];
-const P=pops(K,scene,{115:{p:[0,2.75,.2],s:.34,f:.12,e:1.8},116:{p:[-1.25,2.95,.3],s:.3,c:'#ff8a1a',f:.4,e:2},121:{p:[.6,3.55,1.35],s:.26,c:'#ff4fa3',f:.45,e:1.4}});
+const P=pops(K,scene,{115:{p:[0,2.75,.2],s:.34,f:.12,e:1.8},116:{p:[0,2.42,.2],s:.22,c:'#ff8a1a',f:.4,e:2},121:{p:[.6,3.55,1.35],s:.26,c:'#ff4fa3',f:.45,e:1.4}});
 const pop=k=>k<=0?0:k>=1?1:1+2.7*(k-1)**3+1.7*(k-1)**2,X=[0,-.62,.62,-1.24,1.24],s0=.2;
 const KN=t=>{const a=K.tm(117),b=K.tm(120),c=K.tm(125,0,1);const y=t<b?2.75+.05*Math.sin(t*2):2.75+1.2*Math.min(1,(t-b)/(c-b))**1.3,k=cl1((t-b)/3);return[mx([.1],[FN[0]],k)[0]+.1*Math.sin(t*2.2),y,mx([.3],[FN[2]],k)[0]+.06*Math.cos(t*2.2)]};
 K.play({shots:[

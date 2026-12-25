@@ -2,8 +2,9 @@
 import sys,cv2,numpy as np
 im=cv2.imread(sys.argv[1]).astype(np.float32);H,W=im.shape[:2];Z=4;rng=np.random.default_rng(5)
 DY=float(sys.argv[3])if len(sys.argv)>3 else 0
+DX=float(sys.argv[4])if len(sys.argv)>4 else 0
 def sp(p,c=False,n=16):
-    p=np.array(p,float)+[0,DY];m=len(p);o=[]
+    p=np.array(p,float)+[DX,DY];m=len(p);o=[]
     for i in range(m if c else m-1):
         a,b,q,d=[p[k%m] if c else p[min(max(k,0),m-1)] for k in(i-1,i,i+1,i+2)]
         for t in np.linspace(0,1,n,endpoint=False):o.append(.5*(2*b+(q-a)*t+(2*a-5*b+4*q-d)*t*t+(3*b-a-3*q+d)*t**3))
@@ -27,7 +28,7 @@ hl=[(474,206),(462,176),(440,158),(420,146),(404,140),(380,124),(352,128),(300,1
 O=np.vstack([sp(top),sp(hl)]);put(NV,fill(O))
 put(HI,fill(sp([(140,110),(170,66),(240,40),(320,38),(300,54),(230,62),(176,92),(150,134)],True)));put(HI,fill(sp([(400,62),(436,96),(456,134),(444,130),(418,100)],True)))
 for p,w in[([(384,122),(350,70),(280,54),(190,82),(134,150)],6),([(376,126),(330,92),(256,88),(180,124),(140,196)],6),([(356,128),(300,112),(236,126),(178,168),(152,236)],5),([(388,122),(424,110),(458,140),(478,190)],5),([(386,118),(400,70),(378,34)],5),([(300,136),(262,132),(214,152)],4)]:ln(p,w)
-ln(np.vstack([O[::6],O[:1]])-[0,DY],7,False)
+ln(np.vstack([O[::6],O[:1]])-[DX,DY],7,False)
 # 이마로 흘러내린 앞머리 한 가닥 (글자처럼 보이지 않게, 끝만 동그랗게 말림)
 C=[(372,120),(346,118),(318,130),(298,152),(290,178),(298,202),(318,212),(334,202),(334,186),(322,180)]
 P=sp(C)

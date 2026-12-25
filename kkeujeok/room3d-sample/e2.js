@@ -18,7 +18,7 @@ export function word(to,s,o={}){const G=G3(to,o.p,o.r),L=[];let x=0;const cs=[..
   // 글자가 하나씩 튀어나온다
   G.go=(v,q={})=>{G.visible=v>0&&(!q.end||v<q.end);if(!G.visible)return;L.forEach((g,i)=>{const u=v-i*(q.st??.05),k=pop(cl1(u/.22)),out=q.end?1-io((v-q.end+.18)/.18):1;g.visible=u>0;g.scale.setScalar(Math.max(.001,k*out));const a=q.shake||0;g.position.set(g.x-x/2+a*Math.sin(v*71+i*2),(q.jump||0)*Math.abs(Math.sin(v*7+i*.8))+a*Math.cos(v*83+i),0);g.rotation.z=(q.tilt||0)*Math.sin(v*6+i*1.7)+(1-Math.min(1,k))*.8})};return G}
 /* ---------- 진행기 ---------- */
-const TINT={'당신':'#fff27a','부장':'#9fe8ff','엄마':'#ffc2dc','기사':'#a8ffd0','대리':'#a8ffd0','아저씨':'#ffd9a0','서연':'#ffb8f0','사회자':'#d8c8ff','할머니':'#e8ffa0'};
+const TINT={'당신':'#fff27a','부장':'#9fe8ff','엄마':'#ffc2dc','기사':'#a8ffd0','대리':'#a8ffd0','아저씨':'#ffd9a0','서연':'#ffb8f0','사회자':'#d8c8ff','할머니':'#e8ffa0','꼬마':'#ffd0a0','버스':'#a8ffd0','알바':'#c8f0ff','지구대장':'#a0ffb0','우주인':'#d8e8ff','구조대':'#ffc0a8'};
 export async function ep(text,o={}){const all=SCN.lines.map(l=>l.cap.map(c=>c[1]).join('')+l.pop).join('')+SCN.title;const K=await kit(text+all+'0123456789!?.…',{stand:true,...o}),{S,scene,hero}=K;W.k.value=hero.tint;
   const by=Object.fromEntries(SCN.lines.map((l,i)=>[l.n,{...l,i}])),caps=SCN.lines.flatMap(l=>l.cap.map(c=>[c[0],c[1],l.who,l.t+l.v]));
   K.line=n=>by[n];K.title=SCN.title;K.DUR=SCN.dur;

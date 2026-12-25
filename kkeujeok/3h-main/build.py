@@ -84,5 +84,6 @@ g=f'''어사이드 지시문: 「세 시간만 초능력」 편 음성 (한국�
 
 [한국어 원고]
 '''+'\n'.join(f'{x[0]}. {x[2]}' for x in A)+'\n\n[일본어 원고]\n'+'\n'.join(f'{x[0]}. {rd(x[6])}' for x in A)+'\n'
-(D/'어사이드_지시문_세시간_음성_3판.txt').write_text(g,encoding='utf8')
+import sys
+if '지시문' in sys.argv:(D/'어사이드_지시문_세시간_음성_다음판.txt').write_text(g,encoding='utf8')  # 3판은 드라이브에 올린 그대로 둔다. 320, 329번은 어사이드에 넣는 글로 따로 고침
 c=[x[4] for x in A];print(len(S),n,f'{T/60:.1f}분 액션 {len(AC)}곳 {C}컷 {W}초 글자 {ck} {cj} 크레딧 {cr} 카메라 겹침',[k for k,v in collections.Counter(c).items() if v>1]);print('여자',fem,'\n느리게',sl)

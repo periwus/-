@@ -163,7 +163,8 @@ cue('25',T(286),T(289),'hush',53,m,66,tail=.8);cue('25b',T(289),T(297),'epic',60
 cue('26',T(303),T(305),'hush',57,m,74,tail=.05);cue('26b',T(305,.5),T(307),'epic',60,bpm=104,g=.5,mom=True,tail=.8);cue('26c',T(307),T(314),'warm',60,bpm=78,g=-.5,tail=.5);cue('26d',T(314),EN(26),'uke',62,bpm=116,g=-1)
 cue('27',S[27],T(323),'show',60,bpm=122);cue('27b',T(323),T(329),'funny',55,bpm=116);cue('27c',T(329),T(333),'uke',62,bpm=124);cue('27d',T(333),A(335,0),'folk',60,bpm=80,g=-1,tail=.3);cue('27e',A(335,0),EN(27),'epic',60,bpm=112,mom=True,tail=.8)
 cue('28',S[28],T(338),'sneak',57,m,112,tail=.1);cue('28b',T(339),T(344),'bossa',62,bpm=100,g=-1);cue('28c',T(344),EN(28),'piano',60,bpm=66,g=-1,mom=True,tail=1);cue('29',S[29],EN(29),'uke',65,bpm=122)
-cue('30',T(356),T(359),'epic',57,m,116,.5,True,.05);cue('30b',T(361),T(364),'epic',60,bpm=112,g=.5,mom=True,tail=.5);cue('30c',T(364),T(366),'warm',60,bpm=76,g=-.5,mom=True,tail=.4);cue('30d',T(366),EN(30),'funny',55,bpm=110);cue('31',S[31],T(371),'uke',60,bpm=112,g=-1);cue('31b',T(371),T(374),'sneak',55,m,104,-1,tail=.3)
+cue('30',T(356),T(359),'epic',57,m,116,.5,True,.05);cue('30b',T(361),T(364),'epic',60,bpm=112,g=.5,mom=True,tail=.5);cue('30c',T(364),T(366),'warm',60,bpm=76,g=-.5,mom=True,tail=.4);cue('30d',T(366),EN(30),'funny',55,bpm=110);cue('31',S[31],T(371),'uke',60,bpm=112,g=-1);cue('31b',T(371),T(374),'sneak',55,m,104,-1,tail=.3);cue('32',T(375,0,2.5),END-.7,'warm',60,bpm=84,g=-.5,mom=True,tail=.65)
+put(T(375,0,3.15),pop(520),-15,.2,'반창고');put(T(375,0,3.95),pop(680),-15,.25,'반창고')
 bgm=np.zeros((N,2),np.float32);QUIET=('02b','10b','11c','12d','15','18b','19d','20','21','22b','24','25','25c','26','26c','27d','28c','30c')
 from concurrent.futures import ThreadPoolExecutor
 with ThreadPoolExecutor(3) as ex: XS=list(ex.map(lambda q:q[4].render(),Q))

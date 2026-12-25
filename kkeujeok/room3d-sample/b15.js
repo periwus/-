@@ -12,7 +12,7 @@ K.play({shots:[
  {n:107,cam:(v,u)=>({p:mx([2.6,2.0,2.1],[2.3,1.95,1.7],u),q:[HX,1.9,-.5],f:44})},
  {n:108,cam:(v,u)=>({p:mx([-1.9,1.7,3.0],[-2.9,1.4,3.0],io(u)),q:[-4.2,1.15,1.6],f:46})},
  {n:109,cam:(v,u)=>({p:[-.7,1.9,1.6],q:[.1,1.9,-.4],f:46,r:-.04})},
- {n:110,cam:(v,u)=>({p:mx([HX,2.0,1.9],[HX,2.0,1.5],u),q:[HX,2.0,-.5],f:46})},
+ {n:110,cam:(v,u)=>({p:mx([HX,2.05,2.3],[HX,2.05,2.0],u),q:[HX,2.12,-.5],f:48})},
  {n:111,cam:(v,u)=>({p:mx([HX-1.0,1.7,1.7],[HX-.5,1.8,1.7],u),q:[HX,2.05,-.4],f:50})},
  {n:112,cam:(v,u)=>({p:[0,1.9,2.4-.9*ex(v/.35)],q:[0,1.9,0],f:44,r:.04*Math.sin(v*9)})},
  {n:113,cam:(v,u)=>({p:mx([HX,1.95,1.2],[HX,1.95,.7],u),q:[HX,1.95,-.4],f:42})}],
@@ -25,8 +25,8 @@ K.play({shots:[
   if(n===108){boss.position.set(-4.2,0,1.5);boss.rotation.y=.55;const q=[.0,.32,.38];boss.pose({t,look:[.3*Math.sin(t*.9),-.4],mouth:'wavy',brow:-.6,browH:.3,lean:.12,roll:.05,hL:[-.17,.27,.42],hR:[.17,.27,.42],gL:'open',gR:'open',dL:[.6,.3,.5],dR:[-.6,.3,.5]});at(lu,[-4.2+.3*Math.sin(.55),.96,1.5+.3*Math.cos(.55)],[.15,.55,0],.75);lu.open(0)}else if(n===104){boss.position.set(-4.2,0,1.5);boss.rotation.y=.55;boss.pose({t,mouth:'flat'})}
   hero.position.set(HX,.5,-.45);let h={t,look:[0,0],mouth:'flat'};
   if(n===107)h={...h,look:[-.8,0],yaw:-.45,mouth:talk(t)?'gasp':'wavy',brow:-1,browH:.8,sweat:1,open:1,hL:[-.25,.55,.35],hR:[.25,.55,.35],gL:'fist',gR:'fist'};
-  if(n===110){const u=Math.min(2,Math.floor((t-K.tm(110))/(K.line(110).v/3))),X=[-.62,0,.62];h={...h,look:[[-.8,0,.8][u],.6],yaw:[-.2,0,.2][u],mouth:'wavy',brow:-.6,browH:.5,sweat:1,hL:[-.1,.4,.4],hR:[.1,.4,.4],gL:'fist',gR:'fist'};const y=i=>2.55+(u===i?.09*Math.abs(Math.sin(t*9)):0)-(i===1?-.16:0),z=-.3;F.position.set(HX+X[0],y(0)-.12,z);F.rotation.set(-Math.PI/2,0,0);F.go(u===0?1.1:.75,t,.42,.75);mn.visible=true;at(mn,[HX+X[1],y(1)-.12,z],[0,0,0],u===1?.2:.15);mn.pose({t,mouth:'grin',hL:[-.4,.9,.1],hR:[.4,.9,.1],gL:'open',gR:'open'});at(om,[HX+X[2],y(2),z],[0,0,.2*Math.sin(t*3)],u===2?1.7:1.25)}
+  if(n===110){const u=Math.min(2,Math.floor((t-K.tm(110))/(K.line(110).v/3))),X=[-.62,0,.62];h={...h,look:[[-.8,0,.8][u],.6],yaw:[-.2,0,.2][u],mouth:'wavy',brow:-.6,browH:.5,sweat:1,hL:[-.1,.4,.4],hR:[.1,.4,.4],gL:'fist',gR:'fist'};const y=i=>2.42+(u===i?.09*Math.abs(Math.sin(t*9)):0)-(i===1?-.16:0),z=-.3;F.position.set(HX+X[0],y(0)-.12,z);F.rotation.set(-Math.PI/2,0,0);F.go(u===0?1.1:.75,t,.42,.75);mn.visible=true;at(mn,[HX+X[1],y(1)-.12,z],[0,0,0],u===1?.2:.15);mn.pose({t,mouth:'grin',hL:[-.4,.9,.1],hR:[.4,.9,.1],gL:'open',gR:'open'});at(om,[HX+X[2],y(2),z],[0,0,.2*Math.sin(t*3)],u===2?1.7:1.25)}
   if(n===111){const g=t>K.tm(111,.45),e=t>K.tm(111,.7);h={...h,mouth:g?(e?'seal':'gasp'):'wavy',open:g?.04:1,pitch:g&&!e?-.32:0,brow:.8,browH:.3,blush:e?1:0,hL:[-.24,.88,.28],hR:[.24,.88,.28],gL:'open',gR:'open',sq:e?.03*Math.sin(t*14):0};tu.forEach((b,i)=>{const a=v-.25-K.line(111).v*.35-i*.11,u=cl1(a/.4);b.visible=u<1;const x=-.72+.24*i;at(b,mx([HX+x,2.75+.06*Math.sin(t*6+i),-.05],[HX,2.08,-.12],u*u),[u*2.4+.2,0,x*u],.42*(1-.5*u));b.lid.visible=false})}
   if(n===112){at(nt,[0,1.9,.2],[0,0,.03*Math.sin(t*14)],1.25);L.freeze(.8,[0,4,0],[0,0,0],{sun:3,env:.9})}
   if(n===113)h={...h,mouth:v<.5?'o':'seal',open:1,brow:-1,browH:.9,sweat:1,look:[0,0],hL:[-.3,.02,.1],hR:[.3,.02,.1],sway:0};
-  hero.pose(h);P(t)},over:t=>title2d(t,K.title,.1)});
+  hero.pose(h);mi.visible=mc.visible;tu.forEach((b,i)=>{const a=t-K.tm(111,.35,.25+i*.11);b.visible=n===111&&a<.4});P(t)},over:t=>title2d(t,K.title,.1)});

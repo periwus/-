@@ -19,7 +19,7 @@ K.play({shots:[
  {n:93,cam:(v,u)=>({p:mx([-.7,1.35,2.0],[-.4,1.3,2.5],u),q:[.05,1.1,.2],f:44})}],
  hits:[[89,.7,0,.02],[91,0,.1,.012]],
  world:(t,s,v)=>{const n=s.n,m=MM.includes(n);R.visible=hero.visible=!m;Q.visible=mom.visible=m;light(L,[0,.7,.3],[3,6,5],3.4);tb.visible=!m;const ck=n===90;[br,pn].forEach(q=>q.visible=ck);pl.visible=n===91||n===92;ph.visible=[84,86,88].includes(n);pm.visible=m;sc.visible=sp.visible=n===88;sm(-1,[0,0,0]);s2(-1,[0,0,0]);ks.visible=n===92;
-  tu.forEach((b,i)=>{b.visible=!m&&(n===83||n===84||n===86||n===93);const j=i<3?i:i-1;const p=i===3?[0,.655,.48]:[-.87+(j<3?j:j+1)*.29,.655,.62];at(b,p,[0,0,0],i===3?.95:.5);b.lid.visible=n>83;if(n===83||n===84||n===86){b.lid.visible=false;b.food.forEach((f,k)=>f.visible=i===3||k===4)}else b.lid.visible=true});
+  tu.forEach((b,i)=>{const j=i<3?i:i-1;const p=i===3?[0,.655,.48]:[-.87+(j<3?j:j+1)*.29,.655,.62];at(b,p,[0,0,0],i===3?.95:.5);b.lid.visible=n>83;if(n===83||n===84||n===86){b.lid.visible=false;b.food.forEach((f,k)=>f.visible=i===3||k===4)}else b.lid.visible=true;b.visible=n===83||n===84||n===86||n===93});
   if(n===93)tu.forEach((b,i)=>{at(b,[-.87+.29*i,.655,.5],[0,0,0],.5);b.lid.visible=false;b.food.forEach((f,k)=>f.visible=i===3||k===4)});
   let h={t,look:[0,0],mouth:'flat'},q={t,look:[0,0],mouth:'smile',brow:-.1};const call={hR:[.36,.66,.12],gR:'fist',roll:-.08};
   if(ph.visible)at(ph,[.35,1.43,.13],[0,.5,.12],1);if(m)at(pm,[.35,1.43,.13],[0,.5,.12],1);
@@ -30,8 +30,8 @@ K.play({shots:[
   if(n===87)q={...q,...call,mouth:talk(t)?'o':'smirk',brow:.4,open:.8,hL:[-.2+.08*Math.sin(t*9),.35+.05*Math.cos(t*9),.42],gL:'fist'};
   if(n===88){h={...h,...call,mouth:talk(t)&&v<1.2?'o':'wavy',look:[-.5,-.6],brow:-.9,browH:.6,sweat:1,hL:[-.22,.44,.45],gL:'fist'};at(sc,[-.3,.655,.6],[0,.15,0],1.1);nd.rotation.z=.8*Math.sin(t*9);at(sp,[-.24,1.2,.58],[.3,0,.4],1)}
   if(n===89){const c=t>K.tm(89,.72);q={...q,...call,mouth:c?'flat':talk(t)?'gasp':'flat',brow:1,open:.7,lid:.4,look:[0,0]};if(c)pm.visible=false}
-  if(ck){const p=Math.floor(t*3);at(br,[0,.655,.55],[0,0,0],1.1);at(pn,[.0,.83+.12*Math.max(0,Math.sin(t*6)),.55],[0,.25,.12*Math.sin(t*6)],1.1);sm((t*.55)%1,[0,1.0,.5],.8,.35);s2((t*.55+.5)%1,[0,1.35,.35],.9,.45);h={...h,mouth:'grin',brow:v>2?-.9:.6,browH:.4,open:v>2?.6:1,sweat:v>2?1:0,hL:[-.3,.5+.2*Math.sin(t*7),.3],hR:[.4,.26+.1*Math.max(0,Math.sin(t*6)),.5],gR:'fist',look:[0,-.6]};if(v>2)h.mouth='wavy'}
-  if(n===91){at(pl,[0,1.08,.62],[.25,0,0],1);ch.visible=true;h={...h,mouth:v<1.1?'grin':'flat',open:v<1.1?1:.5,brow:v<1.1?-.2:0,hL:[-.24,.36,.48],hR:[.24,.36,.48],gL:'open',gR:'open',look:[0,v<1.1?0:-.6]};sm((v*.5)%1,[0,1.2,.6],.3,.12)}
+  if(ck){const p=Math.floor(t*3);at(br,[0,.655,.55],[0,0,0],1.1);at(pn,[.0,.83+.12*Math.max(0,Math.sin(t*6)),.55],[0,.25,.12*Math.sin(t*6)],1.1);sm((t*.55)%1,[.5,1.15,.25],.55,.3);s2((t*.55+.5)%1,[-.55,1.35,.1],.6,.3);h={...h,mouth:'grin',brow:v>2?-.9:.6,browH:.4,open:v>2?.6:1,sweat:v>2?1:0,hL:[-.3,.5+.2*Math.sin(t*7),.3],hR:[.4,.26+.1*Math.max(0,Math.sin(t*6)),.5],gR:'fist',look:[0,-.6]};if(v>2)h.mouth='wavy'}
+  if(n===91){at(pl,[0,1.08,.62],[.25,0,0],1);ch.visible=true;h={...h,mouth:v<1.1?'grin':'flat',open:v<1.1?1:.5,brow:v<1.1?-.2:0,hL:[-.24,.36,.48],hR:[.24,.36,.48],gL:'open',gR:'open',look:[0,v<1.1?0:-.6]};sm((v*.5)%1,[.28,1.12,.6],.2,.07)}
   if(n===92){const e=t<K.tm(92,.3);at(pl,[-.05,.67,.6],[0,0,0],1);ch.position.set(0,.13,0);h={...h,mouth:e?'gasp':'seal',open:e?1:.6,brow:-1,browH:.8,tear:e?0:1,blush:.6,hR:[.14,.72,.42],gR:'fist',look:[0,0]};if(e)at(ks,[.1,1.62,.6],[.4,0,.3],.85);else ks.visible=false}
   if(n===93){L.freeze(.35,[0,4,0],[0,0,0],{sun:2.6,env:.45});h={...h,mouth:'smile',wet:.8,brow:-.7,browH:.4,look:[0,-.7],pitch:.12,hL:[-.24,.03,.38],hR:[.24,.03,.38],gL:'open',gR:'open'}}
   hero.pose(h);mom.pose(q);P(t)},over:t=>title2d(t,K.title,.1)});

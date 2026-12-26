@@ -8,7 +8,7 @@ export const pick=(ko,ja)=>JA?ja:ko;
 export const tm=(n,f=0,s=0)=>by[n].t+f*by[n].v+s;            // 줄 n 의 f 할 + s 초 자리 시각
 export const talk=(n,t)=>{const l=by[n],q=t-l.t;if(q<0||q>l.v)return 0;return cl(.42+.5*Math.sin(q*23)+.35*Math.sin(q*37+1),0,1)}; // 줄 n 을 말하는 입 벌림
 export const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
-export const set=(x,y,z,r=0)=>{cam.x=x;cam.y=y;cam.z=z;cam.r=r},W=f=>layer(1,f);
+export const set=(x,y,z,r=0)=>{const m=S.mv;cam.x=x;cam.y=y;cam.z=m?z*m.z:z;cam.r=m?r+m.r:r},W=f=>layer(1,f);
 export const lin=(x0,y0,x1,y1,...c)=>{const G=g.createLinearGradient(x0,y0,x1,y1);c.forEach((q,i)=>G.addColorStop(i/(c.length-1),q));return G};
 export const full=c=>{g.save();g.setTransform(base.k,0,0,base.k,0,0);g.fillStyle=c;g.fillRect(0,0,1920,1080);g.restore()};
 export const scr=f=>{g.save();g.setTransform(base.k,0,0,base.k,0,0);f();g.restore()};   // 화면 좌표로 그리기
@@ -43,12 +43,20 @@ export const wclock=(x,y,s,h,m,o={})=>at(x,y,o.r||0,s,()=>{cel(ell(0,0,100),o.c|
 const SH=[];
 // X(줄 | [줄,할,초] | ['a',줄,몇째], 그리기(v 컷 안 초, u 0~1, t 장면 초), {hit:[초,세기], o:덧그림, mb:번짐 겹 수})
 export const X=(w,draw,o={})=>{let t,n;if(typeof w==='number'){n=w;t=by[w].t}else if(w[0]==='a'){n=w[1];const a=by[n].act;t=by[n].t+a[0]+a[1]*w[2]/a[2]+(w[3]||0)}else{n=w[0];t=tm(...w)}if(!SH.length)t=0;SH.push({t,n,draw,...o})};
+/* ---------- 그전 영상의 카메라 ---------- 컷마다 돈 각도, 높낮이, 다가간 만큼을 그대로 옮긴다 (campath_말.js) */
+const CP=window.CAMP?.[NO];
+const sq=(x,m)=>m*Math.tanh(x/m);
+const NOMV={12:[120]};   // 화면 가운데에 맞춘 그림이라 돌리면 어긋나는 컷
+const mvAt=(s,q)=>{if(!CP||(NOMV[NO]||[]).includes(s.n))return null;const m0=s.t+s.d*.5;let p=CP[0];for(const c of CP)if(m0>=c.a-.01)p=c;const n=p.o.length,at=t=>{const k=cl((t-p.a)*30,0,n-1),i=Math.min(n-2,Math.floor(k)),f=k-i;return p.o[i].map((v,j)=>v+(p.o[i+1][j]-v)*f)},M=at(m0),c=at(q),near=Math.abs(M[0])<1.1,sgn=[.24,-.2,.26,-.24][SH.indexOf(s)%4];
+ let y0=near?cl(M[0]*.85,-.5,.5):sgn,dy=c[0]-M[0];let lo=1e9,hi=-1e9;for(const o of p.o){lo=Math.min(lo,o[0]);hi=Math.max(hi,o[0])}
+ if(hi-lo<.05){if(Math.abs(y0)<.1)y0=sgn;dy+=.16*((q-s.t)/s.d-.5)*(sgn>0?1:-1)}
+ const dz=c[2]-M[2];return{ya:y0+sq(dy,.55),pi:cl(M[1],-.12,.42)+sq(c[1]-M[1],.3),z:Math.exp(cl(dz*.45,-.24,.1)),r:cl((c[3]-M[3])*.6,-.1,.1)}};
 const acc=document.createElement('canvas');acc.width=1920;acc.height=1080;const ag=acc.getContext('2d');
 export const play=({watch:WT,pops:PP={},over,title:TT=true,vig=.2}={})=>{SH.forEach((s,i)=>{if(i&&s.t<=SH[i-1].t)console.error('차례 어긋남 '+s.n);s.d=(SH[i+1]?.t??DUR)-s.t});
  for(const l of SC.lines)if(l.pop&&!PP[l.n])console.error('추임새 자리 없음 '+l.n);
  const HT=SH.filter(s=>s.hit).map(s=>[s.t+(s.hit[0]||0),s.hit[1]||.03]);
  window.render=(t,one)=>{const i=Math.max(0,SH.findLastIndex(s=>t>=s.t-1e-6)),s=SH[i],n=one?1:(s.mb||1);
-  for(let j=0;j<n;j++){const q=Math.max(s.t,t-(n>1?(1-j/(n-1))*.017:0)),v=q-s.t;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.filter='none';g.fillStyle='#8f82d8';g.fillRect(0,0,1920,1080);let sx=0,sy=0;for(const[h,a]of HT){const e=q-h;if(e>=0&&e<.9){const k=a*430*Math.exp(-e*7);sx+=k*Math.sin(e*95);sy+=k*Math.cos(e*80)}}Object.assign(cam,{x:0,y:-260,z:1,r:0,sx,sy});if(S.dolls){if(S.lastShot!==i){S.lastShot=i;S.dolls=[];g.save();s.draw(v,cl(v/s.d),q);g.restore()}S.last=S.dolls.slice(0,12);S.dolls=[]}g.save();s.draw(v,cl(v/s.d),q);g.restore();if(n>1){ag.globalAlpha=1/(j+1);ag.drawImage(cv,0,0)}}
+  for(let j=0;j<n;j++){const q=Math.max(s.t,t-(n>1?(1-j/(n-1))*.017:0)),v=q-s.t;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.filter='none';g.fillStyle='#8f82d8';g.fillRect(0,0,1920,1080);let sx=0,sy=0;for(const[h,a]of HT){const e=q-h;if(e>=0&&e<.9){const k=a*430*Math.exp(-e*7);sx+=k*Math.sin(e*95);sy+=k*Math.cos(e*80)}}S.mv=mvAt(s,q);const hh=S.mv?1:0;Object.assign(cam,{x:0,y:-260,z:1,r:0,sx:sx+hh*(5*Math.sin(q*2.3)+3*Math.sin(q*3.7+1)),sy:sy+hh*(4*Math.cos(q*2.9)+2*Math.sin(q*4.3)),b3:0,ya:S.mv?.ya||0,pi:S.mv?.pi||0});if(S.dolls){if(S.lastShot!==i){S.lastShot=i;S.dolls=[];g.save();s.draw(v,cl(v/s.d),q);g.restore()}S.last=S.dolls.slice(0,12);S.dolls=[]}g.save();s.draw(v,cl(v/s.d),q);g.restore();if(n>1){ag.globalAlpha=1/(j+1);ag.drawImage(cv,0,0)}}
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(n>1){g.drawImage(acc,0,0)}
   if(vig){const G=g.createRadialGradient(960,520,560,960,540,1200);G.addColorStop(0,'rgba(60,20,110,0)');G.addColorStop(1,`rgba(60,20,120,${vig})`);g.fillStyle=G;g.fillRect(0,0,1920,1080)}
   s.o?.(t-s.t,cl((t-s.t)/s.d),t);for(const l of SC.lines)if(l.pop&&PP[l.n]){const[x,y,z=170,o={}]=PP[l.n];popW(l.pop,t-tm(l.n,o.f??.35,o.d||0),x,y,JA&&NO!==17?z*Math.min(1,2.7/[...l.pop].length):z,o)}

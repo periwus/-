@@ -1,0 +1,8 @@
+// 27~31, 19·20번에 더 나오는 사람: 버스 기사님, 알바생, 옆집 아내, 꼬마 엄마, 우주인
+import{g,INK,PI,S,cl,mx,poly,line,ell,at,stroke,cel}from'./cut.js';import{person}from'./people.js';
+const cap=(c,b)=>()=>{cel(poly([[-39,-78],[-42,-104],[-22,-124],[16,-128],[40,-112],[40,-84],[6,-90]],9),c,9);cel(poly([[2,-92],[40,-90],[62,-78],[56,-70],[30,-78],[2,-80]],5),b,4,null,3.6);cel(ell(24,-106,7),'#ffd63a',3,null,2.6)};
+export const DRIVER=person({T:114,sw:80,sk:'#e0a87c',top:'#3558d8',tt:'suit',tie:'#ffd63a',pants:'#27347a',hs:'short',hair:'#8f8aa8',must:'#8f8aa8',shoe:'#3a3346',ph:1,hat:cap('#2b46b8','#e8324a')});DRIVER.sk='#ffffff';
+export const ALBA=person({T:110,sw:70,sk:'#f6d9bd',top:'#18c0a4',tt:'zip',pants:'#454a78',hs:'short',hair:'#c06a34',shoe:'#ffffff',ph:3,lan:'#ffd63a'});
+export const WIFE=person({T:104,sw:66,sk:'#f7d8b8',top:'#ff7ab4',tt:'stripe',pants:'#6a4aa8',hs:'bun',hair:'#b85a2c',shoe:'#ffffff',ph:2});
+const AS=person({T:112,sw:86,sk:'#f6d9bd',top:'#f7f7ff',pants:'#f7f7ff',hs:'short',hair:'#8a4a26',shoe:'#c4cbe6',ph:1,belt:1,deco:(b,k)=>{cel(poly([[-10,-b+34],[34,-b+34],[34,-b+66],[-10,-b+66]],4),'#c4cbe6',4,null,3);['#e8324a','#ffd63a','#18c0a4'].forEach((c,i)=>cel(ell(0+i*12,-b+50,4.4),c,0,null,2));g.fillStyle='#ff8a2a';g.fillRect(-60,-24,130,9)}});
+export const ASTRO={...AS,sk:'#ff8a2a',back:(B,o,T)=>{const p=B(-34,-T+6);cel(poly([[p[0]-26,p[1]-4],[p[0]+18,p[1]-4],[p[0]+18,p[1]+84],[p[0]-26,p[1]+84]],8),'#c4cbe6',9)},head:(f,o,t)=>{cel(ell(0,-54,64,62),'#eef4ff',14);cel(ell(8,-54,54,52),'#3a3f86',0,null,3.6);g.save();g.clip(ell(8,-54,52,50));AS.head(f,o,t);g.restore();g.fillStyle='rgba(200,240,255,.22)';g.fill(ell(8,-54,52,50));line([[-22,-84],[-12,-94],[4,-99]],6,'rgba(255,255,255,.9)',1);stroke(ell(8,-54,54,52),4)}};

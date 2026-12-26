@@ -1,0 +1,6 @@
+// node events.js ko|ja : 장면마다 컷·쿵·추임새가 나오는 시각을 out/ev_{말}.json 에 적는다 (효과음 자리)
+process.env.EP='3h-main';process.env.PG='e3';if(process.argv[2]==='ja')process.env.JA='1';const LG=process.argv[2];process.argv.length=2;
+const fs=require('fs');let s=fs.readFileSync(__dirname+'/render2.js','utf8');const a=s.indexOf('srv.listen('),EP='3h-main';
+s=s.slice(0,a)+`srv.listen(0,'127.0.0.1',async()=>{const R={},Q=[...Array(31)].map((_,i)=>i+1);const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+await Promise.all([0,1,2,3].map(async()=>{let n;while(n=Q.shift()){const p=await b.newPage({viewport:{width:320,height:180}});p.setDefaultTimeout(180000);p.on('console',m=>m.type()==='error'&&console.log(n,m.text()));p.on('pageerror',e=>console.log(n,e.message));await p.goto('http://127.0.0.1:'+srv.address().port+'/room3d-sample/e3.html?s='+n);await p.waitForFunction(()=>window.ready&&window.EV);await p.evaluate(()=>window.ready);R[n]=await p.evaluate(()=>window.EV);await p.close()}}));fs.writeFileSync('out/ev_${LG}.json',JSON.stringify(R));console.log('적음',Object.keys(R).length);await b.close();srv.close()})`;
+new Function('require','process','__dirname',s)(require,process,__dirname);

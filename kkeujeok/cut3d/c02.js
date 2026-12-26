@@ -1,0 +1,16 @@
+const K=await ep3('kid kmom seo',{text:''}),{A,P,X}=K,S=K.S,NM={hc:'#b8b8ff',sc:'#ffe6c0',sun:2.5,env:.45,hemi:.65,key:1.0};
+K.set('hill',g=>hill(g),NM);K.prop('bus',g=>{const b=bus(g);b.f=bfolk(b);return b});K.prop('watch',PR.watch);K.prop('drop',PR.drop);K.prop('crown',PR.crown);const FL=K.prop('folk',g=>{g.c=crowd(g,[[-4.6,3.0],[-5.5,2.6],[-6.4,3.1],[-3.8,3.5]].map(([x,z])=>[x,z,0,1.5]));return g});
+const G=glow(K,1),AN=t=>.085+.012*Math.sin(t*1.7);
+const hold=(t,w='',x={})=>{const a=AN(t),b=tilt(P,a);b.strap(-a);b.f.forEach(c=>c.go(t,0));const h=holdP(a);A.hero(h,.35,'liftR wide '+w,x);G(0,[h[0]+.24,h[1]+1.95,h[2]+.2],.55+.05*Math.sin(t*5),t);return h};
+X(10,'hill',CM([11,17,15],[2,2,0],[8.6,1.7,7.6],[1.2,.9,0],52,{e:'o',r:-.12,r1:0}),(v,u,t)=>{hold(t,'holdL')});
+X([10,.55],'hill',CM([-6,1.6,4.6],[-2,1.6,0],[6.4,.6,5.2],[2.6,.4,.6],50),(v,u,t)=>{hold(t,'holdL')});
+X(11,'hill',CM([5.8,-1.5,4.4],[3.4,0,.9],[4.4,-1.35,3.3],[3.4,-.2,.9],60,{r:.12,r1:-.03}),(v,u,t)=>{hold(t,'cool watchL',{look:[-.2,-.5]});const h=holdP(AN(t));P.watch([h[0]+.12,h[1]+1.12,h[2]+.5],[0,.35,0],.17).tm(sec('21:59:40')+v)},{hit:[.1,.03]});
+X(12,'hill',CM([-1.0,.75,4.2],[-3.0,.95,1.9],[-1.3,.85,3.7],[-3.0,1.05,1.9],46),(v,u,t)=>{hold(t,'holdL');A.kid([-2.9,0,2.2],.9,'joy ptR lookU say',{pitch:-.2,rise:.05*ab(t,8)});A.kmom([-3.7,0,2.0],.9,'shock cheeks');P.folk().c.forEach(c=>c.go(t,1))});
+X([12,.55],'hill',CM([-3.6,1.0,4.0],[2.6,.9,.6],[-3.1,1.15,3.6],[2.8,.7,.6],50),(v,u,t)=>{hold(t,'holdL');A.kid([-1.9,0,2.5],1.9,'joy ptR')});
+X(13,'hill',CM([4.9,-.1,4.4],[3.4,-.45,.9],[4.1,-.35,2.7],[3.35,-.45,.9],44,{e:'x'}),(v,u,t)=>{hold(t,u>.3&&u<.85?'yawn mouthL':'bored holdL',{roll:.05})});
+X(14,'hill',CM([3.75,-.0,2.2],[3.38,-.12,.95],[3.8,-.7,2.15],[3.45,-.85,.95],36),(v,u,t)=>{const h=hold(t,'worry holdL');P.drop([h[0]+.3-.06*u,h[1]+1.72-.75*u*u,h[2]+.32],0,1.1)});
+X(15,'hill',CM([3.9,.1,2.6],[3.4,-.7,1.4],[3.44,-.62,2.02],[3.4,-.72,1.45],42,{e:'x',k:1.3}),(v,u,t)=>{const h=hold(t,'worry holdL watchL'),p=[3.4,-.72,1.45];P.watch(p,[-.15,.05,0],.42).tm(sec('21:59:48')+Math.max(0,v-1.2),1);if(v<.55)P.drop([p[0],p[1]+1.1-1.0*(v/.55)**2,p[2]+.12],0,.9);else if(v<.9)P.crown([p[0],p[1]-.1,p[2]+.12],[.6,0,0],.6+2*(v-.55))},{hit:[.55,.03]});
+X(16,'hill',(v,u)=>{const a=v*1.15;return{p:[3.4+.16*Math.sin(a),-.72+.16*Math.cos(a),2.12],q:[3.4+.07*Math.sin(a),-.72+.07*Math.cos(a),1.45],f:32,r:-a*.12}},(v,u,t)=>{hold(t,'worry');P.watch([3.4,-.72,1.45],[0,0,0],.62).tm(sec('21:59:50')+Math.floor(v*2)*.5+Math.min(1,(v*2%1)*4)*.5,1)});
+X([16,.45],'hill',CM([4.3,-.6,2.9],[3.4,-.3,.9],[4.2,-.3,2.6],[3.38,-.42,.9],44),(v,u,t)=>{hold(t,'pop holdL'+(u>.45?' say':''),{sweat:1,look:[.4,.6]})},{hit:[0,.04]});
+X(17,'hill',CM([5.2,-.6,4.4],[3.2,-.2,.9],[14,3.4,19],[1.5,.5,0],46,{e:'o',k:1.2}),(v,u,t)=>{hold(t,'worry holdL')});
+K.end({pop:{11:[2.4,-.3,1.8,{s:.4}],13:[2.75,-.5,1.7,{s:.26}],16:[4.0,-.2,1.5,{s:.24,f:.55}]}});

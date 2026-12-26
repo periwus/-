@@ -1,6 +1,6 @@
 // 근육맨이 된 주인공, 엄마 김치 500kg 통, 상상 무대 (3장, 썸네일과 같은 장면)
 import {THREE,V,G3,M,ib,ic,is,ink,tex,put,basic,NC,INK,sweep,mesh,dyn,twin,cyl,std,T,mx,cl1,io} from './e2.js';
-import {hand,CLOTH} from './cast.js';
+import {hand,CLOTH,wrinkle,pantsTex} from './cast.js';
 const JA=typeof JAD!=='undefined',S1=new THREE.SphereGeometry(1,32,24);
 const lerpT=(P,y)=>{let i=0;while(i<P.length-2&&y>P[i+1][0])i++;const k=cl1((y-P[i][0])/(P[i+1][0]-P[i][0])),s=k*k*(3-2*k);return[1,2].map(j=>P[i][j]+(P[i+1][j]-P[i][j])*s)};
 // 역삼각형 몸통: 가슴 근육이 앞으로 솟는다
@@ -10,9 +10,9 @@ function torso(){const Y=[[-.1,.2,.17],[.02,.255,.2],[.18,.265,.2],[.34,.32,.225
     pos.push(x,y,z);uv.push(u,Math.min(.86,.02+v*.93))}}
   for(let j=0;j<m;j++)for(let i=0;i<n;i++){const q=j*(n+1)+i,r=q+n+1;idx.push(q,q+1,r,q+1,r+1,r)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
-export function hulk(to,o={}){const G=G3(to),B=G3(G,[0,1.02,0]),skin=M(o.skin||'#ffffff'),den=M(o.pants||'#3a2bd8'),denL=M(o.pants2||'#5a4cf5'),line=M('#8f86d8',{rim:0}),
+export function hulk(to,o={}){const G=G3(to),B=G3(G,[0,1.02,0]),skin=M(o.skin||'#ffffff'),den=M('#ffffff',{map:pantsTex(o.pants||'#3a2bd8')}),denL=M(o.pants2||'#5a4cf5'),line=M('#8f86d8',{rim:0}),
   st=o.trap?M(o.trap):M('#ffffff',{map:tex(256,256,g=>{g.fillStyle='#fff';g.fillRect(0,0,256,256);g.fillStyle=INK;for(let y=14;y<256;y+=58)g.fillRect(0,y,256,24)})});
-  const tr=ink(torso(),M('#ffffff',{map:tex(2048,1024,o.cloth||CLOTH.hero)}),B);
+  const tr=ink(torso(),M('#ffffff',{map:tex(2048,1024,g=>{(o.cloth||CLOTH.hero)(g);wrinkle(g,{t:240,b:760})})}),B);
   for(const s of[-1,1])ink(S1,st,B,[s*.2,.76,-.02],[0,0,-s*.42],[.2,.1,.125]); // 승모근
   // 머리와 목도리는 주인공 것을 그대로 쓴다
   const q=o.head||twin();G.add(q);G.q=q;q.scarf(false);const sc=q.body.children.filter(c=>!c.visible);q.traverse(o=>{if(o.isMesh&&o.parent===q)o.visible=false});const H=q.head.parent;q.body.children.forEach(c=>c.visible=c===H||sc.includes(c));q.scale.setScalar(.98);q.position.set(0,1.86-1.175*.98,.02);

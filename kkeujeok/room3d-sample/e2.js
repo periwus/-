@@ -1,6 +1,7 @@
 // 엄마 밥 편: 시간표를 줄 번호로 읽는 진행기, 입체 글자, 소품, 무대
 import {THREE,V,tex,chMat,mesh,sweep,dyn,person,soft,ln,box,put,std,io,ex,mx,col,kit,wear,boxRoom,pic,cityDraw,plant,lamp,chair,cyl,lathe,ball,G3,T,INK,NC,basic,W1,VI,light,at} from './kit.js';
 import {outline} from './stage.js';
+import {folk} from './folk.js';
 import {hand} from './cast.js';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 export * from './kit.js';export {hand,cl1,W};
@@ -42,9 +43,8 @@ export const PPL={boss:p=>person({id:'boss',p:[0,0,0],stand:true,pants:'#33327a'
  coach:p=>person({id:'tr',...wear('tee','#ff2f5e','#ffe600','#ffffff'),p:[0,0,0],stand:true,pants:INK,cuff:'#ff2f5e',hair:'short',hc:['#2a2a3a','#6a6a9a'],bw:.05,towel:true,ph:1,...p}),
  mc:p=>person({id:'mc',...wear('suit','#ffe600','#ff2f7a','#ffb300'),p:[0,0,0],stand:true,pants:'#ff2f7a',cuff:'#ffffff',hair:'bob',hc:['#ff4fa3','#ffb0d8'],pin:'#ffe600',lash:true,ph:2,...p})};
 // 구경꾼: 단순한 몸, 표정 하나
-const FC=['#ff5fa6','#00c8ff','#ffe600','#5fe07a','#ff8a2a','#9a6aff'],fcT=[0,1,2].map(k=>tex(256,256,g=>{g.clearRect(0,0,256,256);g.fillStyle=INK;for(const s of[-1,1]){g.beginPath();g.ellipse(128+s*46,100,14,20,0,0,7);g.fill()}g.lineWidth=11;g.strokeStyle=INK;g.lineCap='round';g.beginPath();if(k===0){g.arc(128,140,34,.2,2.94);g.stroke()}else if(k===1){g.ellipse(128,168,22,28,0,0,7);g.fill()}else{g.arc(128,140,40,0,3.14);g.closePath();g.fill()}}));
-export function crowd(to,list){return list.map(([x,z,y=0,ry=0],i)=>{const g=G3(to,[x,y,z],[0,ry,0]),k=.92+.12*((i*37)%5)/4;g.scale.setScalar(k);const b=ink(new THREE.CapsuleGeometry(.24,.5,6,20),FC[i%6],g,[0,.5,0]),h=G3(g,[0,1.22,0]);is(1,'#fff',h,[0,0,0],[.29,.33,.28]);const fm=new THREE.MeshBasicMaterial({map:fcT[i%3],...soft()});put(new THREE.PlaneGeometry(.42,.42),fm,h,[0,.0,.285],[0,0,0],NC);const hc=['#2a2a5a','#7a2bd6','#c0602a','#34236e','#e0702a'][i%5];ink(new THREE.SphereGeometry(1,24,12,0,6.283,0,1.25),hc,h,[0,.03,-.02],[-.25,0,0],[.31,.35,.31]);const a=[-1,1].map(s=>{const q=G3(g,[s*.24,.82,0]);ink(new THREE.CapsuleGeometry(.06,.32,4,12),FC[i%6],q,[0,.2,0]);is(.075,'#fff',q,[0,.43,0]);return q});
-  g.go=(t,e=1)=>{const p=t*7+i*1.9;g.position.y=y+.09*e*Math.abs(Math.sin(p));a.forEach((q,n)=>q.rotation.z=(n?-1:1)*(e>.5?.25+.3*Math.sin(p*1.1+n):2.7));h.rotation.z=.08*Math.sin(p*.5)};g.go(0);return g})}
+// 사람마다 다르게: folk.js. 넷째 뒤에 {f:사람 번호, z:먼 정도}를 붙일 수 있다
+export const crowd=(to,list,o={})=>list.map(([x,z,y=0,ry=0,q={}],i)=>folk(to,q.f??((o.f??NO*11)+i*(o.st||5)),{p:[x,y,z],ry,z:q.z??o.z??0,cast:o.cast,ph:i*1.9,K:W.k}));
 /* ---------- 음식과 소품 ---------- */
 export const omelet=(to,s=1)=>{const g=G3(to);g.scale.setScalar(s);const t=tex(256,256,c=>{c.fillStyle='#ffd21a';c.fillRect(0,0,256,256);c.strokeStyle='#ff9a1a';c.lineWidth=13;c.beginPath();for(let i=0;i<130;i++)c.lineTo(128+Math.cos(i*.13)*(12+i*.72),128+Math.sin(i*.13)*(9+i*.6));c.stroke();for(const[x,y,q]of[[90,80,'#3ad05a'],[160,150,'#ff5a2a'],[110,180,'#3ad05a'],[180,90,'#ff5a2a']]){c.fillStyle=q;c.fillRect(x,y,16,12)}});ink(new THREE.CylinderGeometry(.1,.1,.09,30),'#ffcf1a',g,[0,0,0],[Math.PI/2,0,0],[1.15,1,.85]);for(const z of[.046,-.046])put(new THREE.CircleGeometry(.092,28),new THREE.MeshBasicMaterial({map:t,side:2}),g,[0,0,z],[0,0,0],{...NC,s:[1.15,.85,1]});return g};
 export const chop=(to,c='#ff2f5e')=>{const g=G3(to);for(const s of[-1,1])ink(new THREE.CylinderGeometry(.007,.013,.5,10),c,g,[s*.035,0,0],[0,0,s*.085]);return g};
@@ -139,4 +139,4 @@ export const hearts=to=>{const sh=new THREE.Shape();sh.moveTo(0,-.42);sh.bezierC
 export const extin=to=>{const g=G3(to);ic(.11,.11,.42,'#ff2f3e',g,[0,.21,0]);is(.11,'#ff2f3e',g,[0,.42,0],[1,.6,1]);ib(.06,.1,.06,INK,g,[0,.52,0]);ib(.2,.03,.04,INK,g,[.05,.57,0]);ic(.02,.045,.2,INK,g,[-.16,.38,.05],[0,0,.5]);return g};
 export const bulb=to=>{const g=G3(to);is(.14,'#ffe600',g,[0,.16,0],[1,1.08,1]);ic(.07,.06,.1,'#c8d0f0',g,[0,-.01,0]);const r=[...Array(7)].map((_,i)=>{const a=(i-3)*.5;return ib(.025,.12,.025,'#ffb300',g,[Math.sin(a)*.27,.17+Math.cos(a)*.27,0],[0,0,-a])});g.r=r;return g};
 export const balloon=(to,c='#ff2f5e')=>{const g=G3(to);is(.26,c,g,[0,0,0],[1,1.15,1]);ink(new THREE.ConeGeometry(.05,.07,12),c,g,[0,-.32,0]);is(.06,'#ffffff',g,[-.1,.12,.2],[1,1.4,.3]);const s=dyn(g,M('#ffffff'));s.set(sweep([[0,-.34,0],[.05,-.6,0],[-.05,-.85,0],[.02,-1.1,0]].map(p=>new THREE.Vector3(...p)),.008,.008,{side:new THREE.Vector3(0,0,1),n:20,m:6}));return g};
-export const kid=(to,c='#ffe600')=>{const g=crowd(to,[[0,0]])[0];g.go2=(t,e)=>{g.go(t,e);g.scale.setScalar(.68)};return g};
+export const kid=(to,c='#ffe600')=>{const g=crowd(to,[[0,0,0,0,{f:3}]])[0];g.go2=(t,e)=>{g.go(t,e);g.scale.setScalar(.68)};return g};

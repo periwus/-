@@ -15,6 +15,6 @@ window.B3=(n,t,o={})=>{cam.b3=1;const D=DEF[n];if(!SETS[n]){const q=new THREE.Gr
  const m={...D.m,...(o.m||{})};L.freeze(0,[0,4,0],[0,0,0],{sun:m.sun??3.6,env:m.env??.62,hemi:m.hemi??.8,key:m.key??1.3});L.sun.color.set(m.sc||'#ffe2a0');L.hemi.color.set(m.hc||'#f3ecff');L.key.color.set(m.kc||'#fff4ff');light(L,[x,.6,z0-.6],m.d||[2.6,7.5,3.4],m.e||5);
  body.forEach((b,i)=>{const s=S2.last[i];b.visible=!!s;if(s){const u=s[0]/200+(o.dx||0)-x;b.position.set(x+u*Math.cos(ya),0,z0-u*Math.sin(ya));b.scale.setScalar(s[2])}});SETS[n].r?.go?.(t,t,{});
  const c=S.cam;c.position.set(...p);c.up.set(0,1,0);c.fov=F0;c.lookAt(...q);c.rotateZ(n==='off'?.07*Math.tanh(cam.r/.07):cam.r);c.setViewOffset(1920,1080,-cam.sx,-cam.sy,1920,1080);c.updateMatrixWorld();S.R.shadowMap.needsUpdate=true;scene.updateMatrixWorld();S.fx.draw(scene,c,d*(o.foc||1),0,false);
- g.save();g.setTransform(base.k,0,0,base.k,0,0);g.drawImage(S.R.domElement,0,0,1920,1080);g.restore();
+ g.save();g.setTransform(base.k,0,0,base.k,0,0);g.imageSmoothingQuality='high';g.drawImage(S.R.domElement,0,0,1920,1080);g.restore();
  // 입체 자리(미터)를 화면 자리로: 뒤에 서는 사람을 놓을 때
  window.P3=(X,Y,Z)=>{const v=new THREE.Vector3(X,Y,Z),w=v.clone().applyMatrix4(c.matrixWorldInverse),k=FPX/(-w.z)/200;v.project(c);return[(v.x*.5+.5)*1920,(-v.y*.5+.5)*1080,k]}};

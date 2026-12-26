@@ -9,9 +9,9 @@ export const io=k=>{k=cl(k);return k*k*k*(k*(6*k-15)+10)},ex=k=>k>=1?1:k<=0?0:1-
 // 실제 시각 -> 이야기 시각 (맞춤점을 부드럽게 잇는다). 맞춤점이 없는 장면은 그대로 둔다
 const PG=location.pathname.split('/').pop().replace('.html',''),mono=K=>{const n=K.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((K[i+1][1]-K[i][1])/(K[i+1][0]-K[i][0]));for(let i=0;i<n;i++)m.push(i===0?d[0]:i===n-1?d[n-2]:2*d[i-1]*d[i]/(d[i-1]+d[i]));return r=>{if(r<=K[0][0])return K[0][1];if(r>=K[n-1][0])return K[n-1][1];let i=0;while(r>K[i+1][0])i++;const h=K[i+1][0]-K[i][0],u=(r-K[i][0])/h,a=u*u,b=a*u;return K[i][1]*(2*b-3*a+1)+h*m[i]*(b-2*a+u)+K[i+1][1]*(3*a-2*b)+h*m[i+1]*(b-a)}},KEY=TIMING[PG];
 export const remap=KEY?mono(KEY):t=>t,endAt=e=>KEY?KEY[KEY.length-1][0]:e;
-export async function stage(text){const out=document.getElementById('c'),o2=out.getContext('2d'),R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.setSize(1920,1080,false);R.shadowMap.enabled=true;R.shadowMap.autoUpdate=false;R.shadowMap.type=THREE.PCFShadowMap;
+export async function stage(text){const out=document.getElementById('c'),o2=out.getContext('2d'),R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.setSize(window.QW||1920,(window.QW||1920)*9/16,false);R.shadowMap.enabled=true;R.shadowMap.autoUpdate=false;R.shadowMap.type=THREE.PCFShadowMap;
   await Promise.all(['400 60px Jua','700 60px Gaegu','400 60px "Black Han Sans"'].map(f=>document.fonts.load(f,text)));
-  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,16/9,.05,90),fx=finish(R);fx.U.nf.value.set(.05,90);scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,16/9,.05,90),fx=finish(R,window.QW||1920,(window.QW||1920)*9/16);fx.U.nf.value.set(.05,90);scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
   const S=window.__S={scene,cam,R,o2,fx,frz:0};let foc=2;
   const setCam=c=>{foc=c.foc||Math.hypot(c.p[0]-c.q[0],c.p[1]-c.q[1],c.p[2]-c.q[2]);cam.position.set(...c.p);cam.up.set(...(c.up||[0,1,0]));cam.fov=c.f;cam.lookAt(...c.q);cam.rotateZ(c.r||0);cam.updateProjectionMatrix();cam.updateMatrixWorld();inkT.value=.0044*Math.tan(c.f*Math.PI/360)/Math.tan(.4)};
   S.proj=p=>{const v=V(...p).project(cam);return[(v.x*.5+.5)*1920,(-v.y*.5+.5)*1080]};

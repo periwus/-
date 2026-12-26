@@ -44,7 +44,8 @@ const SH=[];
 // X(줄 | [줄,할,초] | ['a',줄,몇째], 그리기(v 컷 안 초, u 0~1, t 장면 초), {hit:[초,세기], o:덧그림, mb:번짐 겹 수})
 export const X=(w,draw,o={})=>{let t,n;if(typeof w==='number'){n=w;t=by[w].t}else if(w[0]==='a'){n=w[1];const a=by[n].act;t=by[n].t+a[0]+a[1]*w[2]/a[2]+(w[3]||0)}else{n=w[0];t=tm(...w)}if(!SH.length)t=0;SH.push({t,n,draw,...o})};
 /* ---------- 그전 영상의 카메라 ---------- 컷마다 돈 각도, 높낮이, 다가간 만큼을 그대로 옮긴다 (campath_말.js) */
-const CP=window.CAMP?.[NO];
+const CP=window.CAMP?.[NO];S.nw=[8,9,17,25,29,30,31].includes(NO);   // 바깥과 경기장은 벽이 없어서 앞뒤 어긋남만 쓴다 (빠르다)
+
 const sq=(x,m)=>m*Math.tanh(x/m);
 const NOMV={12:[120]};   // 화면 가운데에 맞춘 그림이라 돌리면 어긋나는 컷
 const mvAt=(s,q)=>{if(!CP||(NOMV[NO]||[]).includes(s.n))return null;const m0=s.t+s.d*.5;let p=CP[0];for(const c of CP)if(m0>=c.a-.01)p=c;const n=p.o.length,at=t=>{const k=cl((t-p.a)*30,0,n-1),i=Math.min(n-2,Math.floor(k)),f=k-i;return p.o[i].map((v,j)=>v+(p.o[i+1][j]-v)*f)},M=at(m0),c=at(q),near=Math.abs(M[0])<1.1,sgn=[.24,-.2,.26,-.24][SH.indexOf(s)%4];

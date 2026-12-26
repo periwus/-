@@ -1,6 +1,6 @@
 #!/bin/bash
 # 세 시간만 초능력 편 전체 뽑기: ./sam_full.sh ko|ja  -> out/sam_{말}/소리없음.mp4   (끊겨도 다시 부르면 남은 조각만 뽑는다)
-L=$1; O=out/sam_$L; mkdir -p $O/p; [ $L = ja ] && export JA=1; export N=1 O EP=3h-main PG=e3
+L=$1; O=out/sam${VER:-2}_$L; mkdir -p $O/p; [ $L = ja ] && export JA=1; export N=1 O EP=3h-main PG=e3
 python3 - $L > $O/list.txt <<'P'
 import json,re,sys
 for s in json.loads(re.search(r'BAP=(.*);',open(f'../3h-main/tl_{sys.argv[1]}.js').read())[1]):

@@ -1,6 +1,6 @@
 const K=await ep3('seo kim boss gran kid kmom uncle wife',{text:''}),{A,P,X}=K,S=K.S;
 const fire2={sc:'#ff9a50',hc:'#ffb090',kc:'#ffd090',bg:'#3a0a20',sun:2.6,env:.5,hemi:.6,key:.9};
-K.set('city',g=>{const c=city(g,{sky:['#2a0838','#a02040','#ff6a2a'],star:0});return c},fire2);
+K.set('city',g=>{const c=city(g,{sky:['#2a0838','#a02040','#ff6a2a'],star:0,broken:1});return c},fire2);
 const R=K.set('room',g=>{const r=myroom(g,{mode:'night'});r.b=bed(r);r.b.position.set(0,0,-.6);return r},{hc:'#c8c0ff',sun:2.6});
 const MT=meteor(K.scene,2.6);K.pre.push(()=>MT.visible=false);const mt=(p,s=1,k=1,t=0,r=0)=>{MT.visible=true;MT.position.set(...p);MT.scale.setScalar(s);MT.rk.rotation.set(t*.5+r,t*.3,0);MT.go(t,k,S.cam)};
 K.prop('watch',PR.watch);K.prop('gust',PR.gust);K.prop('slab',PR.slab);K.prop('stone',PR.stone);

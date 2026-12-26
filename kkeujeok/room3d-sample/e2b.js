@@ -1,5 +1,5 @@
 // 엄마 부엌, 송년회 무대, 커다란 손바닥
-import {THREE,G3,ib,ic,is,ink,M,put,std,basic,NC,INK,T,tex,box,boxRoom,pic,cityDraw,plant,crowd,twin,fire,hairs,omelet,smoke,dyn,sweep,soft,mx} from './e2.js';
+import {THREE,G3,ib,ic,is,ink,M,put,std,basic,NC,INK,T,tex,box,boxRoom,pic,cityDraw,plant,crowd,twin,fire,hairs,omelet,smoke,dyn,sweep,soft,mx,DR} from './e2.js';
 export * from './e2.js';
 const CO=['#ffe600','#ff4fa3','#00d5ff','#7dff5a','#ff8a1a'];
 export const pot=(to,c='#ff5a4a')=>{const g=G3(to);ic(.24,.22,.2,c,g,[0,.1,0]);ic(.21,.21,.02,'#c8782a',g,[0,.2,0]);for(const s of[-1,1])ink(new THREE.TorusGeometry(.05,.014,8,20),INK,g,[s*.26,.14,0],[0,0,0]);return g};
@@ -12,7 +12,7 @@ export function kitchen(to,o={}){const G=G3(to);boxRoom(G,{b:[-2.7,2.7,-1.6,3.2]
   G.photo=G3(G,[-1.0,1.8,-1.55]);pic(G.photo,.95,.72,[0,0,.01],[0,0,0],(g,w,h)=>{g.fillStyle='#bfe8ff';g.fillRect(0,0,w,h);g.fillStyle='#ffb45c';g.fillRect(0,h*.86,w,h);g.fillStyle='#c0703a';g.fillRect(0,0,w,h*.09);g.lineWidth=8;g.strokeStyle=INK;g.beginPath();g.moveTo(0,h*.09);g.lineTo(w,h*.09);g.stroke();egg(g,w*.42,h*.27,1.75,.35);egg(g,w*.78,h*.55,1.5,0,1)},{fr:'#ff4fa3'});
   ib(1.0,.05,.26,'#ff4fa3',G,[0,1.35,-1.45]);['#e8381a','#ffc21a','#2a9a3a','#c8782a'].forEach((c,i)=>{ic(.08,.08,.2,c,G,[-.35+i*.23,1.48,-1.45]);ic(.085,.085,.04,'#fff',G,[-.35+i*.23,1.6,-1.45])});
   const C=G.ct=G3(G,[0,0,.62]);ib(3.2,.66,.62,'#5ad0c0',C,[0,.33,0]);ib(3.3,.06,.7,'#ffffff',C,[0,.69,0]);for(let i=0;i<4;i++){ib(.68,.46,.03,'#7ee8d8',C,[-1.18+i*.79,.34,.31]);is(.03,'#ffe600',C,[-1.18+i*.79,.45,.34])}
-  G.bd=ib(.62,.04,.36,'#e8b06a',C,[-.1,.74,.05]);for(let i=0;i<6;i++)ic(.045,.045,.03,'#8ae06a',C,[-.3+i*.08,.775,.05],[Math.PI/2,0,0]);const b=burner(C);b.position.set(.95,.72,0);G.pot=pot(C);G.pot.position.set(.95,.86,0);return G}
+  G.bd=ib(.62,.04,.36,'#e8b06a',C,[-.1,.74,.05]);for(let i=0;i<6;i++)ic(.045,.045,.03,'#8ae06a',C,[-.3+i*.08,.775,.05],[Math.PI/2,0,0]);const b=burner(C);b.position.set(.95,.72,0);G.pot=pot(C);G.pot.position.set(.95,.86,0);DR.kitchen(G);return G}
 /* ---------- 송년회 무대 ---------- */
 export function hall(to){const G=G3(to);boxRoom(G,{b:[-5.2,5.2,-3,8.5],h:4.5,wall:['stripe','#6a3ad8','#7a4ae6'],low:'#ff4fa3',trim:'#ffe600',floor:['wood','#d88a5a','#c87a4a'],ceil:'#3a2090'});
   const P=G3(G,[0,0,-.9]);ib(7.6,.5,3.5,'#ff4fa3',P,[0,.25,0]);ib(7.62,.05,3.52,'#ffb45c',P,[0,.49,0]);G.bulb=[...Array(20)].map((_,i)=>put(new THREE.SphereGeometry(.06,14,10),basic({color:i%2?'#ffe600':'#ffffff'}),P,[-3.7+i*.39,.28,1.79],[0,0,0],NC));

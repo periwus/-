@@ -6,6 +6,8 @@ READ=(D/f"원고_{dict(ko='한국어',ja='일본어')[LG]}.txt").read_text(encod
 SC=[l for l in (D/'script.txt').read_text(encoding='utf8').split('\n') if l and l[0]!='#'];SHOW=[l.split('|')[1] for l in SC] if LG=='ko' else [l for l in (D/'ja.txt').read_text(encoding='utf8').split('\n') if l and l[0]!='#']
 assert len(READ)==len(SHOW)==375
 SLOWL=set([224,232,233,242,252,253,286,287,298,313,334,335,346,347,364,365]);CAP={0:.17,1:.5}
+# 귀로 확인해 고친 자리: 자막이 바뀌는 때(초), 너무 작은 말 키우기(줄: 시작, 끝, 데시벨)
+FIX=dict(ja={53:[.85],56:[1.17],61:[1.35,2.19],116:[.55,1.49]},ko={27:[1.28],50:[.42],56:[1.16],61:[1.35,2.274],127:[.7,1.9],170:[.75,1.5],206:[.69],237:[.38,1.53],302:[.42],374:[.64,1.41]})[LG];UP=dict(ja={90:(0,.68,8)},ko={})[LG]
 nm=lambda t:re.sub(r'[\s。、？！?!.,…~]','',t);sec=lambda x:(lambda a,b,c:int(a)*3600+int(b)*60+float(c))(*x.replace(',','.').split(':'));SN=lambda t:[q for q in re.findall(r'[^.?!。？！…]+[.?!。？！…]*\s*',t)]
 pcm=np.concatenate([np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar',str(SR),'-f','f32le','-'],stdout=subprocess.PIPE,check=True).stdout,np.float32) for f in sorted(A.glob(f'sam_{LG}_[0-9].*'))])
 TP=dict(ko=.95).get(LG,1)  # 말 빠르기: 1보다 작으면 천천히
@@ -62,6 +64,10 @@ for n,(rd,sh) in enumerate(zip(READ,SHOW),1):
         if p and len(mp)>1:  # 문장이 바뀌는 곳은 가까운 쉬는 자리에 맞춘다
             g=min(mp[1:],key=lambda m:abs(m[0]-s0));s0=g[0] if abs(g[0]-s0)<.45 else s0
         cap.append([round(w(s0) if p else 0,3),z.strip()]);p+=len(nm(x))
+    if n in FIX:
+        assert len(FIX[n])==len(cap)-1;cap=[cap[0]]+[[u,z[1]] for u,z in zip(FIX[n],cap[1:])]
+    if n in UP:
+        a,b,g=UP[n];i,j=int(a*SR),int(b*SR);y=y.copy();y[i:j]=np.tanh(y[i:j]*10**(g/20)/.9)*.9
     e=np.sqrt((y[:len(y)//h*h].reshape(-1,h)**2).mean(1));e=e[e>.01]
     OUT[n]=dict(d=round(d,4),cap=cap,src=[round(T,4),round(T+d,4)],lv=round(float(20*np.log10(np.sqrt((e**2).mean()))),1) if len(e) else None);buf.append(y);T+=d
 subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-',A/f'{LG}_tight.wav'],input=np.concatenate(buf).tobytes(),check=True)

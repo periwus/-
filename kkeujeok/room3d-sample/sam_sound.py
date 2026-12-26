@@ -3,7 +3,7 @@
 import json,re,subprocess,pathlib,sys,numpy as np,mido
 from scipy.signal import butter,sosfilt,sosfiltfilt,resample_poly
 import music as M
-LG=sys.argv[1];H=pathlib.Path(__file__).parent;B=H.parent/'3h-main';O=H/f'out/sam_{LG}';O.mkdir(parents=True,exist_ok=True);SR=48000;rng=np.random.default_rng(11)
+LG=sys.argv[1];H=pathlib.Path(__file__).parent;B=H.parent/'3h-main';O=H/f'out/sam{__import__("os").environ.get("VER","2")}_{LG}';O.mkdir(parents=True,exist_ok=True);SR=48000;rng=np.random.default_rng(11)
 SC=json.loads(re.search(r'BAP=(.*);',(B/f'tl_{LG}.js').read_text(encoding='utf8'))[1]);ST={s['no']:s['start'] for s in SC};END=SC[-1]['start']+SC[-1]['dur'];ENDX=END;LN={x['n']:(s['start']+x['t'],x['v']) for s in SC for x in s['lines']};EN=lambda n:ST[n+1] if n<31 else END
 T=lambda n,f=0,s=0:LN[n][0]+f*LN[n][1]+s
 W=lambda t:t;even=np.arange;N=int(ENDX*SR)

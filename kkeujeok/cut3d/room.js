@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {V,tex,sweep,soft} from './cast.js';
-const GR=(()=>{const t=new THREE.DataTexture(new Uint8Array([150,150,255,255]),4,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const GR=(()=>{const t=new THREE.DataTexture(new Uint8Array([0,0,0,0,0,255,255,255]),8,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
 export const std=(c,{roughness,metalness,envMapIntensity,flatShading,...o}={})=>new THREE.MeshToonMaterial({color:c,gradientMap:GR,...o});
 export const put=(g,m,to,p=[0,0,0],r=[0,0,0],o={})=>{const a=new THREE.Mesh(g,m);a.castShadow=o.cast!==false;a.receiveShadow=true;a.position.set(...p);a.rotation.set(...r);if(o.s)a.scale.set(...o.s);to.add(a);return a};
 export const box=(w,h,d,m,to,p,r,o={})=>put(new RoundedBoxGeometry(w,h,d,3,Math.min(o.rad??.012,w/2.01,h/2.01,d/2.01)),m,to,p,r,o);

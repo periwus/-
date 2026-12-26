@@ -21,7 +21,7 @@ export const chain=(Q,w=S.lw)=>{for(const q of Q)at(...q.a,q.A,1,()=>stroke(q.p,
 export const ik=(a,b,l1,l2,s=1)=>{let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1;const D=cl(d,Math.abs(l1-l2)+1,l1+l2-.5),A=Math.acos(cl((l1*l1+D*D-l2*l2)/(2*l1*D),-1,1)),q=Math.atan2(dy,dx)+s*A;return[a[0]+Math.cos(q)*l1,a[1]+Math.sin(q)*l1]};
 /* ---------- 손: 손목이 (0,0), 손끝이 +x ---------- */
 export const hand=(k,c,s=1)=>{g.save();g.scale(s,s);const W=S.lw/Math.sqrt(s);
-  if(k==='open'){const F=[[.42,30],[.14,35],[-.14,34],[-.42,28]].map(([a,l],i)=>seg([15,(i-1.5)*-5.4],[15+Math.cos(a)*l*.8,(i-1.5)*-5.4+Math.sin(a)*-l*.8],[[0,3.6],[.8,3.3],[1,2.2]],c,null,2.4));chain([seg([0,0],[20,0],[[0,7],[.7,11],[1,10]],c),...F,seg([6,7],[17,20],[[0,4.4],[1,3]],c,null,2.4)],W*.8)}
+  if(k==='open'){const F=[[.5,24],[.17,29],[-.15,29],[-.46,24]].map(([a,l],i)=>{const y=(i-1.5)*6.4;return seg([17,y],[17+Math.cos(a)*l*.8,y-Math.sin(a)*l*.8],[[0,4.5],[.6,4.7],[1,3.9]],c,null,2.6)});chain([seg([-1,0],[21,0],[[0,8],[.55,13.5],[1,13]],c,null,5),...F,seg([4,8],[17,23],[[0,5.2],[.6,4.9],[1,4]],c,null,2.6)],W*.8);for(const y of[-6.2,0,6.2])line([[21,y],[27.5,y*1.12]],1.6)}
   else if(k==='pinky'){chain([seg([0,0],[23,0],[[0,8],[.35,12],[1,10]],c),seg([18,-8],[43,-15],[[0,3.8],[.8,3.4],[1,2.4]],c,null,2.6)],W*.8);for(const y of[-2,4])line([[13,y],[22,y+.5]],1.6)}
   else{cel(poly([[-2,-8],[9,-13],[23,-11],[28,-2],[25,10],[11,13],[-2,8]],5),c,7,null,W);for(const y of[-5,0,5])line([[17,y],[25.5,y+.4]],1.7);line([[6,8],[13,4],[17,8]],1.7)}
   g.restore()};

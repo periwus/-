@@ -143,33 +143,35 @@ function draw(p,rr,scene){const G=p.G;if(p.off||!shown(G)){if(p.mesh)p.mesh.visi
   const hip=vp(p.B,V(0,0,0)),nk=vp(p.B,V(0,p.hulk?.8:.475,0)),ch=hip.clone().lerp(nk,.6);if(-ch.z<.16){if(p.mesh)p.mesh.visible=false;return}
   const K=FF*gs/(-ch.z)/U,X=v=>{const z=Math.max(.1,-v.z);return[(960+v.x*FF/z)/K,(540-v.y*FF/z)/K,FF*gs/z/U/K]},T=v=>X(vp(p.B,v)),tG=v=>X(vp(G,v));
   S.lw=Math.min(9,Math.max(4,1.8/K));
-  const arms=p.arms.map((a,i)=>{const s=vp(p.B,a.s),e=vp(p.B,a.e),w=vp(p.B,a.w);return{i,s:X(s),e:X(e),w:X(w),d:T(a.d),g:a.g,V:[s,w],dz:(-e.z-w.z)/2+ch.z}});
-  const legs=p.legs.map((a,i)=>{const h=vp(G,a.h),k=vp(G,a.k),q=vp(G,a.a);return{i,h:X(h),k:X(k),a:X(q),t:tG(a.t),V:[h,q],dz:-k.z+ch.z,z:-k.z}});
+  const arms=p.arms.map((a,i)=>{const s=vp(p.B,a.s),e=vp(p.B,a.e),w=vp(p.B,a.w);return{i,s:X(s),e:X(e),w:X(w),d:T(a.d),g:a.g,V:[s,w,e,vp(p.B,a.d)],dz:(-e.z-w.z)/2+ch.z}});
+  const legs=p.legs.map((a,i)=>{const h=vp(G,a.h),k=vp(G,a.k),q=vp(G,a.a);return{i,h:X(h),k:X(k),a:X(q),t:tG(a.t),V:[h,q,k,vp(G,a.t)],dz:-k.z+ch.z,z:-k.z}});
   const hp=X(hip),np=X(nk),H0=vp(p.F,V(0,0,0)),hc=X(H0),hu=X(vp(p.F,V(0,.3,0))),[th,el]=look(p.B),[hth0,hel]=look(p.F),hth=turn(hth0),f=p.f,t=f.t||0,sp=p.sp;
   const dg=vp(G,V(0,-1,0)).sub(vp(G,V(0,0,0)));p.dn=(l=>[dg.x/l,-dg.y/l])(Math.max(.2,Math.hypot(dg.x,dg.y)));if(Math.hypot(dg.x,dg.y)<.2*gs)p.dn=[0,1];
   const L=[],lay=(P,m,V2,bias,fn)=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y,r]of P){x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);y0=Math.min(y0,y-r);y1=Math.max(y1,y+r)}x0=Math.max(-MG,x0*K);y0=Math.max(-MG,y0*K);x1=Math.min(1920+MG,x1*K);y1=Math.min(1080+MG,y1*K);if(x1-x0<2||y1-y0<2)return;L.push({x0,y0,x1,y1,V2,bias,fn})};
   const hb=p.hulk?1.35:1,aL=(a,b)=>lay([[a.s[0],a.s[1],60*hb*a.s[2]],[a.e[0],a.e[1],50*hb*a.e[2]],[a.w[0],a.w[1],(p.hulk?95:62)*a.w[2]]],0,a.V,b,()=>armD(p,a,a.i)),lL=(a,b)=>lay([[a.h[0],a.h[1],46*hb*a.h[2]],[a.k[0],a.k[1],42*hb*a.k[2]],[a.a[0],a.a[1],(p.hulk?70:50)*a.a[2]]],0,a.V,b,()=>legD(p,a));
-  const farA=arms.filter(a=>a.dz>.07),nearA=arms.filter(a=>a.dz<=.07).sort((a,b)=>b.dz-a.dz),LL=[...legs].sort((a,b)=>b.z-a.z),lf=LL.filter(a=>a.dz<-.14*gs),lb=LL.filter(a=>a.dz>=-.14*gs);
-  farA.forEach(a=>aL(a,-.1));lb.forEach(a=>lL(a,.09));
+  const farA=arms.filter(a=>a.dz>.07),nearA=arms.filter(a=>a.dz<=.07).sort((a,b)=>b.dz-a.dz),LL=(f.nl?[]:[...legs]).sort((a,b)=>b.z-a.z),lf=LL.filter(a=>a.dz<-.14*gs),lb=LL.filter(a=>a.dz>=-.14*gs);
+  farA.forEach(a=>aL(a,-.1));lb.forEach(a=>lL(a,.13));
   const HK=hc[2]*HS*(p.hulk?.98:1)*(f.hs||1)*(1+(f.sq||0)*.4)/.8*(sp.egg?.9:1.12),tl=p.scarf?(f.tail||[[.1,.42,.17],[.15,.3,.235],[.13,.12,.245],[.16,-.05,.25]]).map((q,i)=>T(V(q[0]+(Math.sin(t*3.2)*.015+(f.sway||0)*.5)*i*.5,q[1],q[2]))):null;
   const bd=[[hp[0],hp[1],(p.hulk?110:58)*hp[2]],[np[0],np[1],(p.hulk?130:62)*np[2]],[hc[0],hc[1],128*HK]];if(tl)for(const q of tl)bd.push([q[0],q[1],34*q[2]]);
-  lay(bd,0,[hip,nk],.0,()=>{const dx=np[0]-hp[0],dy=np[1]-hp[1],l=Math.hypot(dx,dy),T0=p.hulk?160:95,ks=(hp[2]+np[2])/2,an=l>8?Math.atan2(dy,dx)+PI/2:Math.atan2(p.dn[1],p.dn[0])-PI/2,q=cl(l/ks/T0,.42,1.25),bk=Math.cos(th)<0,hh=[hu[0]-hc[0],hu[1]-hc[1]],hl=Math.hypot(...hh)/(hc[2]*48),ha=hl>.25?Math.atan2(hh[1],hh[0])+PI/2:an;
+  lay(bd,0,[hip,nk,H0],.0,()=>{const dx=np[0]-hp[0],dy=np[1]-hp[1],l=Math.hypot(dx,dy),T0=p.hulk?160:95,ks=(hp[2]+np[2])/2,an=l>8?Math.atan2(dy,dx)+PI/2:Math.atan2(p.dn[1],p.dn[0])-PI/2,q=cl(l/ks/T0,.42,1.25),bk=Math.cos(th)<0,hh=[hu[0]-hc[0],hu[1]-hc[1]],hl=Math.hypot(...hh)/(hc[2]*48),ha=hl>.25?Math.atan2(hh[1],hh[0])+PI/2:an;
     if(tl&&bk)tailD(tl,np[2]);const head=()=>at(hc[0],hc[1],ha,[HK,HK*(1-(f.sq||0)*.3)],()=>(sp.egg?eggHead:human)(f,sp,hth,hel,t));
     const neck=()=>{if(sp.egg)return;const m=mx(np,hc,.55),w=p.hulk?30:12;chain([seg(mx(np,hp,.06),m,[[0,w*np[2]*1.15],[1,w*np[2]]],sp.sk)])};
     const bod=()=>at(hp[0],hp[1],an,[ks,ks*q],()=>torso(sp,th,T0,t));
     if(el>.8){bod();neck();if(p.scarf)at(np[0],np[1],an,np[2],()=>scarfD());head();}else if(el<-.6){head();neck();bod();if(p.scarf)at(np[0],np[1],an,np[2],()=>scarfD())}
     else{bod();neck();head();if(p.scarf)at(np[0],np[1],an*.6+ha*.4,np[2],()=>{g.scale(p.hulk?1.15:1,1);scarfD()})}if(tl&&!bk)tailD(tl,np[2])});
-  lf.forEach(a=>lL(a,.09));nearA.forEach(a=>aL(a,.07));
+  lf.forEach(a=>lL(a,.13));nearA.forEach(a=>aL(a,.07));
   if(!L.length){if(p.mesh)p.mesh.visible=false;return}
   // 종이 한 장에 차곡차곡
   let cx=2,cy=2,rh=0,MW=0;const W0=Math.min(2048,Math.max(256,Math.max(...L.map(q=>(q.x1-q.x0)*rr))+6,Math.sqrt(L.reduce((s,q)=>s+(q.x1-q.x0)*(q.y1-q.y0),0))*rr*1.25));for(const q of L){q.w=Math.ceil((q.x1-q.x0)*rr);q.h=Math.ceil((q.y1-q.y0)*rr);if(cx+q.w+2>W0){cx=2;cy+=rh+3;rh=0}q.ax=cx;q.ay=cy;cx+=q.w+3;rh=Math.max(rh,q.h);MW=Math.max(MW,cx)}
-  const need=[Math.ceil((MW+2)/64)*64,Math.ceil((cy+rh+2)/64)*64];if(!p.cv){p.cv=document.createElement('canvas');p.cx=p.cv.getContext('2d',{willReadFrequently:true});const N=5,geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*12),3));geo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(N*8),2));const ix=[];for(let i=0;i<N;i++)ix.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3);geo.setIndex(ix);
+  const need=[Math.ceil((MW+2)/64)*64,Math.ceil((cy+rh+2)/64)*64];if(!p.cv){p.cv=document.createElement('canvas');p.cx=p.cv.getContext('2d',{willReadFrequently:true});const N=5*16,geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(5*75),3));geo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(5*50),2));const ix=[];for(let i=0;i<5;i++)for(let y=0;y<4;y++)for(let x=0;x<4;x++){const o=i*25+y*5+x;ix.push(o,o+1,o+6,o,o+6,o+5)}geo.setIndex(ix);
     p.mat=new THREE.ShaderMaterial({uniforms:{m:{value:null},t:{value:G.tint}},vertexShader:VSH,fragmentShader:FSH,transparent:true,depthWrite:true,depthTest:true,side:2,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});p.mesh=new THREE.Mesh(geo,p.mat);p.mesh.frustumCulled=false;scene.add(p.mesh)}
-  const c=p.cv;if(c.width<need[0]||c.height<need[1]||c.width*c.height>need[0]*need[1]*2.2){c.width=need[0];c.height=need[1];p.tex?.dispose();p.tex=new THREE.CanvasTexture(c);p.tex.colorSpace=THREE.SRGBColorSpace;p.tex.generateMipmaps=false;p.tex.minFilter=p.tex.magFilter=THREE.LinearFilter;p.mat.uniforms.m.value=p.tex}
+  const c=p.cv;if(!p.tex||c.width<need[0]||c.height<need[1]||c.width*c.height>need[0]*need[1]*2.2){c.width=need[0];c.height=need[1];p.tex?.dispose();p.tex=new THREE.CanvasTexture(c);p.tex.colorSpace=THREE.SRGBColorSpace;p.tex.generateMipmaps=false;p.tex.minFilter=p.tex.magFilter=THREE.LinearFilter;p.mat.uniforms.m.value=p.tex}
   const old=use(p.cx);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);const po=p.mesh.geometry.attributes.position,uv=p.mesh.geometry.attributes.uv;
   L.forEach((q,n)=>{g.save();g.beginPath();g.rect(q.ax-1,q.ay-1,q.w+2,q.h+2);g.clip();g.setTransform(K*rr,0,0,K*rr,q.ax-q.x0*rr,q.ay-q.y0*rr);q.fn();g.restore();
     // 깊이: 두 관절을 지나고 화면 가로와 나란한 면
-    const[a,b]=q.V2,ax=b.clone().sub(a),vd=a.clone().add(b).multiplyScalar(.5),vz=-vd.z;vd.normalize();const n1=vd.clone().addScaledVector(ax,-ax.dot(vd)/Math.max(1e-6,ax.lengthSq()));if(n1.lengthSq()<.12)n1.copy(vd);n1.normalize();const bs=q.bias*gs,cc=n1.dot(a)-bs*Math.abs(n1.dot(vd)),CR=[[q.x0,q.y0],[q.x1,q.y0],[q.x1,q.y1],[q.x0,q.y1]];
-    CR.forEach(([x,y],j)=>{let iz=(n1.x*(x-960)/FF-n1.y*(y-540)/FF-n1.z)/cc;iz=cl(iz,.45/vz,2.6/vz);const D=1/iz;v0.set((x-960)/FF*D,(540-y)/FF*D,-D).applyMatrix4(VW.w);po.setXYZ(n*4+j,v0.x,v0.y,v0.z);uv.setXY(n*4+j,(q.ax+(j===1||j===2?(q.x1-q.x0)*rr:0))/c.width,1-(q.ay+(j>1?(q.y1-q.y0)*rr:0))/c.height)})});
-  use(old);po.needsUpdate=uv.needsUpdate=true;p.mesh.geometry.setDrawRange(0,L.length*6);p.tex.needsUpdate=true;p.mesh.visible=true;p.mesh.renderOrder=100-Math.min(90,-ch.z)}
+    const[a,b]=q.V2,ax=b.clone().sub(a),vd=a.clone().add(b).multiplyScalar(.5),vz=-vd.z;vd.normalize();const n1=vd.clone().addScaledVector(ax,-ax.dot(vd)/Math.max(1e-6,ax.lengthSq()));if(n1.lengthSq()<.12)n1.copy(vd);n1.normalize();const bs=q.bias*gs,dn=q.V2.map(v=>-v.z),D1=Math.max(.06,Math.min(...dn)-bs-.02*gs),D2=Math.max(...dn)+.06*gs;let cc=n1.dot(a)-bs*Math.abs(n1.dot(vd));
+    // 가운데 관절(팔꿈치, 무릎)이 면보다 앞에 있으면 면을 당긴다
+    if(q.V2.length>3){const m=q.V2[2],pd=cc/(n1.dot(m)/-m.z),ex=pd-(-m.z)+bs*.6;if(ex>0&&ex<.6*gs)cc=cc*(1-ex/pd)}
+    for(let j=0;j<25;j++){const fx=(j%5)/4,fy=(j/5|0)/4,x=q.x0+(q.x1-q.x0)*fx,y=q.y0+(q.y1-q.y0)*fy,iz=(n1.x*(x-960)/FF-n1.y*(y-540)/FF-n1.z)/cc,D=iz<=0?D2:cl(1/iz,D1,D2);v0.set((x-960)/FF*D,(540-y)/FF*D,-D).applyMatrix4(VW.w);po.setXYZ(n*25+j,v0.x,v0.y,v0.z);uv.setXY(n*25+j,(q.ax+(q.x1-q.x0)*rr*fx)/c.width,1-(q.ay+(q.y1-q.y0)*rr*fy)/c.height)}});
+  use(old);po.needsUpdate=uv.needsUpdate=true;p.mesh.geometry.setDrawRange(0,L.length*96);p.tex.needsUpdate=true;p.mesh.visible=true;p.mesh.renderOrder=100-Math.min(90,-ch.z)}
 export function flush(scene,cam,rr=1,mg=8){scene.updateMatrixWorld();MG=mg;VW={inv:cam.matrixWorldInverse,pos:cam.position,w:cam.matrixWorld};FF=540/Math.tan(cam.fov*PI/360);for(const p of PUPS)draw(p,rr,scene);for(const f of FOLKS)f(cam)}

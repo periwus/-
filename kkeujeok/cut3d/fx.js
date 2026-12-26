@@ -1,6 +1,6 @@
 // 마무리 처리: 구석 그늘(AO) + 뒤 배경만 흐리게 + 색 진하게
 import * as THREE from 'three';
-export function finish(R,w=1920,h=1080){const rt=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:4,depthTexture:new THREE.DepthTexture(w,h,THREE.FloatType)}),U={c:{value:rt.texture},d:{value:rt.depthTexture},px:{value:new THREE.Vector2(1/w,1/h)},nf:{value:new THREE.Vector2(.05,60)},foc:{value:2},amt:{value:.42},pr:{value:1},dark:{value:0}};
+export function finish(R,w=1920,h=1080){const rt=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:4,depthTexture:new THREE.DepthTexture(w,h,THREE.FloatType)}),U={c:{value:rt.texture},d:{value:rt.depthTexture},px:{value:new THREE.Vector2(1/w,1/h)},nf:{value:new THREE.Vector2(.05,60)},foc:{value:2},amt:{value:.55},pr:{value:1},dark:{value:0}};
   // 배경 흐림과 구석 그늘은 원래 부드러운 그림이라 반 크기로 계산한다 (속도 때문). 또렷한 곳은 온 크기 그대로 쓴다
   const hw=w/2,hh=h/2,half=new THREE.WebGLRenderTarget(hw,hh,{type:THREE.HalfFloatType,depthBuffer:false}),quick=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:0,depthTexture:new THREE.DepthTexture(w,h,THREE.FloatType)});U.b={value:half.texture};
   const VS='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',HD=`varying vec2 v;uniform sampler2D c,d,b;uniform vec2 px,nf;uniform float foc,amt,pr,dark;

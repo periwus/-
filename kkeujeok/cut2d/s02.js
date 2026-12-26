@@ -1,0 +1,21 @@
+// 2번 밤 아홉 시 오십구 분: 한 손으로 버스 받치기
+import{g,INK,PI,S,cl,mx,io,eo,ei,back,rnd,poly,line,ell,at,cel,cam,layer,soft,bits,puff,rays,arcs,rect,set,W,shadow,scr,X,play,tm,talk,drop,flash,zoomL,spd,watch,sec,mkFan,full,lin}from'./kit.js';
+import{hero,who,lift,wristW,crowdRow}from'./act.js';import{cliff,bus,pine,nightsky}from'./sets2.js';import{snow}from'./sets.js';import{KID,MOM}from'./people.js';
+const HX=262,A=t=>.2+.012*Math.sin(t*1.7),BUS=(t,o={})=>{const a=o.a??A(t);bus(o.x??60,o.y??-402,a,1,t,{pan:1,...o})};
+const lights=t=>{const a=A(t);g.save();g.translate(60,-402);g.rotate(a);g.fillStyle='rgba(255,246,170,.3)';g.beginPath();g.moveTo(404,-86);g.lineTo(1500,-330);g.lineTo(1500,170);g.lineTo(404,-54);g.fill();g.restore()};
+const HOLD=(t,o={},f=lift)=>{shadow(HX+4,8,64);f(t,HX,4,{f:{sm:1,brow:.3},wind:.12,...o})};
+const all=(t,o={},f)=>{lights(t);HOLD(t,{...o,dy:4*Math.sin(t*1.7)},f);BUS(t,o.bus)};
+const F=[...Array(9)].map((_,i)=>mkFan(i*5+2)),folk=(t,k=.15)=>{crowdRow(F.slice(0,6),t,-880,-436,1.0,104,i=>i%2?k:k+.35,.7);cel(poly([[-1240,-404],[-1200,-448],[-1080,-466],[-940,-456],[-800,-470],[-680,-458],[-600,-440],[-560,-404]],14),'#ffffff',10);who(MOM,t,-520,-430,{hN:[-10,-196],hF:[30,-196],kN:'open',kF:'open',f:{wide:1.3,open:.5,brow:-1,up:4}});who(KID,t,-420,-430+(-14*Math.abs(Math.sin(t*8))),{hF:[86,-150],kF:'fist',hN:[-34,-150],f:{wide:1.15,open:.4+.5*talk(12,t),brow:-.6}})};
+const sn=(t,n=70)=>snow(t,n,1.2,{v:1.3});
+X(10,(v,u,t)=>{const k=eo(u);set(mx(700,40,k),mx(-1150,-330,k),mx(1.5,.92,k),mx(-.2,0,k));cliff(t);W(()=>all(t));sn(t)},{mb:2});
+X([10,.55],(v,u,t)=>{const k=io(u);set(mx(-420,300,k),mx(-560,-300,k),mx(1.5,1.7,k),mx(-.02,.05,k));cliff(t,{blur:3});W(()=>{all(t);folk(t)});sn(t)});
+X(11,(v,u,t)=>{const k=io(u);set(mx(330,300,k),mx(-210,-262,k),mx(1.75,2.3,k),mx(.1,-.04,k));cliff(t,{blur:4});W(()=>{all(t,{f:{sm:1.6,brow:.5,sq:.25}},wristW);watch(HX+32,-172,.18,sec('21:59:40')+v,{r:.1,st:135})});sn(t)},{hit:[.1,.03]});
+X(12,(v,u,t)=>{set(mx(-560,-520,u),mx(-560,-570,u),mx(2.0,2.4,io(u)),mx(.04,-.02,u));cliff(t,{blur:4});W(()=>folk(t,.5));sn(t)});
+X([12,.55],(v,u,t)=>{const k=io(u);set(mx(-240,130,k),mx(-470,-390,k),mx(1.35,1.45,k),.02);cliff(t,{blur:2});W(()=>{all(t);folk(t,.4)});sn(t)});
+X(13,(v,u,t)=>{const k=eo(u*1.3),y=u>.28&&u<.86;set(mx(330,280,k),mx(-250,-280,k),mx(1.7,2.75,k),mx(-.08,.03,k));cliff(t,{blur:6});W(()=>all(t,y?{hN:[36,-246+4*Math.sin(t*4)],eN:[-40,-190],kN:'open',f:{shut:1,open:.7+.2*Math.sin(t*3),up:6}}:{f:{sm:.2,sq:.45,brow:.1},look:16+6*Math.sin(t*2)}));sn(t,40)});
+X(14,(v,u,t)=>{set(mx(262,300,u),mx(-322,-262,io(u)),mx(4.0,3.5,u),mx(-.05,.05,u));cliff(t,{blur:9});W(()=>{all(t,{f:{m:'line',sm:-.8,brow:-.9,wide:1,ex:3,ey:2}});const q=u*u;drop(HX+70-6*u,-336+170*q,2.0);drop(HX-34,-330+20*Math.sin(t),1.2)});sn(t,30)});
+X(15,(v,u,t)=>{const k=io(v/.7);set(HX+40,mx(-300,-176,k),mx(2.6,4.4,k),mx(.06,-.03,k));cliff(t,{blur:9});W(()=>{all(t,{f:{m:'line',sm:-1,brow:-1,wide:1.1,ey:3}},wristW);watch(HX+34,-150,.36,sec('21:59:48')+Math.max(0,v-1.2),{r:.05,st:135});if(v<.55)drop(HX+50,mx(-330,-190,(v/.55)**2),2);else if(v<.95)for(let i=0;i<7;i++){const a=-PI*(i+.5)/7,q=(v-.55)/.4;drop(HX+48+Math.cos(a)*60*q,-188+Math.sin(a)*46*q+40*q*q,1.0*(1-q*.6))}})},{hit:[.55,.03]});
+X(16,(v,u,t)=>{set(HX,-260,1.2);cliff(t,{blur:14});scr(()=>{const k=eo(v*2);watch(960,530,mx(2.6,3.7,k)+.14*v,sec('21:59:50')+Math.floor(v*2)*.5+Math.min(1,(v*2%1)*4)*.5,{hot:1,r:mx(-.4,.02,k)+.02*Math.sin(t*6)})})},{o:(v,u,t)=>flash(.14*Math.max(0,Math.sin(t*6.28)),'#ff2f4a')});
+X([16,.45],(v,u,t)=>{const k=eo(v*2);set(mx(320,292,k),mx(-270,-290,k),mx(2.1,2.9,k)+.15*u,mx(.08,-.02,k)+.006*Math.sin(t*34));cliff(t,{blur:7});W(()=>all(t,{f:{wide:1.45,m:u>.45?'wave':'line',open:u>.45?.15:0,brow:-1.2,sweat:1,ex:3*Math.sin(t*9),ey:-2,up:4}}));sn(t,40)},{hit:[0,.04]});
+X(17,(v,u,t)=>{const k=io(u*1.15);set(mx(290,-60,k),mx(-280,-360,k),mx(2.3,.68,k),mx(.05,-.05,k));cliff(t,{blur:mx(4,0,k)});W(()=>{all(t,{f:{m:'wave',brow:-1.1,wide:1.2,sweat:1}});folk(t,.4)});sn(t,90)},{mb:2});
+play({pops:{11:[420,300,230],13:[430,330,210],16:[430,280,210,{f:.55}]}});

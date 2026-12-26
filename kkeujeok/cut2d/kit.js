@@ -3,7 +3,7 @@ import{g,cv,INK,PI,S,cl,mx,io,eo,ei,back,spr,rnd,poly,line,ell,at,stroke,fill,ce
 export*from'/cut2d/cut.js';export*from'/cut2d/cast.js';
 S.sh='rgb(194,184,234)';
 export const NO=+new URLSearchParams(location.search).get('s'),SC=window.BAP.find(s=>s.no===NO),JA=!!window.JAD,by=Object.fromEntries(SC.lines.map(l=>[l.n,l])),DUR=SC.dur;
-if(JA)Object.assign(JAD.D,{'약국':'薬局','빵집':'パン屋','분식':'うどん','책방':'本屋','꽃집':'花屋','만두':'肉まん','편의점':'コンビニ'});
+if(JA)Object.assign(JAD.D,{'케첩':'ケチャップ','막차 3':'最終 3','약국':'薬局','빵집':'パン屋','분식':'うどん','책방':'本屋','꽃집':'花屋','만두':'肉まん','편의점':'コンビニ'});
 export const pick=(ko,ja)=>JA?ja:ko;
 export const tm=(n,f=0,s=0)=>by[n].t+f*by[n].v+s;            // 줄 n 의 f 할 + s 초 자리 시각
 export const talk=(n,t)=>{const l=by[n],q=t-l.t;if(q<0||q>l.v)return 0;return cl(.42+.5*Math.sin(q*23)+.35*Math.sin(q*37+1),0,1)}; // 줄 n 을 말하는 입 벌림
@@ -51,7 +51,7 @@ export const play=({watch:WT,pops:PP={},over,title:TT=true,vig=.2}={})=>{SH.forE
   for(let j=0;j<n;j++){const q=Math.max(s.t,t-(n>1?(1-j/(n-1))*.017:0)),v=q-s.t;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.filter='none';g.fillStyle='#8f82d8';g.fillRect(0,0,1920,1080);let sx=0,sy=0;for(const[h,a]of HT){const e=q-h;if(e>=0&&e<.9){const k=a*430*Math.exp(-e*7);sx+=k*Math.sin(e*95);sy+=k*Math.cos(e*80)}}Object.assign(cam,{x:0,y:-260,z:1,r:0,sx,sy});g.save();s.draw(v,cl(v/s.d),q);g.restore();if(n>1){ag.globalAlpha=1/(j+1);ag.drawImage(cv,0,0)}}
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(n>1){g.drawImage(acc,0,0)}
   if(vig){const G=g.createRadialGradient(960,520,560,960,540,1200);G.addColorStop(0,'rgba(60,20,110,0)');G.addColorStop(1,`rgba(60,20,120,${vig})`);g.fillStyle=G;g.fillRect(0,0,1920,1080)}
-  s.o?.(t-s.t,cl((t-s.t)/s.d),t);for(const l of SC.lines)if(l.pop&&PP[l.n]){const[x,y,z=170,o={}]=PP[l.n];popW(l.pop,t-tm(l.n,o.f??.35,o.d||0),x,y,z,o)}
+  s.o?.(t-s.t,cl((t-s.t)/s.d),t);for(const l of SC.lines)if(l.pop&&PP[l.n]){const[x,y,z=170,o={}]=PP[l.n];popW(l.pop,t-tm(l.n,o.f??.35,o.d||0),x,y,JA&&NO!==17?z*Math.min(1,2.7/[...l.pop].length):z,o)}
   if(TT)title(t,SC.title);if(WT)hud(WT,t);over?.(t);capt(t)};
  window.SHOTS=SH.map(s=>+(s.t+s.d*(+new URLSearchParams(location.search).get('m')||.55)).toFixed(3));window.CUTS=SH.map(s=>[+s.t.toFixed(3),s.n]);
  window.ready=(async()=>{const all=SC.lines.map(l=>l.cap.map(c=>c[1]).join('')+l.pop).join('')+SC.title+'0123456789!?.…:동네팔씨름대회일등한우세트';await Promise.all(['Jua','Black Han Sans',...(JA?['Mochiy Pop One']:[])].map(f=>document.fonts.load(`400 60px "${f}"`,all)));render(0,1);return DUR})()};

@@ -36,14 +36,15 @@ export function doll(sp,o){const{T,sw,ua,fa,th,sn}=sp,t=o.t||0,br=Math.sin(t*(o.
   const leg=(f,hx,far)=>{const h=B(hx,-4),an=[f[0],f[1]-sp.ft],k=ik(h,an,th,sn,-kn);sp.leg(h,k,an,far);at(f[0],f[1]-sp.ft,f[2]||0,1,()=>sp.shoe(far))};
   const arm=(h,s,e,k,far)=>{const E=e||ik(s,h,ua,fa,o['b'+(far?'F':'N')]??1),A=Math.atan2(h[1]-E[1],h[0]-E[0]);if(k!=='none')at(...h,A+(o['w'+(far?'F':'N')]||0),1,()=>hand(k||'fist',sp.sk,sp.hs||1));sp.arm(s,E,h,far)};
   sp.back?.(B,o,bT);
+  if(o.armFirst&&o.hN)arm(o.hN,sN,o.eN,o.kN,false);
   if(o.hF)arm(o.hF,sF,o.eF,o.kF,true);
   leg(o.fF||[16,0],7,true);leg(o.fN||[-14,0],-7,false);
   if(o.farFront&&o.hF)arm(o.hF,sF,o.eF,o.kF,true);
   g.save();g.translate(...H);g.rotate(a);sp.torso(o,bT);g.restore();
   const nk=B(o.nx||4,-bT+2);g.save();g.translate(...nk);g.rotate(a*.35+(o.hr||0));sp.head(o.f||{},o,t);g.restore();
   g.save();g.translate(...nk);sp.neck?.(o,t);g.restore();
-  if(o.hN&&!o.late)arm(o.hN,sN,o.eN,o.kN,false);
-  const M=g.getTransform();o.late=o.late&&(()=>{g.save();g.setTransform(M);arm(o.hN,sN,o.eN,o.kN,false);g.restore()});g.restore();return o}
+  if(o.hN&&!o.late&&!o.armFirst)arm(o.hN,sN,o.eN,o.kN,false);
+  const M=g.getTransform();o.late=o.late&&!o.armFirst&&(()=>{g.save();g.setTransform(M);arm(o.hN,sN,o.eN,o.kN,false);g.restore()});g.restore();return o}
 /* ---------- 카메라와 층 ---------- 가까울수록 p가 크다 */
 export const cam={x:0,y:-260,z:1,r:0,sx:0,sy:0};
 export const layer=(p,f)=>{const z=1+(cam.z-1)*p;g.save();g.translate(960+cam.sx*p,540+cam.sy*p);g.rotate(cam.r);g.scale(z,z);g.translate(-cam.x*p,-cam.y*p-(1-p)*-260);f(z);g.restore()};

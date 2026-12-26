@@ -31,7 +31,7 @@ def build(lang):
             for a,b in c:
                 if m and len(m[-1][1])+len(b)<(19 if lang=='ko' else 17):m[-1][1]+=(' ' if lang=='ko' else '')+b
                 else:m.append([a,b])
-            e=d+next((v for k,v in GP.items() if x['ko'].startswith(k)),0)+.06
+            m=[[a,b.replace('じゅっぷん','十分')] for a,b in m] if lang=='ja' else m;e=d+next((v for k,v in GP.items() if x['ko'].startswith(k)),0)+.06
             y=dict(n=x['n'],who=x['who'],t=round(t,3),v=round(d,3),cap=m,pop=(x['pop'] if lang=='ko' else POP[x['pop']]) if x['pop'] else '')
             if 'act' in x:y['act']=[round(e,3),*x['act']];e+=x['act'][0]
             y['d']=round(e,3);L.append(y);t+=e

@@ -26,10 +26,13 @@ export const hand=(k,c,s=1)=>{g.save();g.scale(s,s);const W=S.lw/Math.sqrt(s);
   else{cel(poly([[-2,-8],[9,-13],[23,-11],[28,-2],[25,10],[11,13],[-2,8]],5),c,7,null,W);for(const y of[-5,0,5])line([[17,y],[25.5,y+.4]],1.7);line([[6,8],[13,4],[17,8]],1.7)}
   g.restore()};
 /* ---------- 머리 ---------- 목이 (0,0). 앞은 +x. look: 얼굴이 도는 만큼 */
-export const eye=(x,y,f,w=1)=>{if(f.shut){line([[x-4.4*w,y],[x,y+(f.shut>0?2.6:-2.6)],[x+4.4*w,y]],2.2,INK,1);return}if(f.wide){cel(ell(x,y,6.2*w*f.wide,6.6*w*f.wide),'#fff',0,null,2);g.fillStyle=INK;g.fill(ell(x+(f.ex||0),y+(f.ey||0),2.1*w,2.3*w))}else{g.fillStyle=INK;g.fill(ell(x+(f.ex||0),y+(f.ey||0),2.7*w,3.8*w*(1-(f.sq||0))))}};
+/* 눈동자: 색(S.ic)과 반짝임이 있다 */
+const lite=(h,k)=>{const n=parseInt(h.slice(1),16),f=q=>Math.round(((n>>q)&255)+(255-((n>>q)&255))*k);return`rgb(${f(16)},${f(8)},${f(0)})`};
+export const iris=(x,y,a,b)=>{const c=S.ic||'#a8622e',E=(q,w,r,h,k)=>{g.fillStyle=k;g.fill(ell(x+q*a,y+w*b,r*a,h*b))};E(0,0,1,1,S.ic2||'#33223c');g.save();g.clip(ell(x,y,a*.9,b*.92));E(0,.68,.98,.6,c);E(0,1.02,.7,.36,lite(c,.3));g.restore();E(-.32,-.38,.37,.31,'#fff');E(.42,.3,.2,.14,'#fff')};
+export const eye=(x,y,f,w=1)=>{if(f.shut){line([[x-4.4*w,y],[x,y+(f.shut>0?2.6:-2.6)],[x+4.4*w,y]],2.2,INK,1);return}const ex=f.ex||0,ey=f.ey||0,B=S.eb||1;if(f.wide){const a=6.2*w*f.wide,b=6.6*w*f.wide,m=q=>Math.sign(q)*Math.min(Math.abs(q),a*.36);cel(ell(x,y,a,b),'#fff',0,null,2);iris(x+m(ex),y+m(ey),3.7*w*Math.min(1.25,f.wide),4.5*w*Math.min(1.25,f.wide))}else{const a=3.8*w*B,b=5.5*w*B,q=f.sq||0;if(q>.05){g.save();g.beginPath();g.rect(x+ex-a*1.5,y+ey-b+b*q*1.25,a*3,b*3);g.clip();iris(x+ex,y+ey,a,b);g.restore();line([[x+ex-a*1.15,y+ey-b+b*q*1.25],[x+ex+a*1.15,y+ey-b+b*q*1.25]],2.8,INK)}else iris(x+ex,y+ey,a,b)}};
 export const mouth=(x,y,f,w=1)=>{const o=f.open||0;if(o>.06){g.fillStyle='#6a2438';const p=poly([[x-7*w,y-1.5],[x+7*w,y-1.5],[x+5*w,y+3+13*o*w],[x-5*w,y+3+13*o*w]],4);g.fill(p);stroke(p,2.2)}else if(f.m==='wave')line([[x-8*w,y],[x-4*w,y-3],[x,y+2.5],[x+4*w,y-3],[x+8*w,y+1]],2.3);else if(f.m==='grit'){const p=poly([[x-9*w,y-4],[x+9*w,y-5],[x+8*w,y+5],[x-8*w,y+5]],2);cel(p,'#fff',0,null,2.2);line([[x-8*w,y],[x+8*w,y]],1.5);for(const q of[-4,0,4])line([[x+q*w,y-4],[x+q*w,y+5]],1.3)}else line([[x-6*w,y+(f.sm||0)*-2],[x,y+(f.sm||0)*3],[x+6*w,y+(f.sm||0)*-2]],2.3,INK,1)};
 /* ---------- 인형: 옆 얼굴 반쯤 (오른쪽을 본다, dir=-1이면 뒤집음) ---------- */
-export function doll(sp,o){const{T,sw,ua,fa,th,sn}=sp,t=o.t||0,br=Math.sin(t*(o.bf||3.2)+(sp.ph||0))*(o.br??1);
+export function doll(sp,o){S.dolls?.push([o.x,o.y+(o.hy||0)*0,(o.s||1)*(sp.T/100)**.5]);const{T,sw,ua,fa,th,sn}=sp,t=o.t||0,br=Math.sin(t*(o.bf||3.2)+(sp.ph||0))*(o.br??1);
   g.save();g.translate(o.x,o.y);if(o.rot){g.translate(0,-(o.pv??150));g.rotate(o.rot);g.translate(0,o.pv??150)}g.scale((o.dir||1)*(o.s||1)*(o.sx||1),(o.s||1)*(o.sy||1));
   const H=[o.hx||0,-(th+sn)*.97-sp.ft+(o.hy||0)],a=o.lean||0,ca=Math.cos(a),sa=Math.sin(a),B=(x,y)=>[H[0]+x*ca-y*sa,H[1]+x*sa+y*ca],bT=T+br*1.6;
   const sN=B(-sw*.46,-bT+sp.sd),sF=B(sw*.52,-bT+sp.sd+2),kn=o.kn||1;

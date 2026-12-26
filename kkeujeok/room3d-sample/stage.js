@@ -12,14 +12,14 @@ export const remap=KEY?mono(KEY):t=>t,endAt=e=>KEY?KEY[KEY.length-1][0]:e;
 export async function stage(text){const out=document.getElementById('c'),o2=out.getContext('2d'),R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.setSize(1920,1080,false);R.shadowMap.enabled=true;R.shadowMap.autoUpdate=false;R.shadowMap.type=THREE.PCFSoftShadowMap;
   await Promise.all(['400 60px Jua','700 60px Gaegu','400 60px "Black Han Sans"'].map(f=>document.fonts.load(f,text)));
   const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,16/9,.05,90),fx=finish(R);fx.U.nf.value.set(.05,90);scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
-  const S={scene,cam,R,o2,fx,frz:0};let foc=2;
+  const S=window.__S={scene,cam,R,o2,fx,frz:0};let foc=2;
   const setCam=c=>{foc=c.foc||Math.hypot(c.p[0]-c.q[0],c.p[1]-c.q[1],c.p[2]-c.q[2]);cam.position.set(...c.p);cam.up.set(...(c.up||[0,1,0]));cam.fov=c.f;cam.lookAt(...c.q);cam.rotateZ(c.r||0);cam.updateProjectionMatrix();cam.updateMatrixWorld();inkT.value=.0044*Math.tan(c.f*Math.PI/360)/Math.tan(.4)};
   S.proj=p=>{const v=V(...p).project(cam);return[(v.x*.5+.5)*1920,(-v.y*.5+.5)*1080]};
   S.run=({shots,hits,world,overlay})=>{
     const camAt=t=>{let i=shots.length-1;while(i&&t<shots[i].a-1e-6)i--;const c=shots[i].cam(t-shots[i].a,t);c.p=[...c.p];c.r=c.r||0;c.p[0]+=Math.sin(t*2.3)*.005;c.p[1]+=Math.cos(t*2.9)*.005;for(const[h,a]of hits){const v=t-h;if(v>=0&&v<.5){const e=a*Math.exp(-v*9);c.p[1]+=Math.cos(v*80)*e;c.p[0]+=Math.sin(v*93)*e*.7;c.r+=Math.sin(v*70)*e*.5}}c.i=i;return c};
     const gl=document.createElement('canvas');gl.width=240;gl.height=135;const gx=gl.getContext('2d');
     window.render=r=>{const t=remap(r),a=camAt(t);setCam(a);world(t,a.i);R.shadowMap.needsUpdate=true;const t0=Math.max(shots[a.i].a,remap(Math.max(0,r-.012))),b=camAt(t0);setCam(b);const m=V(...a.q).project(cam),mv=(Math.hypot(m.x*960,m.y*540)+Math.abs(a.f-b.f)*14+Math.hypot(a.p[0]-b.p[0],a.p[1]-b.p[1],a.p[2]-b.p[2])*420/Math.max(1,foc*.6)),n=mv<26?1:Math.round(cl(mv/8,4,12));
-      for(let j=0;j<n;j++){setCam(n>1?camAt(lerp(t0,t,j/(n-1))):a);fx.draw(scene,cam,foc,S.frz);o2.globalAlpha=1/(j+1);o2.drawImage(R.domElement,0,0)}o2.globalAlpha=1;
+      for(let j=0;j<n;j++){setCam(n>1?camAt(lerp(t0,t,j/(n-1))):a);fx.draw(scene,cam,foc,S.frz,n>1);o2.globalAlpha=1/(j+1);o2.drawImage(R.domElement,0,0)}o2.globalAlpha=1;
       gx.filter='brightness(.62) contrast(2.6) blur(5px)';gx.drawImage(out,0,0,240,135);gx.filter='none';o2.globalCompositeOperation='screen';o2.globalAlpha=.2;o2.imageSmoothingQuality='high';o2.drawImage(gl,0,0,1920,1080);o2.globalCompositeOperation='source-over';o2.globalAlpha=1;setCam(a);ctx=o2;boil=Math.floor(t*7)%4;sid=0;overlay(t)}};
   return S}
 // 입체 한글 낱자

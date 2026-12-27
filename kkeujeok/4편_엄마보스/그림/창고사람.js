@@ -1,0 +1,6 @@
+// 창고 안 사내들: 앞치마, 위생모, 감자와 숟가락
+import{A,PR,prop,at3,headAt,mx}from'./틀.js';import{spoon,hat3}from'./소품.js';import{potato}from'./창고.js';import{suits}from'./시장사람.js';
+export const crew=()=>{const gang=suits(17);for(let i=0;i<9;i++){prop('sp'+i,g=>spoon(g));prop('po'+i,g=>potato(g,1.25))}for(let i=0;i<17;i++)prop('hat'+i,g=>hat3(g));
+const hats=()=>{for(let i=0;i<17;i++){const g=gang.g(i);if(!g.visible)continue;const f=headAt(g);PR['hat'+i]([f.x,f.y+.5,f.z-.02],g.rotation.y,1.12)}};
+const ring=(t,s='flat',x={},o={})=>{gang((i)=>{const r=i<8?0:1,n=r?9:8,k=(r?i-8:i),a=mx(-1.25,1.25,k/(n-1)),R=r?3.7:2.5,p=[Math.sin(a)*R*1.12,-1.0-Math.cos(a)*R*.95],w=Math.sin(t*9+i*1.3),sit=!r;if(o.off?.(i))return{off:1};return{p,ry:-a*.8,s,x:{sp:{tap:'#ffffff'},...(sit?{rise:-.36,fL:[-.16,.08,.4],fR:[.16,.08,.4]}:{}),hL:[-.12,.26,.38],hR:[.12,.3+.05*w,.42],gL:'fist',gR:'fist',pitch:.12,...(typeof x==='function'?x(i):x)}}});for(let i=0;i<17;i++){const g=gang.g(i);if(!g.visible)continue;const f=headAt(g);PR['hat'+i]([f.x,f.y+.5,f.z-.02],g.rotation.y,1.12);if(i<9&&!o.bare){const h=at3(g,'R'),l=at3(g,'L');PR['sp'+i]([h.x,h.y+.05,h.z+.07],[.5,0,.6],1.1);PR['po'+i]([l.x,l.y+.09,l.z+.08],i,1)}}};
+return{gang,ring,hats}};

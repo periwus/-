@@ -9,7 +9,7 @@ E={'__file__':str(D/'x'),'__name__':'x'};exec((D/'음성지시문_추가.py').re
 SLOWL={61,125,138,139,140,158,159,160,161,163,168,169,170,182,183,184,250,262,264,265,275,281,282,283,286,287,288,289,290};CAP={0:.17,1:.5}
 # 귀로 확인해 고친 자리: 자막이 바뀌는 때(초), 너무 작은 말 키우기(줄: 시작, 끝, 데시벨)
 FIX=dict(ja={},ko={})[LG];UP=dict(ja={},ko={})[LG]
-nm=lambda t:re.sub(r'[\s。、？！?!.,…~]','',t);sec=lambda x:(lambda a,b,c:int(a)*3600+int(b)*60+float(c))(*x.replace(',','.').split(':'));SN=lambda t:[q for q in re.findall(r'[^.?!。？！…]+[.?!。？！…]*\s*',t)]
+nm=lambda t:re.sub(r'[\s「」。、？！?!.,…~]','',t);sec=lambda x:(lambda a,b,c:int(a)*3600+int(b)*60+float(c))(*x.replace(',','.').split(':'));SN=lambda t:[q for q in re.findall(r'[^.?!。？！…]+[.?!。？！…]*\s*',t)]
 dec=lambda P:np.concatenate([np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar',str(SR),'-f','f32le','-'],stdout=subprocess.PIPE,check=True).stdout,np.float32) for f in sorted(A.glob(f'{P}_{LG}_[0-9].*'))])
 PC=[dec('boss'),dec('boss2')];pcm=np.concatenate(PC);OFF=[0,len(PC[0])/SR]
 TP=dict().get(LG,1)  # 말 빠르기: 1보다 작으면 천천히

@@ -34,7 +34,10 @@ if got!=want:
         if m[i] is None: p=m[i-1] if i else S[0];m[i]=(want[i],p[2],p[2])
     S=m
 FB=[]
+FIX={'ja':{404.88:405.28,453.63:453.58}}.get(LG,{})  # 자막 시각이 틀렸거나 말이 붙어 귀로(받아쓰기로) 정한 자리
 def quiet(t):
+    for u,v in FIX.items():
+        if abs(u-t)<.02: return v
     c=round(t*200);ok=lambda i:i-3<0 or i+3>len(LOUD) or not LOUD[i-3:i+3].any()
     r=next((i/200 for d in range(80) for i in(c-d,c+d) if ok(i)),None)
     if r is not None and (abs(r-t)<=.13 or LOUD[min(c,round(r*200)):max(c,round(r*200))].mean()<.6): return r

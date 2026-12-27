@@ -1,0 +1,28 @@
+// 그림 시험: 3편 그림체 인물 + 새 손 + 입체 시장 골목
+import * as THREE from 'three';import{RoomEnvironment}from'three/addons/environments/RoomEnvironment.js';import{finish}from'/cut3d/fx.js';import{flush}from'/cut3d/pup.js';
+import{C}from'../배경시험/입체부품.js';import{market}from'./시장.js';import{HERO,MOM,SUIT,leek}from'./인물.js';
+const W=1920,H=1080,out=document.getElementById('c'),x2=out.getContext('2d'),gl=document.createElement('canvas'),R=new THREE.WebGLRenderer({canvas:gl,antialias:false,preserveDrawingBuffer:true});R.setSize(W,H,false);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,W/H,.08,90),fx=finish(R,W,H);fx.U.amt.value=.7;sc.background=C('#58c1f5');sc.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.26;sc.fog=new THREE.Fog('#cfe0ff',18,80);
+const sun=new THREE.DirectionalLight('#ffeed0',2.45);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-11,right:11,top:12,bottom:-12,near:.5,far:40});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;sun.shadow.radius=3;sc.add(sun,sun.target,new THREE.HemisphereLight('#d6d4ff','#a98af0',1.15));
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),sg=(t,a,b)=>cl((t-a)/(b-a)),io=k=>k*k*(3-2*k),eo=k=>1-(1-k)**3,back=k=>1+2.7*(k-1)**3+1.7*(k-1)**2,mx=(a,b,k)=>Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*k):a+(b-a)*k;
+const PI=Math.PI;market(sc);const mom=MOM(sc),hero=HERO(sc),suits=[];mom.scale.setScalar(1.2);hero.scale.setScalar(1.06);
+for(let i=0;i<7;i++)for(const s of[-1,1]){const q=SUIT(sc,i*2+(s>0?1:0)+(i>2?1:0));q.position.set(s*1.82,0,-3.0-i*1.25);q.rotation.y=-s*(PI/2-.2);q.scale.setScalar(1.32);suits.push({q,z:q.position.z,s,i})}
+const setC=(p,q,f,r=0)=>{cam.position.set(...p);cam.up.set(0,1,0);cam.fov=f;cam.lookAt(...q);cam.rotateZ(r);cam.updateProjectionMatrix();cam.updateMatrixWorld()};
+const walk=(st,k=1)=>{const f=a=>[.31*Math.sin(a)*k,.055+.15*Math.max(0,Math.cos(a))*k];const[a,b]=f(st),[c,d]=f(st+PI);return{fL:[-.12,b,a],fR:[.12,d,c],rise:-.02-.03*Math.abs(Math.sin(st))*k,twist:.13*Math.sin(st)*k,roll:.05*Math.sin(st)*k,yaw:-.1*Math.sin(st)*k,sway:.12*Math.sin(st)*k}};
+const lines=(t,k,cy=520)=>{x2.save();x2.fillStyle='rgba(255,255,255,.86)';const z=Math.floor(t*18);for(let i=0;i<46;i++){const r=Math.sin(i*91.7+z*13.1)*.5+.5,a=i/46*6.283+r*.09,q=(600+r*330)/Math.max(.35,k),w=.006+.016*((i*7+z)%5)/5;x2.beginPath();x2.moveTo(960+Math.cos(a)*q*1.25,cy+Math.sin(a)*q*.8);x2.lineTo(960+Math.cos(a-w)*1500,cy+Math.sin(a-w)*1500);x2.lineTo(960+Math.cos(a+w)*1500,cy+Math.sin(a+w)*1500);x2.fill()}x2.restore()};
+const A1=3.4,B1=6.3,DUR=10;
+window.render=t=>{
+ const w=cl(t/3.3),mz=-10.5+(w*.55+eo(w)*.45)*8.3,go=1-io(sg(t,3.0,3.45)),st=t*7.6,up=io(sg(t,4.0,4.4)),sw=sg(t,4.55,4.78),hit=sw>0?back(sw):0;
+ mom.position.set(0,0,mz);mom.pose({...walk(st,go),t,mouth:'smirk',open:.55,brow:.55,browH:.2,look:[.1,0],gL:'fist',gR:'grip',hL:[-.27,.12,.2],aL:.31,dL:[.7,-.2,.7],hR:mx(mx([.36,.36,.24],[.42,.72,.05],up),[.36,.3,.42],hit),dR:mx(mx([.92,-.3,.3],[.8,.5,-.2],up),[.7,-.35,.7],hit),itR:leek(t,.5*Math.sin(st)*go-(sw>0?.9*Math.exp(-(t-4.6)*4)*Math.cos((t-4.6)*16):.4*up)),yaw:-.1*Math.sin(st)*go+.25*up*(1-hit),lean:.02+.1*hit*Math.exp(-(t-4.7)*2)});
+ suits.forEach(({q,z,s,i})=>{const t0=.9+Math.max(0,(z+10.6)/8)*2.2+(s>0?.06:0),k=sg(t,t0,t0+.3),b=k<=0?0:back(k);q.pose({t,lean:b*1.22,pitch:b*.3,mouth:b>.4?'seal':'flat',brow:.5,gL:'rest',gR:'rest',hL:[-.25,.395-.42*Math.cos(b*1.22),.05+.42*Math.sin(b*1.22)],hR:[.25,.395-.42*Math.cos(b*1.22),.05+.42*Math.sin(b*1.22)],dL:[0,-Math.cos(b*1.22),.1+Math.sin(b*1.22)],dR:[0,-Math.cos(b*1.22),.1+Math.sin(b*1.22)],fL:[-.13,.055,0],fR:[.13,.055,0]})});
+ // 주인공: 뒷모습에서 휙 돌아보고, 두 손을 활짝, 볼을 감싼다
+ hero.visible=t>B1-.05;const h=t-B1,tn=io(sg(h,1.0,1.38)),aft=h-1.38,sq=aft>0?Math.exp(-aft*5)*Math.cos(aft*20)*.22:-.12*Math.sin(cl((h-.8)/.3)*PI),ck=io(sg(h,2.35,2.7)),sh=aft>0?Math.sin(t*46)*.008*Math.exp(-aft*.5):0;
+ hero.position.set(.55+sh,0,1.25);hero.rotation.y=PI*.96*(1-tn)-.12*tn;
+ const L=s=>mx(mx([s*.3,.05+.02*Math.sin(t*5+s),.12],[s*.47,.64+.02*Math.sin(t*30+s),.22],aft>-.15?back(cl((aft+.15)/.3)):0),[s*.4,.4+.008*Math.sin(t*30),.24],ck),D=s=>mx(mx([s*.1,-1,.2],[s*.28,1,.1],aft>-.1?1:0),[-s*.12,1,.05],ck);
+ hero.pose({t,...(aft>0?{sc:1,ps:.62+.05*Math.sin(t*9),mouth:'scream',brow:-.8,browH:1.1,sweat:1}:{mouth:'flat',open:1}),sq,yaw:tn*(1-tn)*-1.6,roll:.05*tn,lean:-.1*tn,twist:tn*(1-tn)*1.2,sway:tn*(1-tn)*-3+.05*Math.sin(t*4),gL:aft>-.12?'open':'rest',gR:aft>-.12?'open':'rest',hL:L(-1),hR:L(1),dL:D(-1),dR:D(1),fL:[-.13,.055,0],fR:[.13,.055,0],tail:[[.1,.42,.17],[.15+.3*tn*(1-tn),.3,.235],[.13+.9*tn*(1-tn),.12+.4*tn*(1-tn),.245],[.16+1.4*tn*(1-tn),-.05+.8*tn*(1-tn),.25]]});
+ let c,f;if(t<A1){const k=io(cl(t/A1));c=[mx([-1.35,.5,-.3],[.55,.72,.75],k),mx([.1,1.5,-7],[0,1.25,mz],k**.6),mx(50,46,k),mx(.12,-.05,k)];f=c[0][2]-mz}
+ else if(t<B1){const k=io(sg(t,A1,B1-.1)),a=.25-k*1.5,r=2.9-.62*k;c=[[Math.sin(a)*r,.72+k*1.35,mz+Math.cos(a)*r],[0,1.25,mz],48,-.05+k*.15];f=r}
+ else{const k=io(sg(h,0,1.0)),q=eo(sg(h,1.28,1.8));c=[[1.5-.55*k-q*.42-h*.02,1.6-.1*k-q*.2,4.7-k*.6-q*.5],[.25+.12*k+q*.08,1.3,-.6+q*1.2],42,.05-q*.12];f=mx(5,2.7,q)}
+ const e=t>4.7&&t<5.3?Math.exp(-(t-4.7)*9)*.045:aft>0?.05*Math.exp(-aft*9):0;setC([c[0][0]+Math.sin(t*90)*e,c[0][1]+Math.cos(t*80)*e,c[0][2]],c[1],c[2],c[3]);sun.target.position.set(0,0,c[0][2]-6);sun.position.set(6,12.5,c[0][2]+5);
+ flush(sc,cam,1);fx.draw(sc,cam,f,0,false);x2.drawImage(gl,0,0);if(aft>0&&aft<.75)lines(t,1.1-aft*.6,480);if(t>4.68&&t<4.95)lines(t,.9)};
+window.DUR=DUR;render(0);window.ready=1;

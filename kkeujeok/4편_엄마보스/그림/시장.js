@@ -30,5 +30,6 @@ const shop=(sx,z,k)=>{const g=G(sc,[sx*3.35,0,z],[0,sx>0?-PI/2:PI/2,0]),[w,a]=PA
 for(let i=0;i<7;i++){shop(-1,2.6-i*3.78,i);shop(1,2.6-i*3.78,i+3)}
 put(B(6,4.2,2,.1),mat('#f0b878',{r:.9}),sc,[-3.8,2.1,-27]);put(B(6,6,2,.1),mat('#dd8478',{r:.9}),sc,[4,3,-28]);put(B(14,3,2,.1),mat('#7cc49a',{r:.9}),sc,[0,1.5,-33]);
 /* 전구 줄 */
-{const L=[];for(let j=0;j<7;j++){const z=3.1-j*3.78,P=[];for(let i=0;i<=12;i++){const u=i/6-1;P.push([u*2.75,3.5-.55*(1-u*u),z+Math.sin(j)*.2*u])}tube(P,.013,mat('#35283f'),sc,{n:36,m:7}).castShadow=false;for(let i=1;i<12;i+=2){L.push([P[i][0],P[i][1]-.13,P[i][2],[.085,.1,.085]]);put(Cy(.03,.036,.07,14),mat('#35283f',{r:.4}),sc,[P[i][0],P[i][1]-.03,P[i][2]]).castShadow=false}}const q=inst(S1,mat('#ffd35a',{e:1.5,r:.2,k:1}),L);q.castShadow=false}
+const LG=G(sc);{const L=[];for(let j=0;j<7;j++){const z=3.1-j*3.78,P=[];for(let i=0;i<=12;i++){const u=i/6-1;P.push([u*2.75,3.5-.55*(1-u*u),z+Math.sin(j)*.2*u])}tube(P,.013,mat('#35283f'),LG,{n:36,m:7}).castShadow=false;for(let i=1;i<12;i+=2){L.push([P[i][0],P[i][1]-.13,P[i][2],[.085,.1,.085]]);put(Cy(.03,.036,.07,14),mat('#35283f',{r:.4}),LG,[P[i][0],P[i][1]-.03,P[i][2]]).castShadow=false}}const q=inst(S1,mat('#ffd35a',{e:1.5,r:.2,k:1}),L,LG);q.castShadow=false}
+return{bulbs:LG}
 }

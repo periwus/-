@@ -1,0 +1,557 @@
+1 Şu anda bir göktaşını tutuyorsun.
+2 Evet. Tek elinle.
+3 Bütün şehir sana bakıyor.
+4 Sorun şu ki, bu güç sadece üç saatlik.
+5 Kalan süre: bir saniye.
+6 Dur, dur! Bir saniye daha!
+7 Ding.
+8 AAAAA!
+9 Evet. Rüyaydı. Buraya kadarı.
+10 Peki ya gerçeği?
+11 Şu anda bir otobüs tutuyorsun.
+12 Evet. Otobüs. Tek elinle.
+13 Anne! Abinin koluna bak!
+14 Ağır değil mi?
+15 Hiç de değil.
+16 O zaman neden terliyorsun?
+17 Bunun yüzünden. Kol saatin.
+18 On iki saniye sonra saat on olacak
+19 ve sen sıradan birine dönüşeceksin.
+20 Otobüs ise aynı otobüs.
+21 Hadi, üç hafta öncesine gidelim.
+22 İşten eve yeni döndün.
+23 Elinde soğumuş bir balık çöreği.
+24 Duvar saati tam yediyi gösteriyor.
+25 Kapıyı açıyorsun ve... ha?
+26 Kapı kolu elinde kaldı.
+27 Kapı yerinde duruyor.
+28 Of, bu ev yok mu...
+29 Çalışan bir şey yok.
+30 Hafifçe ittin. Gerçekten hafifçe.
+31 Kapı salonu geçip balkona kadar uçtu.
+32 Bunu depozitodan keserler mi?
+33 Buzdolabını açtın.
+34 Dolap da seninle geldi.
+35 Kaşığı aldın, burguya döndü.
+36 Sandalyeye oturdun, kendini yerde buldun.
+37 Yani, bir toparlayalım.
+38 Ben şimdi... aşırı güçlü müyüm?
+39 Buzdolabı bir elinde.
+40 Çamaşır makinesi öbüründe.
+41 Vay canına.
+42 Dünyanın en güçlü insanı oldun.
+43 Peki bu ketçap paketi neden açılmıyor?
+44 Hani "buradan yırtınız" yazıyordu!
+45 Meğer bunun güçle ilgisi yokmuş.
+46 Böyle durumda ne yapılır? Denenir.
+47 Önce koşu. Bir, iki...
+48 Üç demeden yan mahalledesin.
+49 Çörekçi amca paketlerken sen çoktan yemiştin.
+50 Sırada yüksek atlama.
+51 Azıcık zıplayacağım.
+52 Ay hep bu kadar büyük müydü?
+53 Mahalle oyuncak gibi.
+54 Şurası bizim ev. Şurası tavukçu.
+55 Ve, şey...
+56 Nasıl ineceğini hiç düşünmedin.
+57 AAAAAAA!
+58 Güm. Neyse ki acımıyor.
+59 Ama bil bakalım neredesin.
+60 İş yerinde.
+61 İşten çıktın, yine işe geldin.
+62 Eve dönüp temizlik yaptın.
+63 Kanepe tek elinde.
+64 Aa, böyle altı da siliniyor.
+65 O da ne? Para buldum.
+66 Derken duvar saati onu vurdu.
+67 Birdenbire
+68 kanepe, kanepe kadar ağır oldu.
+69 Hı? Yo, yo. Yooo!
+70 Evet. Altında kaldın.
+71 Dünyanın en güçlü insanı.
+72 Neyse ki yarım saat önce tavuk söylemiştin.
+73 Şey, pardon?
+74 Ödemeyi... ayağınızla mı yapacaksınız?
+75 Seni kurye çıkardı.
+76 Tavuktan daha iyi geldi.
+77 Birkaç gün deneyince anladın.
+78 Akşam yedide geliyor, gece onda gidiyor.
+79 Günde tam üç saat.
+80 Bir saniye bile fazla değil.
+81 Kullanmayıp biriktirsen? Birikmiyor.
+82 Ertesi güne de devretmiyor.
+83 O yüzden bir kol saati aldın.
+84 Ucuzundan.
+85 Bundan sonra ekranın köşesinde hep bu saat olacak.
+86 Kuralları da öğrendin.
+87 İlk ne yaptın dersin? Gece atıştırması.
+88 Hazır eriştene sıcak su, üç dakika.
+89 O sırada bir yere gidip gelelim mi?
+90 Hop.
+91 Aydasın.
+92 Nefes mi? Tutuyorsun.
+93 Nasıl mı yiyorsun? Hızlı.
+94 Hüüüp.
+95 Dünya'ya bakarak yemek bir başka.
+96 Pardon. Buraya nasıl geldiniz?
+97 Cevap veremiyorsun.
+98 Nefesini tutuyorsun ya.
+99 Bir lokma alabilir miyim?
+100 Verdin.
+101 Ama kaskını çıkaramadı.
+102 Yemeğini bitirip saatine baktın.
+103 Dokuzu kırk geçiyor.
+104 İnmek için yirmi dakika yeter, değil mi?
+105 Yetmedi.
+106 Düştüğün yer bir ada.
+107 Son vapur kalkmış.
+108 On dakika sonra gücün de gidecek.
+109 O yüzden parmağınla... fışş.
+110 İşte kestirme yol.
+111 Köpekbalığı da gördün.
+112 O senden çok korktu.
+113 Pardon! Bir geçeyim!
+114 Hemen geçiyorum!
+115 Ayağın karaya değdiği an, donk.
+116 Saat on.
+117 Ayakkabından ahtapot çıktı.
+118 Ertesi gün haberlere çıktı.
+119 Denizin dibinde insan ayak izleri.
+120 Ertesi akşam.
+121 Merdivende bir piyano sıkışmış.
+122 Evladım. Şunu yukarı taşısan olmaz mı?
+123 Yakalanmamak için rol yaptın.
+124 Ihh. Of, çok ağır.
+125 Ama tek elinleydi.
+126 Eyvah. Teyze gördü.
+127 Hepsini gördü.
+128 Hah. Oraya değil, pencerenin önüne.
+129 Şaşırmadınız mı?
+130 Gelmişken dolabı da. Gardırobu da.
+131 Şu taş dibeği de.
+132 Tam on iki eşya taşıdın.
+133 Teyze sana bir mandalina verip dedi ki:
+134 Demek akşam sensin, evladım.
+135 Efendim?
+136 Yemek yedin mi, diyorum.
+137 Yanlış duydun herhâlde?
+138 O günden sonra hep yediyi bekledin.
+139 Üç saniye. İki.
+140 Bir.
+141 Mesai başlıyor.
+142 Çukura batan kamyon. Hop, kalktı.
+143 Ağaca takılan top. Zıp.
+144 Yolu kapatan dev tabela. Tık.
+145 Açılmayan reçel kapağı. Pop.
+146 En çok iş reçeldendi.
+147 Peki parktaki kaydırak neden her seferinde başka yerde?
+148 Tuhaf bir şey daha var.
+149 Gece boyunca şu kadar kar yağdı.
+150 Sabah küreyecektin.
+151 Sabah bir baktın, hepsi temizlenmiş.
+152 Bütün mahalle. Tertemiz.
+153 Kim bu kadar çalışkan?
+154 dedin ve geçip gittin.
+155 Derken bir gece.
+156 Dokuz elli sekiz.
+157 Yan evin duvarından bir gölge atlıyor.
+158 Dur orada, hırsız!
+159 Tek elinle kaldırdın. Baş aşağı.
+160 Pardon! Bir dakika!
+161 Burası benim evim!
+162 Bütün hırsızlar öyle der.
+163 Karım kapıyı açmıyor.
+164 Ah.
+165 Ve tam da o an saat on.
+166 İkiniz birden yığıldınız.
+167 Beliniz iyi mi?
+168 Hayır. Ya sizinki?
+169 O gece ikiniz markette hazır erişte yediniz.
+170 Karısına da bir tane aldın.
+171 Ertesi sabah, iş yeri.
+172 Dokuz buçuk.
+173 Sabahları sen sadece uykulu birisin.
+174 Seoyeon! Sunumun harika geçmiş.
+175 Çak bir beşlik!
+176 Olmaz!
+177 Aa. O kadar mı istemiyorsun?
+178 Yok, ondan değil.
+179 Ben sabahları biraz tehlikeliyim.
+180 Herhalde sabah insanı değil.
+181 Ama Seoyeon'un elinde sadece kupanın kulpu var.
+182 Kupa ise yerde.
+183 Öğleden sonra ikide müdür bir tuhaf.
+184 Gözleri faltaşı gibi, kımıldamıyor.
+185 Tam üç saat.
+186 Müdürüm, bu bugünkü onuncu kaleminiz.
+187 Şimdiki kalemler de pek çürük.
+188 Herkes yorgun galiba.
+189 Öyle sandın.
+190 O haftanın cuması.
+191 Seoyeon'la sinemadasın.
+192 Akşam sekizde.
+193 Evet. Tam da sekizde.
+194 Patlamış mısırı tuttun, toz oldu.
+195 İçeceğine hiç dokunmadın.
+196 Ve korkunç sahne.
+197 Seoyeon'un eli sana doğru geliyor.
+198 Tutmak istiyorsun. Ama şimdi tutarsan...
+199 O yüzden koltuğun kolunu tuttun. Sıkıca.
+200 Koptu.
+201 O elindeki ne?
+202 Bu mu? Promosyon.
+203 Seoyeon uzun uzun baktı.
+204 Koltuğun koluna. Sonra da eline.
+205 Bu bakış ne demek? Aklında tut.
+206 Sıcak bir şeyler içelim mi?
+207 Saat daha dokuz elli.
+208 İstiyorsun. Hem de çok.
+209 Ama on dakika sonra güç gidince bacakların da gidecek.
+210 Direk gibi devrileceksin.
+211 Özür dilerim.
+212 Ocağı açık unutmuşum!
+213 Oysa senin ocağın elektrikli.
+214 Gece iki.
+215 Uyku tutmadı, markete gittin.
+216 Hoş geldiniz. Haaah.
+217 Kasiyer esneyerek içecek taşıyor.
+218 Bir kasa. İki kasa.
+219 On kasa. Tek eliyle.
+220 Vay.
+221 Artık markete hep sporcu mu alıyorlar?
+222 Ha? Şey. Evet. Gece nöbeti ya.
+223 Gece nöbetiyle ne ilgisi var?
+224 dedin ve erişteni aldın.
+225 Ertesi gün.
+226 Mahalle panosu karıştı.
+227 "Her akşam çıkan sarı atkılı hayalet."
+228 O sensin.
+229 Eyvah. Yakalandın mı yoksa?
+230 Arkadaşlar. Aslında o... benim.
+231 Ne? Nasıl? Neden siz?
+232 Kahramanlar bunu söylemez.
+233 Demin söylediniz ya.
+234 O zaman şunu açıver.
+235 Bir kavanoz. İki kavanoz.
+236 Kuyruk pazarın sonuna kadar.
+237 Kim Bey o gün yüz kavanozu çıplak elle açtı.
+238 Gerçekten.
+239 Düşününce, asıl o daha müthiş.
+240 Yanında bir ilan daha vardı.
+241 Mahalle bilek güreşi.
+242 Birinciye dana eti seti.
+243 Saat akşam sekizde.
+244 Resmen "gel de al" diyorlar.
+245 Hazır, başla!
+246 İlk rakip: kasap.
+247 Serçe parmağınla yendin.
+248 İkincisi.
+249 Halter kaldıran spor hocası.
+250 Onu da esneyerek yendin.
+251 Üçüncüsü: Kim Bey.
+252 Elleriniz şişmiş, niye geldiniz?
+253 Dana eti bu!
+254 Yarı finalde rakibin: Kaptan Dünya.
+255 Evet. Televizyondaki.
+256 Bu rüzgâr nereden diyordun.
+257 Vantilatörünü kendi getirmiş.
+258 Yavaş ol, küçük dostum.
+259 Ben dünyayı yüz kere kurtardım.
+260 Ben de reçel açtım.
+261 Kazandın.
+262 Öbür elinle çörek yerken.
+263 Şey. Aslında ben oyuncuyum.
+264 Ama sen gerçeksin, değil mi?
+265 Dünyaya benim yerime bakar mısın?
+266 Olmaz.
+267 Onda yatmam lazım.
+268 Ve final. Dokuz elli yedi.
+269 Rakibin...
+270 üçüncü kattaki teyze.
+271 Onu nasıl yenersin ki?
+272 Daha doğrusu, incitmeden nasıl yenilirsin?
+273 Dur hele bir dakika.
+274 Bağcığımı bağlayayım.
+275 Lastik ayakkabının bağcığı mı olur?
+276 Bir yudum da su içeyim.
+277 Bakalım, gözlüğümü de sileyim.
+278 Dokuz elli dokuz.
+279 Teyze elini tuttu.
+280 Hadi başlayalım. Saat onu geçti, değil mi?
+281 GÜM.
+282 Kaybettin. Düpedüz güçle.
+283 82 yaşındaki teyzeye.
+284 Yok, bir dakika.
+285 Teyze saat onu nereden biliyor?
+286 Sormaya koştun ama teyze çoktan gitmiş.
+287 Et de yok.
+288 Ertesi gece.
+289 Kafan karışıktı, yüksek bir yere çıktın.
+290 On ikinci katın çatısı.
+291 Bir zıplaman yetiyor.
+292 Yıldızlara bakarken uyuyakaldın.
+293 Gözünü açtın, on kırk.
+294 Çatı kapısı kilitli.
+295 Telefonun evde.
+296 Kapı kolunu çektin.
+297 Bugün kopmuyor.
+298 Hey! Kimse yok mu?
+299 Eksi on derece. Eyvah.
+300 Gerçekten eyvah.
+301 O sırada biri arkadan omzuna dokundu. Tık tık.
+302 Tekrar söyleyeyim. Kapı kilitli
+303 ve burası on ikinci kat.
+304 Döndüğün an havalandın ve...
+305 evinin önündesin.
+306 Kimse yok.
+307 Karda sadece beyaz bir eldiven teki.
+308 Saat onu geçmiş ama hâlâ gücü olan biri.
+309 Senden başkası da var.
+310 O günden sonra herkesin eline baktın.
+311 İlk şüpheli: Kim Bey.
+312 Beyaz eldiven takmış.
+313 Gizlice peşine düştün.
+314 Çık ortaya, güvercin!
+315 Sihirbazlık çalışıyormuş.
+316 Güvercini toplantı odasında hâlâ yakalayamadılar.
+317 Sırada müdür var.
+318 Gece dokuzda beyaz eldivenle bir yere gidiyor.
+319 Karanlık bir sokak. Eski bir kapı.
+320 İçeriden sızan ışık.
+321 Lütfen. Lütfen. Bu sefer lütfen.
+322 Kapmaca makinesi.
+323 Eli kaymasın diye eldiven bile takmış.
+324 Yarın kızımın doğum günü.
+325 Tavşan hep düşüyor.
+326 Makineyi sallasan bir saniyelik iş.
+327 Ama öyle olmaz ki.
+328 Müdürüm. Biraz sola.
+329 Birazcık daha.
+330 Otuz yedinci denemede çıktı.
+331 Hiç güç kullanmadan.
+332 Demek müdür de değil.
+333 Peki kim bu?
+334 Birkaç gün sonra, iş çıkışı.
+335 Seoyeon durdu.
+336 Bir şey soracağım.
+337 Neden hep saat ondan önce kayboluyorsun?
+338 Söylesen mi? Söylesen inanır mı?
+339 Bence
+340 bir sırrın olması sorun değil.
+341 Benim de var.
+342 Ama kaçıp gitmen biraz kırıyor.
+343 Bugün gitmeyeceğim.
+344 Saat on olsa bile.
+345 Söz verdin.
+346 Ve o gün, tam da bugündü.
+347 Dokuz kırk. Son otobüs.
+348 Hoş geldiniz.
+349 Yollar kaygan, sıkı tutunun.
+350 Aa? Teyze de burada.
+351 Kucağında bir kasa mandalina.
+352 Müdür tavşana sarılmış uyuyor.
+353 Kim Bey'in şapkasından gu gu sesi geliyor.
+354 Abi. Saatin neden parlıyor?
+355 Bu mu? Ucuz da ondan.
+356 Dışarısı bembeyaz. Yanında Seoyeon.
+357 Sıcacık ve uykulu.
+358 İlk defa
+359 saat ondan korkmadın.
+360 Dokuz elli üç.
+361 Yokuşta otobüs yana kaymaya başladı.
+362 Sıkı tutunun!
+363 Mandalinalar uçtu. Güvercin de uçtu.
+364 Güm.
+365 Bariyeri kırdı, ön tekerlekler boşlukta.
+366 Kimse konuşamıyor.
+367 Otobüs nefes alır gibi sallanıyor.
+368 Kimse kımıldamasın!
+369 Ben haber veriyorum!
+370 Ekip yirmi dakikaya gelir.
+371 Otobüs yirmi saniye bile dayanmaz.
+372 Saatine baktın.
+373 Dokuz elli dört.
+374 Daha altı dakikan var.
+375 Ama şimdi çıkarsan herkes görecek.
+376 Seoyeon da.
+377 Üç haftadır saklıyorsun.
+378 Seoyeon.
+379 Ben kaçmıyorum.
+380 Ve pencereden atladın.
+381 Tuttun.
+382 Otobüs durdu.
+383 İçeridekilerin dili de tutuldu.
+384 Arka kapıdan çıkın! Teker teker!
+385 Yavaşça!
+386 Çocuk indi.
+387 Annesi indi.
+388 Güvercin! Önce güvercin!
+389 Ya müdür? Hâlâ uyuyor.
+390 Müdürüm! Bugün pazartesi!
+391 Ha! Raporum!
+392 Tamam mı? Hayır.
+393 Teyze geri biniyor.
+394 Mandalinalarım!
+395 Teyze! Mandalinayı ben alırım!
+396 Bunlar Jeju mandalinası!
+397 Dokuz elli sekiz.
+398 Teyze indi.
+399 Mandalinalar da. Hiç eksiksiz.
+400 Şimdi gerçekten tamam.
+401 Daha değil! Şoför bey!
+402 Emniyet kemeri açılmıyor!
+403 Seoyeon! İçeri girme!
+404 Durdurmaya vakit kalmadı.
+405 En çok korumak istediğin kişi en tehlikeli yere gidiyor.
+406 Evet. İşte baştaki sahne burası.
+407 Saat dokuz elli dokuz, kırk sekiz saniye.
+408 Beyefendi, bırakın ve uzaklaşın.
+409 Bana bir şey olmaz.
+410 Saat on olunca tutamam!
+411 Çabuk!
+412 Saat on mu?
+413 Şoför saatine baktı.
+414 Ve gülümsedi.
+415 İyi de, şimdi neden gülüyor?
+416 Beş.
+417 Dört.
+418 Üç.
+419 İki.
+420 Bir.
+421 Saat on.
+422 Kollarındaki güç bir anda çekildi.
+423 Otobüs eğiliyor.
+424 Ama elini bırakamıyorsun.
+425 Gücün kalmadığı hâlde.
+426 Hayır. Hayır, hayır!
+427 O sırada arkandan bir ses geldi.
+428 Ha gayret!
+429 Kim Bey bu.
+430 Otobüsün arkasına asılmış.
+431 Pantolonu yırtılmış olsa da.
+432 Bir kişi daha burada!
+433 Çocuğun annesi de asıldı.
+434 Kasap dükkânından koşup geldi.
+435 Yan komşu da.
+436 Karısıyla birlikte.
+437 Kaptan Dünya da geldi.
+438 Bu sefer vantilatörsüz.
+439 Dünyayı olmasa da otobüsü kurtarırım!
+440 Çekil bakayım. Ben de ağırım.
+441 Otobüs durdu.
+442 Kimsenin süper gücü yok.
+443 Hepsi sadece ağır insanlar.
+444 Bir, iki, üç! Açıldı!
+445 Şoför kapının önünde durdu.
+446 Ve tuhaf bir şey söyledi.
+447 Artık hepiniz bırakabilirsiniz.
+448 Ne? Bırakırsak düşer!
+449 Şoför kara bastı
+450 ve cebinden bir eldiven çıkardı.
+451 Teki kalmış, beyaz bir eldiven.
+452 Sonra otobüsü hop diye kaldırdı.
+453 Otobüs yola geri döndü.
+454 Park bile etti. Dümdüz.
+455 O zaman çatıdaki... o geceki...
+456 Uyumayın öyle, beyefendi.
+457 Kışın çatıda.
+458 Son seferden dönerken on ikinci kattan horlama sesi geldi.
+459 Peki ya emniyet kemeri?
+460 Koparıverseydiniz ya!
+461 O kadar uğraşıyordunuz ki
+462 söyleyemedim.
+463 Benimki ondan bire kadar.
+464 Onda yok olmuyormuş.
+465 Devrediliyormuş.
+466 Bir sonraki kişiye.
+467 İhbar aldık.
+468 Ama otobüs sapasağlam?
+469 Bunu kim yukarı çekti?
+470 Hep birlikte!
+471 Yalan da sayılmaz.
+472 Peki birden sonra?
+473 Marketteki kasiyer.
+474 "Gece nöbeti ya" demişti.
+475 Sabah dörtten yediye kadar?
+476 Ben, kim olacak? Kırk yıldır.
+477 Karda ayak izleri. "Demek akşam sensin."
+478 Her şeyi söylemiş, bir sen anlamamışsın.
+479 Peki bilek güreşi?
+480 Saat onda sizin de gücünüz yok ki!
+481 Onu düpedüz ben kazandım.
+482 Öğlen birden dörde kadar müdür.
+483 O güçle ne yaptınız, müdürüm?
+484 Uykuma direndim.
+485 Üç saat boyunca.
+486 Peki dörtten yediye kadar?
+487 Senden hemen önceki kişi...
+488 Ben! Ben parktan sorumluyum!
+489 Demek kaydırak senin işindi.
+490 Her akşam yedide aldığın o güç,
+491 anaokulu çocuğundan kalmaymış.
+492 Peki neden biz?
+493 Kim bilir.
+494 Belki o saatte biri çağırınca dışarı çıkan insanlar olduğumuz içindir.
+495 Sen uyurken bile
+496 birileri otobüs sürüyor, kasa taşıyor, kar kürüyormuş.
+497 Dur. Sabah boş kaldı.
+498 Yediden ona kadar.
+499 "Ben sabahları biraz tehlikeliyim."
+500 Yok artık.
+501 Evet. Ben sabah nöbetindeyim.
+502 Ne zamandır biliyorsun?
+503 Koltuk kolunu kopardığından beri.
+504 O sabah otobüste ben de bir tane koparmıştım.
+505 Promosyon demiştin hani.
+506 Yani akşamları sen tehlikelisin.
+507 Sabahları Seoyeon.
+508 Ama şu an
+509 saat onu yirmi geçiyor.
+510 Ah.
+511 İlk defa el ele tutuştunuz.
+512 Hiçbir şey kırılmadı.
+513 Bazı şeyler ancak gücün yokken oluyormuş.
+514 Sonra ne mi oldu?
+515 Akşam yedi.
+516 Hâlâ meşgulsün.
+517 Çoğunlukla reçelle.
+518 Saat onda şoförle beşlik çakıyorsun.
+519 Nöbet değişimi.
+520 Güç devrediliyor, sen eve gidiyorsun.
+521 Artık kaçmıyorsun.
+522 Sabah da el ele tutuşamıyorsunuz, akşam da.
+523 O yüzden öğlen birlikte yiyorsunuz.
+524 Siz ikiniz. İkiye kadar dönün.
+525 Uykuyla tek başıma baş edemiyorum.
+526 Çıt. On birinci kalem.
+527 Ve geçen hafta bir gece
+528 gökyüzü aniden aydınlandı.
+529 Göktaşı. Bu sefer rüya değil.
+530 Hop. Tuttun. Ağır.
+531 Bu gerçekten ağır.
+532 Kalan süre: bir saniye.
+533 Tanıdık geldi mi?
+534 Donk.
+535 Ama düşmüyor.
+536 Nöbet değişimi.
+537 Beyefendi. Nereye gidiyoruz?
+538 Uzaya. Tek yön.
+539 Rüyada yalnız olduğun için korkmuştun.
+540 Artık bir saniye kalsa da sorun değil.
+541 Çünkü sıradaki biri var.
+542 Bu gürültüde uyunmuyor ki.
+543 Bir çakıl taşı için ne bu telaş?
+544 Ha, sahi. Saydın mı?
+545 Bir gün yirmi dört saat.
+546 Üçer saatten sekiz kişi eder.
+547 Akşam, gece, şafak, sabah, öğle.
+548 Hepsini buldun ama sadece yedi kişi.
+549 Sabahın onu. Orasını ben de bilmem.
+550 Kırk yıldır arıyorum.
+551 Acaba
+552 bir gün öğleden önce bir şişe kapağı sana fazla kolay açıldı mı?
+553 Ya da bir kapı kolu durduk yere gevşedi mi?
+554 Bunu şu an nereden izliyorsun?
+555 Elinde, değil mi?
+556 Aman. Yavaş. Nazikçe tut.
+557 Çatlayacak.

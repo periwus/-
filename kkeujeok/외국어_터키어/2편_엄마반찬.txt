@@ -1,0 +1,245 @@
+1 Şu anda müdürünün başının üstündesin.
+2 Hamsi kadar küçülmüş hâlde.
+3 Hı? Başım niye kaşınıyor?
+4 Kaşımayın. Lütfen kaşımayın!
+5 Anne.
+6 Bu yemeklere ne koydun Allah aşkına?
+7 Her şey dün gece başladı.
+8 Bir kargo geldi.
+9 Of, of. Ne var bunun içinde?
+10 Deminden beri kendi kendine oynuyor.
+11 Yok canım, daha neler.
+12 İçinden yedi kap yemek çıktı.
+13 Bir de not.
+14 Her seferinde sadece bir çeşit ye.
+15 Sakın karıştırma.
+16 Ne diyor bu? Açlıktan ölüyorum.
+17 Önce bir lokma kimçi. İşte bu tat!
+18 Acı. Haaah.
+19 Ha? Ağzından ateş çıktı.
+20 Oha. Bu ne ya?
+21 Yoksa öbürleri de mi?
+22 Hemen denemek lazım.
+23 Soya filizi.
+24 Saçların uzadıkça uzadı, kumandayı getirdi.
+25 Bıldırcın yumurtası.
+26 Her yumurtada bir tane daha sen.
+27 Lotus kökü mü?
+28 Deliğinden beş saniye sonrası görünüyor.
+29 Beş saniye sonra ayak parmağını eşiğe çarpacaksın.
+30 Ah. Bilsen de kaçamıyorsun.
+31 Hamsi yiyince minicik oluyorsun.
+32 Omlet rulosu ise seni usul usul havalandırıyor.
+33 Peki ya ıspanak?
+34 Bildiğin ıspanak.
+35 Bir lokma, tam on dakika.
+36 Karnın guruldayınca da bitiyor.
+37 Market yemeği olmaz.
+38 Paket servis de olmaz. Sadece anne yemeği.
+39 Ve sakın karıştırma.
+40 Neden mi?
+41 Söylemedi.
+42 Zaten hiç söylemez.
+43 Ertesi sabah.
+44 Alarmı duymadın. Geç kaldın.
+45 Ofisin kapısında müdür dikiliyor.
+46 Sen de hamsiyi çıkardın.
+47 Küçülüp gizlice geçersin, olur biter.
+48 Dâhice, değil mi?
+49 Müdürün ayakkabısından kaç, sandalyeye tırman, masayı aş.
+50 Ama tam o anda müdür hapşırdı.
+51 Ha... ha... hapşu!
+52 Gözünü açtın, buradasın.
+53 Müdürün tam tepesinde.
+54 Müdürüm. Saçınızda bir şey var.
+55 Göz göze geldiniz.
+56 Ha. Kepekmiş.
+57 Seni kurtardı mı?
+58 Yoksa gerçekten kepek mi sandı?
+59 Öğleden sonra iş dağ gibi.
+60 Bıldırcın yumurtası zamanı.
+61 Ben, ben, ben, ben ve ben.
+62 Beş kişi beş dakikada bitirir.
+63 İşi kim mi yapıyor?
+64 Hiç kimse.
+65 Çünkü hepsi sensin.
+66 Sonunda taş kâğıt makas oynadınız, hepiniz hep taş yaptınız.
+67 Yüz el oynasanız berabere.
+68 Çünkü hepsi sensin.
+69 Kahvesine taş kâğıt makas. Var mısın?
+70 Heh. Cebinden lotus kökünü çıkardın.
+71 Beş saniye sonra Kim Bey kâğıt yapacak.
+72 Kazandın. On elin onunu da.
+73 Hepsini nereden biliyorsun?
+74 Yoksa o lotus kökü...
+75 Ama delikten tuhaf bir şey görünüyor.
+76 Beş saniye sonra müdür arkanda duruyor.
+77 Ne çok kahve varmış.
+78 On kahvenin onunu da müdür içti.
+79 O gece gözüne uyku girmemiş.
+80 Bana da bir lokma. Tek bir lokma.
+81 Kim Bey kimçiyi yedi.
+82 Eyvah. Şimdi ateş çıkacak.
+83 Haaah. Çok lezzetli.
+84 Hiçbir şey olmadı.
+85 Demek kendi annenin yemeği olması gerekiyor.
+86 Bir de bizim müdür var.
+87 Her öğlen yalnız başına yiyor.
+88 Ne yediğini sorsan kapağı hemen kapatıyor.
+89 Sen bilmesen de olur.
+90 Neyse, iyi işlerde kullanırsın.
+91 Ağaca takılan balon.
+92 Bir lokma soya filizi yeter.
+93 Sönmüş patates közü. Bir lokma kimçi.
+94 Haaah.
+95 Mazgala düşen yüzük. Bir lokma hamsi.
+96 Hemen dönerim.
+97 Duvardan inemeyen kediye de omlet rulosuyla uçtun.
+98 İnmiyor. Orayı seviyormuş.
+99 Hafta sonu.
+100 Seoyeon yürüyüşe çıkalım dedi.
+101 Evet. Bu bir randevu.
+102 Hazırlığın tamam.
+103 Cebinde iki omlet rulosu.
+104 Şey, Seoyeon.
+105 Elimi tutar mısın?
+106 Efendim? A, aaa?
+107 Çatıları geçtiniz, ağaçları geçtiniz.
+108 Mahalle ayaklarınızın altında.
+109 Ne güzel.
+110 Peki bunu nasıl yapıyorsun?
+111 Annemin omlet rulosu.
+112 Efendim?
+113 Şimdi. Şimdi söyle.
+114 Aslında ben, en başından beri...
+115 Gurrrrrrl.
+116 Ah. On dakika dolmuş.
+117 Neyse ki aşağıda yapraklar vardı.
+118 Hem de bir sürü.
+119 Pfft.
+120 Acıktıysan önce yemek yeseydin.
+121 Ama bazı günler
+122 sefer tasında sadece ıspanak vardı.
+123 O akşam yokuşta el arabası iten bir nineye rastladın.
+124 Ateş çıkmıyor, uçamıyorsun.
+125 Bildiğin sıradan sensin.
+126 Yine de ittin. Ihh. Bir adım. Ihh.
+127 Bir adım daha.
+128 Ah evladım. Sağ ol.
+129 Bugün en çok sana teşekkür ederim.
+130 Ne tuhaf.
+131 Uçtuğun günden daha mutluydun.
+132 Keyifle yerken bir de baktın... ha!
+133 Yemek neredeyse bitmiş.
+134 Anne, başka yemek yok mu?
+135 Hemen bitirdin mi? Ispanak ne oldu?
+136 Ispanak duruyor. Hem de çok.
+137 O zaman kendin yap.
+138 Yumurtayı çırp, göz kararı tuz at.
+139 Göz kararı ne kadar?
+140 Göz kararı işte. Kapatıyorum.
+141 Göz kararı attın, sardın, pişirdin.
+142 İşte. Kömür.
+143 Yine de yedin.
+144 Sen havalanmadın, gözyaşların havalandı.
+145 Annen bunu otuz yıl yapmış.
+146 Birkaç gün sonra iş yerine bir ilan asıldı.
+147 Yıl sonu yetenek yarışması.
+148 Birincilik ödülü: bir hafta izin.
+149 Bir hafta demek
+150 annene gidebilirsin demek.
+151 Yeni yemekler de alabilirsin.
+152 Bu kader.
+153 Kalan yemeklerden sadece birer lokma var.
+154 Hangisini yesen birinci olursun?
+155 O sırada annen mutfakta.
+156 Ispanak çok mu dedi?
+157 Demek gerisini hep yemiş.
+158 Birer lokma kalınca kesin karıştırır.
+159 Babası da öyleydi.
+160 Önlüğünü bile çıkarmadan çorba yapmaya başladı.
+161 Evet, ilk sıra. Başlasın!
+162 Kim Bey burnuyla flüt çalıyor.
+163 Hem de iki tane birden.
+164 Seoyeon tabak çeviriyor.
+165 On iki tane. Gülümseyerek.
+166 Herkes nasıl bu kadar iyi?
+167 Müdür köşede sefer tasına sarılmış, öylece duruyor.
+168 Ve sıra son yarışmacıda!
+169 Ateş mi? Çoğalmak mı?
+170 Yoksa uçmak mı?
+171 Aman, ne olursa olsun. Hepsini yedin.
+172 Sakın karıştırma.
+173 Ah.
+174 Önce karnın biraz ısındı.
+175 Sonra beş kişi oldun.
+176 Beşi de hamsi kadar küçüldü.
+177 Beşi de havalandı, hepsinin ağzından ateş çıkıyor.
+178 Saçlarınız birbirine dolandı.
+179 Vay. Bu da gösterinin parçası mı?
+180 Hayır! İmdat!
+181 Lotus köküyle beş saniye sonrası görünüyor.
+182 Beş saniye sonra hepiniz
+183 tavandaki vantilatöre gireceksiniz.
+184 Beş.
+185 Dört.
+186 Üç.
+187 Yeter!
+188 Sefer tasından sarı bir ışık saçıldı.
+189 Soslu patates.
+190 Kalan son taneyi müdür bir lokmada yuttu.
+191 Ve büyüdü.
+192 Patates gibi, yumru yumru, koskocaman.
+193 Başı tavana değen müdür avucunu şöyle açtı.
+194 Pof.
+195 Yok artık. Onunki de anne yemeğiymiş.
+196 İyi misin? Yani... iyi misiniz?
+197 Müdürüm.
+198 O sonuncusu değil miydi?
+199 Evet. Sonuncusuydu.
+200 Annemin elleri artık titriyor, bıçak tutamıyor.
+201 O yüzden günde bir tane yemiş.
+202 Üç yıldır dondurup saklamış.
+203 Demek kapağı hep bu yüzden kapatıyormuş.
+204 Elinden alırlar diye değil,
+205 kıyamadığından.
+206 Onu neden benim için harcadınız?
+207 Sen de bir annenin kıymetlisi değil misin?
+208 Ah, ben sana karıştırma demedim mi!
+209 Annen. Bir elinde kepçe,
+210 bir elinde termos.
+211 Anne? Nereden bildin de geldin?
+212 Ispanak çok deyince anladım.
+213 Gerisini silip süpürmüş dedim.
+214 Hadi. Çorba. Birer kaşık.
+215 Hüüüp. Aa, içim rahatladı.
+216 Yine tek kişi oldun.
+217 Boyun da eskisi gibi.
+218 Müdür de yavaşça eski hâline döndü.
+219 Anne.
+220 Peki ıspanağın gücü ne?
+221 Ne gücü?
+222 Sağlıklı ol diye koydum işte.
+223 Ah. Meğer en güçlüsü oymuş.
+224 Sonuçları açıklıyorum. Birinci, Seoyeon!
+225 Evet. On iki tabak geçilmez.
+226 Ama Seoyeon ödülü müdüre verdi.
+227 Annenizi görmeye gidin.
+228 Müdür gözlüksüz ama gözlüğünü siliyormuş gibi yaptı.
+229 Annen bir gece kaldı, dolabı tıka basa doldurup gitti.
+230 Aa? Bir tane fazla var.
+231 Sekiz kap.
+232 Bunu müdürüne ver. Soslu patates.
+233 Pazartesi.
+234 Müdür kapağı kapatmıyor.
+235 Hımm. Annemin tadı değil.
+236 Ama güzelmiş.
+237 Ve müdür biraz büyüdü.
+238 Ha?
+239 Hani kendi annenin olması gerekiyordu?
+240 Ah.
+241 Demek annene göre müdür de bir evlat.
+242 Sen annenin yemeklerinden en çok hangisini özlüyorsun?
+243 Bir dakika.
+244 Annen giderken sokak kedisine de omlet rulosu vermiş.
+245 Eyvah. Hey, in aşağı!

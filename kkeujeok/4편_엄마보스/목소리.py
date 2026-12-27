@@ -5,19 +5,23 @@ D=pathlib.Path(__file__).parent;LG=sys.argv[1];A=pathlib.Path(sys.argv[2]) if le
 src=(D/'음성지시문.py').read_text(encoding='utf8');_A=A;exec(src[:src.index('used=')]);T0=A;A=_A
 KO=[t[1] for t in T0];READ=KO if LG=='ko' else ja;SHOW=KO if LG=='ko' else [t[2] for t in T0]
 assert len(READ)==len(SHOW)==185
-SLOWL={61,125,138,139,140,158,159,160,161,163,168,169,170,182,183,184};CAP={0:.17,1:.5}
+E={'__file__':str(D/'x'),'__name__':'x'};exec((D/'음성지시문_추가.py').read_text(encoding='utf8'),E);READ=READ+(E['ko'] if LG=='ko' else E['ja']);SHOW=SHOW+[t[1 if LG=='ko' else 2] for t in E['A']]
+SLOWL={61,125,138,139,140,158,159,160,161,163,168,169,170,182,183,184,250,262,264,265,275,281,282,283,286,287,288,289,290};CAP={0:.17,1:.5}
 # 귀로 확인해 고친 자리: 자막이 바뀌는 때(초), 너무 작은 말 키우기(줄: 시작, 끝, 데시벨)
 FIX=dict(ja={},ko={})[LG];UP=dict(ja={},ko={})[LG]
 nm=lambda t:re.sub(r'[\s。、？！?!.,…~]','',t);sec=lambda x:(lambda a,b,c:int(a)*3600+int(b)*60+float(c))(*x.replace(',','.').split(':'));SN=lambda t:[q for q in re.findall(r'[^.?!。？！…]+[.?!。？！…]*\s*',t)]
-pcm=np.concatenate([np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar',str(SR),'-f','f32le','-'],stdout=subprocess.PIPE,check=True).stdout,np.float32) for f in sorted(A.glob(f'boss_{LG}_[0-9].*'))])
+dec=lambda P:np.concatenate([np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar',str(SR),'-f','f32le','-'],stdout=subprocess.PIPE,check=True).stdout,np.float32) for f in sorted(A.glob(f'{P}_{LG}_[0-9].*'))])
+PC=[dec('boss'),dec('boss2')];pcm=np.concatenate(PC);OFF=[0,len(PC[0])/SR]
 TP=dict().get(LG,1)  # 말 빠르기: 1보다 작으면 천천히
 if TP!=1: pcm=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-af',f'atempo={TP}','-f','f32le','-'],input=pcm.tobytes(),stdout=subprocess.PIPE,check=True).stdout,np.float32)
 db=20*np.log10(np.sqrt((pcm[:len(pcm)//h*h].reshape(-1,h)**2).mean(1))+1e-7);LOUD=db>-46
-S=[];last=0
-for a,b,t in re.findall(r'(\S+) --> (\S+)[^\n]*\n(.*?)(?=\n\s*\n|\Z)',(A/f'boss_{LG}.srt').read_text(encoding='utf-8-sig').replace('\r',''),re.S):
-    a,b,t=sec(a)/TP,sec(b)/TP,nm(t);last=max(last,b);S+=[(c,a+(b-a)*i/len(t),a+(b-a)*(i+1)/len(t)) for i,c in enumerate(t)]
-print('소리',round(len(pcm)/SR,2),'초, 자막 끝',round(last,2),'초')
-if abs(len(pcm)/SR-last)>2: sys.exit('소리와 자막의 길이가 다릅니다. 다시 확인이 필요합니다.')
+S=[]
+for P,pc,o in zip(('boss','boss2'),PC,OFF):
+    last=0
+    for a,b,t in re.findall(r'(\S+) --> (\S+)[^\n]*\n(.*?)(?=\n\s*\n|\Z)',(A/f'{P}_{LG}.srt').read_text(encoding='utf-8-sig').replace('\r',''),re.S):
+        a,b,t=sec(a),sec(b),nm(t);last=max(last,b);a,b=(a+o)/TP,(b+o)/TP;S+=[(c,a+(b-a)*i/len(t),a+(b-a)*(i+1)/len(t)) for i,c in enumerate(t)]
+    print(P,'소리',round(len(pc)/SR,2),'초, 자막 끝',round(last,2),'초')
+    if abs(len(pc)/SR-last)>2: sys.exit('소리와 자막의 길이가 다릅니다. 다시 확인이 필요합니다.')
 got=''.join(c for c,_,_ in S);want=nm(''.join(READ))
 if got!=want:
     import difflib

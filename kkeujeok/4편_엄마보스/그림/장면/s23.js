@@ -1,7 +1,7 @@
 // 23. 하얗고 둥근 것
 import{THREE,sc,cam,X,play,CM,O,F,KF,A,PR,JA,pick,actor,prop,set,at3,headAt,mx,io,eo,ei,sg,cl,rnd,back,PI,st,pop,walk,ab,zoomL,spd,flash,S2D,x2,HERO,MOM,G}from'../틀.js';import{card,put,B,Cy,S1,mat,ball,tube,inst,steam,dust}from'../소품.js';import{home}from'../버스집.js';import{shadowMom}from'../시장사람.js';
 let H;const MO={s:['#ffe8c4',2.1,[6,8,7]],h:['#fff4e4','#b8a0e8',1.25],e:.3,bg:'#ffe2b8',fg:['#ffe2c8',30,90]},DKL={s:['#8a9cff',1.1,[2,2.2,7]],h:['#5a58b8','#2a1c5a',.9],e:.1,lamp:9,lp:[-.1,.9,2.0]};
-set('집',g=>{H=home(g);H.go=()=>{H.table.visible=true};return H},'room',MO);actor('hero',HERO(sc),1.06);actor('mom',MOM(sc),1.2);let S0;prop('stm',g=>S0=steam(g,14));const DU=prop('du2',g=>dust(g,12));shadowMom();
+set('집',g=>{H=home(g,{h:7});H.go=()=>{H.table.visible=true};return H},'room',MO);actor('hero',HERO(sc),1.06);actor('mom',MOM(sc),1.2);let S0;prop('stm',g=>S0=steam(g,14));const DU=prop('du2',g=>dust(g,12));shadowMom();
 // 국그릇, 무, 파
 const bowl0=(g,full=1)=>{put(new THREE.LatheGeometry([[0,0],[.14,0],[.15,.03],[.3,.13],[.37,.27],[.355,.27],[.28,.14],[.13,.05],[0,.05]].map(p=>new THREE.Vector2(...p)),50),mat('#ff7a6a',{r:.3,k:.7}),g);put(new THREE.TorusGeometry(.362,.014,10,60),mat('#ffd23f',{r:.3,k:.6}),g,[0,.27,0],[PI/2,0,0]);if(!full)return g;g.s=put(new THREE.CircleGeometry(.335,60),mat(pick('#ffe6ae','#e0a868'),{r:.12,k:1}),g,[0,.222,0],[-PI/2,0,0]);for(let i=0;i<16;i++){const a=i*2.4,r=.1+.2*rnd(i);put(new THREE.TorusGeometry(.017,.008,8,16),mat(i%2?'#5cb04a':'#8ad06a'),g,[Math.cos(a)*r,.228,Math.sin(a)*r],[PI/2,0,0])}return g};
 prop('bw',g=>bowl0(g));prop('bw2',g=>bowl0(g));prop('bw0',g=>bowl0(g,0));

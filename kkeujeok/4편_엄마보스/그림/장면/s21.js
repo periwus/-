@@ -1,7 +1,7 @@
 // 21. 나방 한 마리
 import{THREE,sc,X,play,CM,O,F,KF,A,PR,JA,pick,actor,prop,set,at3,headAt,mx,io,eo,ei,sg,cl,rnd,back,PI,st,pop,walk,ab,zoomL,spd,flash,S2D,x2,leek,HERO,MOM,DUSIK,G}from'../틀.js';import{card,put,B,Cy,S1,mat,ball,tube,inst,steam,dust,shoe}from'../소품.js';import{home}from'../버스집.js';import{town}from'../동네.js';import{suits}from'../시장사람.js';
 const LA=[-.1,2.75,.9];let H,TB;const LIT={s:['#ffe6bc',1.75,[3,9,7]],h:['#e4d4ff','#8a62c4',1.2],e:.24,bg:'#2a2468',fg:['#2a2468',30,90],lamp:9,lp:[LA[0],LA[1]-.25,LA[2]]};
-set('집',g=>H=home(g,{night:1}),'roomN',LIT);set('집2',g=>home(g,{night:1,notable:1}),'roomN',LIT);
+set('집',g=>H=home(g,{night:1,h:9}),'roomN',LIT);set('집2',g=>home(g,{night:1,notable:1,h:9}),'roomN',LIT);
 set('동네',g=>town(g),'night',{s:['#b8c4ff',1.5,[-4,10,8]],h:['#8f98f8','#4a3a90',1.3],bg:'#2a2c80',fg:['#4a4aa0',14,60]});
 let M0;set('욕실',g=>{const L=[],F0=[];for(let j=0;j<12;j++)for(let i=0;i<16;i++)L.push([-3.6+i*.48,.24+j*.48,-1.3,1,0,0,0,['#8fe0ee','#a4e8f4','#7ed4e6'][(i*2+j)%3]]);for(let j=0;j<10;j++)for(let i=0;i<16;i++)F0.push([-3.6+i*.48,-.02,-1.1+j*.48,[1,.1,4.5],0,0,0,['#ffffff','#dff6ff'][(i+j)%2]]);inst(B(.46,.46,.08,.02),mat('#ffffff',{r:.35,k:.4}),L,g);inst(B(.46,.4,.1,.01),mat('#ffffff',{r:.4}),F0,g);
  const w=G(g,[0,0,-1.1]);put(B(1.5,.16,.62,.06),mat('#ffffff',{r:.3,k:.6}),w,[0,.86,.1]);put(B(.7,.8,.4,.05),mat('#ff9ac4'),w,[0,.42,.05]);tube([[0,.94,-.08],[0,1.18,-.05],[0,1.18,.12]],.035,mat('#dfe4ff',{r:.2,m:.4}),w,{n:14,m:10});put(new THREE.TorusGeometry(.66,.06,12,60),mat('#ffd23f',{r:.4}),w,[0,1.95,-.1]);put(new THREE.CircleGeometry(.64,60),mat('#d4f0ff',{r:.2,e:.25}),w,[0,1.95,-.1]);for(let i=0;i<3;i++)put(Cy(.06,.06,.24,20),mat(['#ff7ab8','#5ad0f0','#8ae06a'][i]),w,[.44+i*.15,1.06,.08]);

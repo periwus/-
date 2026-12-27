@@ -1,7 +1,7 @@
 // 22. 잘못 눌렀습니다
 import{THREE,sc,cam,X,play,CM,O,F,KF,A,PR,JA,pick,actor,prop,set,at3,headAt,mx,io,eo,ei,sg,cl,rnd,back,PI,st,pop,walk,ab,bowP,zoomL,spd,flash,S2D,x2,HERO,MOM,DUSIK,G}from'../틀.js';import{card,put,B,Cy,S1,mat,ball,tube,inst,steam,dust,bowl}from'../소품.js';import{home}from'../버스집.js';import{town}from'../동네.js';import{suits}from'../시장사람.js';
 let H,H2;const LIT={s:['#ffdca8',1.95,[3,9,7]],h:['#fff0e0','#b08ae0',1.25],e:.28,bg:'#ffb890',fg:['#ffd8c0',30,90],lamp:5,lp:[-.1,2.5,.9]};
-const eve=h=>{h.sky.material=h.sky.material.clone();h.sky.material.color.set('#ffb48a');h.out.material=h.out.material.clone();h.out.material.color.set('#ffb890');return h};set('집',g=>H=eve(home(g)),'room',LIT);set('집안',g=>H2=eve(home(g,{notable:1})),'room',LIT);
+const eve=h=>{h.sky.material=h.sky.material.clone();h.sky.material.color.set('#ffb48a');h.out.material=h.out.material.clone();h.out.material.color.set('#ffb890');return h};set('집',g=>H=eve(home(g,{h:6})),'room',LIT);set('집안',g=>H2=eve(home(g,{notable:1,h:6})),'room',LIT);
 set('동네',g=>town(g,{dusk:1}),'dusk',{s:['#ffbc80',2.5,[6,8,9]],h:['#ffd8c8','#9a68c8',1.15]});
 // 문밖: 문틀에서 본 골목
 const wallC=mat('#ffd9b0',{r:.95});set('문밖',g=>{const t=G(g,[0,0,0]);town(t,{dusk:1});},'dusk',{s:['#ffbc80',2.5,[6,8,9]],h:['#ffd8c8','#9a68c8',1.15]});

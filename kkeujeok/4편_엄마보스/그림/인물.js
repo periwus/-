@@ -23,3 +23,14 @@ export const HERO=sc=>mk(sc,{id:'hero',scarf:1});
 export const MOM=sc=>mk(sc,{id:'mom4',sp:{kind:'apron',top:'#ff4f9e',b:'#ffd42e',pants:'#6a45c4',shoe:'#ee3a3a',sk:'#ffe2d0',hair:'perm',hc:'#8a3ae8',lash:1,glv:'#ff5fb0',eb:.92,ic:'#8a35e0'}});
 export const SUIT=(sc,i)=>mk(sc,{id:'suit',ph:i,sp:{kind:'suit',top:['#343a63','#3d3560','#2f3f63'][i%3],b:'#e8324a',pants:['#2b2f52','#322b50','#273452'][i%3],shoe:'#1d1930',sk:SK[i%4],hair:['comb','short','perm','bald'][i%4],hc:'#2a2440',gl:'#1d1930',sg:1,old:i%2}});
 export{PUPS};
+
+/* ---------- 나머지 사람들 ---------- */
+export const DUSIK=sc=>mk(sc,{id:'dusik',sp:{kind:'suit',top:'#343a63',b:'#e8324a',pants:'#2b2f52',shoe:'#1d1930',sk:'#eebb92',hair:'comb',hc:'#2a2440',gl:'#1d1930',sg:1,old:1,tap:'#ff9ac0'}});
+export const FISH=sc=>mk(sc,{id:'fish',sp:{kind:'vest',top:'#4ab8f0',b:'#2f6fd0',pants:'#454a78',shoe:'#ffb52e',sk:'#e8b289',hair:'cap',hc:'#3a3a5e',hat:'#2f6fd0',brim:'#ffffff',old:1,mus:1}});
+export const KID=sc=>mk(sc,{id:'kid4',sp:{kind:'stripe',top:'#ffb52e',b:'#ff7a3a',pants:'#22a8d0',shoe:'#e8324a',sk:'#f7d8ba',hair:'short',hc:'#8a4a26',kid:1}});
+export const BAEK=sc=>mk(sc,{id:'baek',sp:{kind:'suit',top:'#f6f3ff',b:'#8a5af0',pants:'#ece8fa',shoe:'#ffffff',sk:'#f0c6a4',hair:'comb',hc:'#4a3a6a',mus:1,fed:'#fdfcff',fb:'#8a5af0'}});
+export const CHIEF=sc=>mk(sc,{id:'chief',sp:{kind:'suit',top:'#6a7ab8',b:'#ffb52e',pants:'#4a558a',shoe:'#3a3346',sk:'#eebb92',hair:'bald',hc:'#5a5070',gl:'#2a2040',round:1,old:1}});
+export const GOON=(sc,i)=>mk(sc,{id:'goon',ph:i,sp:{kind:'suit',top:['#8a8fb8','#9a8ab0'][i%2],b:'#7a4af0',pants:['#6f7498','#7c6e92'][i%2],shoe:'#3a3346',sk:SK[(i+1)%4],hair:['short','comb','bald'][i%3],hc:'#5a4a3a'}});
+export const FOLK=(sc,i)=>mk(sc,{id:'folk',ph:i,sp:[{kind:'knit',top:'#ef8636',b:'#fff1d8',ad:'zig',pants:'#7a4fb0',pd:'dot',shoe:'#f7f7ff',sk:'#eec3a0',hair:'perm',hc:'#f7f6ff',old:1},{kind:'shirt',top:'#5cc4a8',b:'#bdeedd',pants:'#6a5a8a',shoe:'#8a5236',sk:'#e8b289',hair:'bald',hc:'#6a5a88',mus:1,old:1},{kind:'cardi',top:'#ffb52e',b:'#ffffff',pants:'#3f78e8',shoe:'#ffffff',sk:'#f7d8ba',hair:'bob',hc:'#6b4a38',pin:1,lash:1},{kind:'hood',top:'#7facf0',b:'#5a8ad8',pants:'#454a78',shoe:'#ffffff',sk:'#f3c9a2',hair:'short',hc:'#33305c'},{kind:'apron',top:'#e8605a',b:'#fff6e0',pants:'#5a4fb0',shoe:'#e8324a',sk:'#f3c9a2',hair:'perm',hc:'#5a5a78',lash:1,old:1}][i%5]});
+export const OMOM=sc=>mk(sc,{id:'omom',sp:{kind:'suit',top:'#3a2a5c',b:'#ff4f9e',pants:'#33264f',shoe:'#1d1930',sk:'#ffe2d0',hair:'perm',hc:'#8a3ae8',lash:1,eb:.92,ic:'#8a35e0'}});
+export const YOUNG=(sc,i)=>mk(sc,{id:'young',ph:i,sp:{kind:'suit',top:['#454c80','#4e447a','#3f5480'][i%3],b:'#e8324a',pants:['#3a4070','#42396a','#34466e'][i%3],shoe:'#1d1930',sk:SK[i%4],hair:['short','comb','short','bob'][i%4],hc:['#2a2440','#4a3426','#2a2440','#33305c'][i%4]}});

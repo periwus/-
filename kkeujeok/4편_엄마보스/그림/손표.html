@@ -1,5 +1,5 @@
-<!DOCTYPE html><meta charset="utf-8"><style>@font-face{font-family:J;src:url(/sokmaeum-sample/node_modules/@fontsource/jua/files/jua-korean-400-normal.woff)}body{margin:0}</style><canvas id="c" width="1920" height="1080"></canvas><script type="module">
-import{use,at,hand,S,INK,line,chain,seg,cel,poly,PI}from'/cut3d/cut.js';import{hand5}from'./손.js';import*as O from'/cut2d/cut.js';
+<!DOCTYPE html><meta charset="utf-8"><style>@font-face{font-family:J;src:url(/sokmaeum-sample/node_modules/@fontsource/jua/files/jua-korean-400-normal.woff)}body{margin:0}</style><canvas id="c" width="1920" height="1080"></canvas><script type="importmap">{"imports":{"three":"/cut3d/node_modules/three/build/three.module.js","three/addons/":"/cut3d/node_modules/three/examples/jsm/"}}</script><script type="module">
+import{use,at,hand,S,INK,line,chain,seg,cel,poly,PI}from'/cut3d/cut.js';import{hand5}from'./손.js';import{leek}from'./인물.js';import*as O from'/cut2d/cut.js';
 const c=document.getElementById('c').getContext('2d');use(c);O.use(c);O.S.sh='rgb(194,184,234)';S.sh='rgb(194,184,234)';await document.fonts.load('40px J','손');
 c.fillStyle='#8f86e0';c.fillRect(0,0,1920,1080);c.fillStyle='#a79ff0';c.fillRect(0,330,1920,750);
 const T=(s,x,y,z=44,f='#fff')=>{c.font=z+'px J';c.textAlign='center';c.lineJoin='round';c.lineWidth=12;c.strokeStyle='#24104f';c.strokeText(s,x,y);c.fillStyle=f;c.fillText(s,x,y)};
@@ -9,6 +9,6 @@ S.lw=O.S.lw=3.2;T('지난 3편 손',250,60,46);arm(170,240,-.9,2.5,()=>O.hand('o
 T('새로 그린 손',1240,60,46,'#ffe600');const N=[['open','편 손'],['fist','주먹'],['two','가위'],['rest','힘 뺀 손'],['up','엄지']];
 N.forEach(([k,n],i)=>{const x=250+i*355;arm(x-20,760,-1.15,3.5,()=>hand5(k,'#f6f3fb',1.12));T(n,x+10,1040,44)});
 arm(760,240,-.5,2.5,()=>hand5('flat','#f3c9a2',1.12),'#4a4a9c',null);
-arm(1120,240,-.5,2.5,()=>hand5('grip','#ff5fb0',1.2,()=>{cel(poly([[13,-70],[23,-70],[24,60],[12,60]],3),'#f4ffe6',4)}),'#ff8ac6',null);
+arm(1120,240,-.35,2.3,()=>hand5('grip','#ff5fb0',1.2,()=>leek(0,0)(1)),'#ff8ac6',null);
 arm(1500,240,-.5,2.5,()=>hand5('fist','#f3c9a2',1.12),'#4a4a9c',null);
 window.render=()=>{};window.DUR=1;window.ready=1</script>

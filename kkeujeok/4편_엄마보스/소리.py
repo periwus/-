@@ -99,7 +99,7 @@ cue('09',S[9],T(79,0,-.1),'sneak',57,m,116,tail=.03);cue('09b',T(82,.3),T(85),'h
 cue('10',S[10],T(89),'sneak',55,m,122,tail=.1);cue('10b',T(89),T(91),'show',60,bpm=136,tail=.05);cue('10c',T(92),T(94,.7),'bossa',62,bpm=104,tail=.02);cue('10d',T(95),EN(10),'funny',55,bpm=112)
 cue('11',S[11],T(104),'sneak',53,m,112,tail=.1);cue('11b',T(105),EN(11),'hush',53,m,70,1,tail=.3)
 cue('12',S[12],T(110),'uke',60,bpm=112,g=-1,tail=.05);cue('12b',T(110),C0(111),'rush',57,m,144,tail=.02);cue('12c',T(112),T(114),'piano',57,m,72,mom=True,tail=.1);cue('12d',T(114),T(114,.98),'sneak',53,m,112,tail=.02)
-cue('13',S[13],T(119),'show',57,m,148,1,True,.1);cue('13b',T(119),C0(121),'funny',58,bpm=118,tail=.03);cue('13c',C0(121)+1.0,EN(13)+.0,'epic',57,m,116,mom=True,tail=.2)
+cue('13',S[13],T(119),'show',57,m,148,1,True,.1);cue('13b',T(119),C0(121),'funny',58,bpm=118,tail=.03)
 cue('14',S[14],T(124),'funny',55,bpm=112,tail=.1);cue('14b',T(124),T(126),'hush',57,m,70,tail=.1);cue('14c',T(126),T(127),'show',60,bpm=138,mom=True,tail=.1);cue('14d',T(127),EN(14),'sneak',55,m,118)
 cue('15',S[15],T(130),'piano',60,bpm=76,mom=True,tail=.2);cue('15b',T(130),T(133),'warm',60,bpm=84,mom=True,tail=.4);cue('15c',T(133),T(135),'sneak',57,m,108,tail=.1);cue('15d',T(136),T(137),'epic',55,m,108,tail=.2);cue('15e',T(137),T(141),'piano',57,m,70,tail=.4);cue('15f',T(141),EN(15),'warm',62,bpm=86,mom=True,tail=.3)
 cue('16',S[16],C0(144)+1.85,'uke',60,bpm=118,g=-1,tail=.02);cue('16b',T(145),T(147),'hush',57,m,72,tail=.1);cue('16c',T(147),T(148,.95),'rush',57,m,136,tail=.02);cue('16d',T(151,.4),EN(16),'hush',60,bpm=70,tail=.5)

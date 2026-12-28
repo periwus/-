@@ -6,7 +6,7 @@ for l in (D/'대본.txt').read_text(encoding='utf8').split('\n'):
     elif l[:1]=='@':a,k,c=l[1:].split('|');S[-1]['lines'][-1]['act']=(float(k),len(c.split(';')))
     elif l.strip():
         n+=1;w,k,_,scr,_,p=l.split('|');S[-1]['lines'].append(dict(n=n,who=w,ko=k,scr=scr,pop=p.strip()))
-assert n==164,n
+assert n==346,n
 # 말이 끝난 뒤 더 쉬는 시간(줄: 초)
 GP={};exec((D/'쉼.py').read_text(encoding='utf8')) if (D/'쉼.py').exists() else None
 vf=D/'음성/ko.json';V=json.loads(vf.read_text(encoding='utf8')) if vf.exists() else None;T=0;out=[]

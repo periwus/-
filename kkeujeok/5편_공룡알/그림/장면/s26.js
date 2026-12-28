@@ -1,6 +1,6 @@
 // 26. 사라진 게 아니에요
 import{by,cam,THREE,X,play,CM,O,F,KF,A,PR,set,mx,io,eo,sg,cl,rnd,back,PI,G,sc,cast,dinos,birds,yard,cloud,egg,kidroom,black,card,mat,put,ball,BX,Cy,inst,S1,flash,zoomL,prop,at3,headAt,hw,add3,puff,walk,S2D,txt,boom,sand,openBook,birdPic,toonK}from'../공통.js';
-let R;set('운동장',g=>yard(g),'day');set('밤방',g=>R=kidroom(g,{night:1}),'roomN',{lamp:8,lp:[-1.6,2.8,1.6],s:['#c8ccff',1.0,[3,7,5]]});
+let R;set('운동장',g=>yard(g),'dusk');set('밤방',g=>R=kidroom(g,{night:1}),'roomN',{lamp:8,lp:[-1.6,2.8,1.6],s:['#c8ccff',1.0,[3,7,5]]});
 // 아주 먼 옛날 숲
 const wood=(g,late)=>{put(new THREE.PlaneGeometry(160,160),mat(late?'#8a7a9a':'#8fd06a',{r:1,rim:0}),g,[0,-.02,-20],[-PI/2,0,0]);cloud(g,[[-18,17,-52,1.4],[14,21,-56,1.6],[34,15,-50,1.1]],late?'#ffd0e0':undefined);
  for(const[x,z,h,c]of[[-22,-50,17,'#b8707a'],[20,-56,20,'#a86a8a'],[2,-62,14,'#c8848a']]){put(new THREE.CylinderGeometry(h*.14,h*.85,h,40),mat(late?'#6a5078':c,{r:.95}),g,[x,h/2,z]);put(new THREE.CylinderGeometry(h*.15,h*.145,h*.05,40),mat('#ff8a4a',{e:late?.1:.5}),g,[x,h,z]);const L=[];for(let i=0;i<5;i++)L.push([x+Math.sin(i)*1.2,h+1.2+i*1.5,z,1.3+i*.4]);inst(S1,mat(late?'#8a78a0':'#fff0f0',{r:1}),L,g)}

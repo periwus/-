@@ -1,10 +1,10 @@
 // 5편 장면들이 같이 쓰는 것
-import * as THREE from 'three';import{sc,x2,S2D,A,PR,prop,actor,PI,cl,io,sg,mx,rnd,pop,G,txt,at3,io as io_}from'./틀.js';import{HERO,MOM,PAL,TEACH,NEIGH,BOSS,KID,VET}from'./사람들.js';import{dino,egg,shellHat,toonK}from'./공룡.js';import{sparrow,pack}from'./소품5.js';import{mat,card,ball,Cy,B as BX,put,inst,S1,tube as tb0,tex}from'./소품.js';
+import * as THREE from 'three';import{SV,sc,x2,S2D,A,PR,prop,actor,PI,cl,io,sg,mx,rnd,pop,G,txt,at3,io as io_}from'./틀.js';import{HERO,MOM,PAL,TEACH,NEIGH,BOSS,KID,VET}from'./사람들.js';import{dino,egg,shellHat,toonK}from'./공룡.js';import{sparrow,pack}from'./소품5.js';import{mat,card,ball,Cy,B as BX,put,inst,S1,tube as tb0,tex}from'./소품.js';
 export*from'./틀.js';export*from'./사람들.js';export{KID,HERO,MOM,PAL,TEACH,NEIGH,BOSS,VET}from'./사람들.js';export*from'./공룡.js';export*from'./소품5.js';export*from'./소품6.js';export*from'./학교.js';export{kidroom}from'./아이방.js';export{home}from'./버스집.js';export{town,tree,cloud,pole,mailbox,light3,house}from'./동네.js';export{mat,card,put,inst,ball,Cy,S1,B as BX,tex,dust,steam,dog,cat3,book,spoon,bowl,piggy,heart3,note3,plate,leekTop,tube as tubeM}from'./소품.js';
 /* 구석 숫자: 안경까지 n일. k 는 커지는 정도 */
 export const cnt=(n,k=0,a=1)=>S2D(g=>{g.globalAlpha=a;g.translate(1655,78);g.scale(1+k*.35,1+k*.35);g.fillStyle='rgba(36,16,79,.88)';g.beginPath();g.roundRect(-215,-46,430,92,46);g.fill();g.lineWidth=5;g.strokeStyle='#fff';g.stroke();g.strokeStyle='#ff6fb5';g.lineWidth=8;for(const s of[-1,1]){g.beginPath();g.arc(-140+s*25,2,20,0,7);g.stroke()}g.beginPath();g.moveTo(-146,-3);g.lineTo(-134,-3);g.stroke();g.font='400 46px Jua';g.textAlign='left';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(n?'안경까지':'안경',-82,4);g.fillStyle='#ffe600';g.font='400 60px "Black Han Sans"';g.fillText(n?n+'일':'찾는 날',n?92:18,3)});
 /* 엄마 눈으로 본 뿌연 화면 */
-export const blurV=(k=1)=>k>.01&&S2D(g=>{g.filter=`blur(${Math.round(26*k)}px)`;g.drawImage(g.canvas,-30,-17,1980,1114);g.filter='none'});
+export const blurV=(k=1)=>k>.01&&S2D(g=>{g.filter=`blur(${Math.round(26*k)}px)`;SV?(g.setTransform(1,0,0,1,0,0),g.drawImage(g.canvas,-30,-53,1140,2026)):g.drawImage(g.canvas,-30,-17,1980,1114);g.filter='none'});
 export const black=(a,c='#140c30')=>a>0&&S2D(g=>{g.globalAlpha=cl(a);g.fillStyle=c;g.fillRect(0,0,1920,1080)});
 /* 배우 */
 export const cast=(...L)=>{for(const n of L)({H:()=>actor('H',HERO(sc),.92),M:()=>actor('M',MOM(sc),1.2,{gv:0}),P:()=>actor('P',PAL(sc),.9),T:()=>actor('T',TEACH(sc),1.16),N:()=>actor('N',NEIGH(sc),1.18),B:()=>actor('B',BOSS(sc),1.18),V:()=>actor('V',VET(sc),1.2)})[n]()};

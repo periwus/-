@@ -54,3 +54,5 @@ export const dino=(to,o={})=>{const g=G(to),c=DC,B=G(g),b=G(B,[0,.46,0]);
   EY.forEach((e,i)=>{const s=i?1:-1;e.i.position.set(l[0]*.026-s*.006,l[1]*.026,.022);const shut=op<.2;e.w.visible=e.i.visible=!shut;e.l.visible=shut;e.cl.visible=shut;e.cl.rotation.z=op<0?0:PI;e.cl.position.y=op<0?-.03:.03;const yy=shut?1:Math.min(1.12,op);e.w.scale.set(.088,.105*yy,.034);e.i.scale.set(1,Math.min(1,yy),1);e.e.rotation.z=s*(p.slant||0)});
   for(const n in MT)MT[n].visible=n===mth;CK.forEach(q=>q.visible=p.blush!==0);TR.forEach((q,i)=>{q.visible=!!p.tear;if(p.tear){const k=((p.t||0)*.9+i*.5)%1;q.position.y=-.02-.11*k}});D.visible=!!(p.bean??p.dog);SK.forEach((e,i)=>{e.visible=!!(p.sock?p.sock[i]:p.dog);e.rotation.set(0,0,(i?1:-1)*((p.flop||0)+(w===undefined?0:.12*Math.abs(s1))))});LS.forEach(e=>e.visible=!!p.lash);CL.visible=!!p.collar};
  g.go();return Object.assign(g,{H,h,b,T,CL})};
+
+export const toonK={toon,flat,add,bal,tube,DC,INK};

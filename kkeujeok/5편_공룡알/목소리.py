@@ -1,19 +1,19 @@
-# 브루 목소리(음성/원본/dino_ko.srt + dino_ko_1~3.wav) -> 말 사이 빈틈을 줄인 음성/{ko|ja}_tight.wav 와 음성/{ko|ja}.json (줄마다 길이, 자막 시각, 소리 위치)
+# 브루 목소리(음성/원본/dino15_ko.srt + dino15_ko_1~7.wav) -> 말 사이 빈틈을 줄인 음성/{ko|ja}_tight.wav 와 음성/{ko|ja}.json (줄마다 길이, 자막 시각, 소리 위치)
 # 쓰는 법: python3 목소리.py ko [원본폴더 나갈폴더]   그다음 python3 시간표.py, node 그림/소리자리.js ko, python3 소리.py ko
 import json,re,subprocess,pathlib,sys,numpy as np
 D=pathlib.Path(__file__).parent;LG=sys.argv[1];A=pathlib.Path(sys.argv[2]) if len(sys.argv)>2 else D/'음성/원본';OUTD=pathlib.Path(sys.argv[3]) if len(sys.argv)>3 else D/'음성';OUTD.mkdir(exist_ok=True);SR=24000;h=SR//200
-READ=[l for l in (D/'원고_한국어.txt').read_text(encoding='utf8').split('\n') if l.strip()];SHOW=READ;assert len(READ)==164
-SLOWL={96,97,98,99,100,112,119,120,138,139,141,149,150,151,152,161,162,163};CAP={0:.17,1:.5}
+READ=[l for l in (D/'원고_한국어.txt').read_text(encoding='utf8').split('\n') if l.strip()];SHOW=READ;assert len(READ)==346
+SLOWL={72,162,163,209,217,218,249,269,270,271,272,274,275,277,278,303,304,306,327,328,329,330,341,342,343,344,345};CAP={0:.17,1:.5}
 # 귀로 확인해 고친 자리: 자막이 바뀌는 때(초), 너무 작은 말 키우기(줄: 시작, 끝, 데시벨)
 FIX=dict(ja={},ko={})[LG];UP=dict(ja={},ko={})[LG]
 nm=lambda t:re.sub(r'[\s「」。、？！?!.,…~]','',t);sec=lambda x:(lambda a,b,c:int(a)*3600+int(b)*60+float(c))(*x.replace(',','.').split(':'));SN=lambda t:[q for q in re.findall(r'[^.?!。？！…]+[.?!。？！…]*\s*',t)]
 dec=lambda P:np.concatenate([np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar',str(SR),'-f','f32le','-'],stdout=subprocess.PIPE,check=True).stdout,np.float32) for f in sorted(A.glob(f'{P}_{LG}_[0-9].*'))])
-PC=[dec('dino')];pcm=PC[0];OFF=[0]
+PC=[dec('dino15')];pcm=PC[0];OFF=[0]
 TP=dict().get(LG,1)  # 말 빠르기: 1보다 작으면 천천히
 if TP!=1: pcm=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-af',f'atempo={TP}','-f','f32le','-'],input=pcm.tobytes(),stdout=subprocess.PIPE,check=True).stdout,np.float32)
 db=20*np.log10(np.sqrt((pcm[:len(pcm)//h*h].reshape(-1,h)**2).mean(1))+1e-7);LOUD=db>-46
 S=[]
-for P,pc,o in zip(('dino',),PC,OFF):
+for P,pc,o in zip(('dino15',),PC,OFF):
     last=0
     for a,b,t in re.findall(r'(\S+) --> (\S+)[^\n]*\n(.*?)(?=\n\s*\n|\Z)',(A/f'{P}_{LG}.srt').read_text(encoding='utf-8-sig').replace('\r',''),re.S):
         a,b,t=sec(a),sec(b),nm(t);last=max(last,b);a,b=(a+o)/TP,(b+o)/TP;S+=[(c,a+(b-a)*i/len(t),a+(b-a)*(i+1)/len(t)) for i,c in enumerate(t)]

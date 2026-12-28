@@ -1,7 +1,7 @@
 #!/bin/bash
 # 장면이 다 나오면 잇고, 섞어 둔 소리를 붙이고, 보낼 크기로 줄이고 검사: ./마무리.sh ko
 cd "$(dirname "$0")"; L=$1; P=$PWD/완성/장면_$L; [ $L = ko ] && N=한국판 || N=일본판
-until [ $(ls $P/$L??.mp4 2>/dev/null | wc -l) = 15 ]; do sleep 5; done
+until [ $(ls $P/$L??.mp4 2>/dev/null | wc -l) = 27 ]; do sleep 5; done
 python3 - $L $P <<'P' || exit 1
 import json,subprocess,sys
 L,P=sys.argv[1:];e=json.loads(open(f'그림/시간표_{L}.js',encoding='utf8').read().split('=',1)[1].strip().rstrip(';'));bad=0

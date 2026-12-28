@@ -27,6 +27,7 @@ if vf.exists():
         i=int(T(n)*SR);c=c[:N-i];voice[i:i+len(c)]+=c
     e=np.sqrt(np.convolve(voice[::48]**2,np.ones(400)/400,'same'));voice*=10**(-19/20)/np.sqrt((e[e>.01]**2).mean())
 else: print('목소리 파일이 아직 없어 음악과 효과음만 만든다')
+USED.clear()  # 목소리 자리는 손으로 넣은 소리가 아니다
 exec(cut(A3,'def boing(','# ---------- 어디에'),globals())
 def glove(): return .6*np.pad(slide(.22,500,2600),(0,int(.03*SR)))+np.pad(clap()[:int(.12*SR)],(int(.13*SR),0))  # 고무장갑 착
 def shovel(): return np.concatenate([slide(.3,900,5200)*.8,thud(120,.05)[:int(.2*SR)]])

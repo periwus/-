@@ -13,14 +13,15 @@ assert n==239,n
 # 말이 끝난 뒤 더 쉬는 시간(줄: 초)
 GP={};exec((D/'쉼.py').read_text(encoding='utf8')) if (D/'쉼.py').exists() else None
 vf=D/'음성/ko.json';V=json.loads(vf.read_text(encoding='utf8')) if vf.exists() else None;T=0;out=[]
+NW={int(l.split('|')[0]) for l in (D/'새해설.txt').read_text(encoding='utf8').split('\n') if l}  # 다시 녹음할 해설: 새 녹음(ko.json 에 new 표시)이 오기 전에는 길이를 어림한다
 for s in S:
     t=.1 if s['no']>1 else 0;R=[];L=s.get('lead')
     if L:t+=L[0]+.1
     for x in s['lines']:
         sn=re.findall(r'[^.?!…]+[.?!…]*\s*',x['ko'])
-        if V:v=V[str(x['n'])];d=v['d'];c=[[round(t+a,3),b] for a,b in v['cap']]
+        if V and str(x['n']) in V and (x['n'] not in NW or V[str(x['n'])].get('new')):v=V[str(x['n'])];d=v['d'];c=[[round(t+a,3),b] for a,b in v['cap']]
         else:
-            w=[len(q)*.106+(.173 if q.strip()[-1] in '.?!…' else 0) for q in sn];d=sum(w);c=[];u=t
+            w=[len(re.sub(r'[\s.,?!…]','',q))*.12+.34+.26*q.count(',') for q in sn];d=sum(w);c=[];u=t
             for q,z in zip(sn,w):c.append([round(u,3),q.strip()]);u+=z
         m=[]
         for a,b in c:

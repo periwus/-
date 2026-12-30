@@ -2,8 +2,8 @@
 # 쓰는 법: python3 목소리.py ko [원본폴더 나갈폴더]   그다음 python3 시간표.py, node 그림/소리자리.js ko, python3 소리.py ko
 import json,re,subprocess,pathlib,sys,numpy as np
 D=pathlib.Path(__file__).parent;LG=sys.argv[1];A=pathlib.Path(sys.argv[2]) if len(sys.argv)>2 else D/'음성/원본';OUTD=pathlib.Path(sys.argv[3]) if len(sys.argv)>3 else D/'음성';OUTD.mkdir(exist_ok=True);SR=24000;h=SR//200
-# 녹음 둘을 합친다: warrior(옛 녹음, 옛 원고 239줄)에서는 음성표에 「옛 녹음」인 줄만, warrior_add(새 녹음)는 음성표의 「새 녹음」 줄을 표에 적힌 차례대로
-TB=[l.split('|') for l in (D/'음성표.txt').read_text(encoding='utf8').split('\n')[1:] if l.strip()];NEW=[(int(q[2]),q[4]) for q in TB if q[5]=='새 녹음'];OLD={int(q[2]) for q in TB if q[5]=='옛 녹음'}
+# 녹음 둘을 합친다: warrior(옛 녹음, 옛 원고 239줄)에서는 음성표에 「옛 녹음」인 줄만, warrior_add(새 녹음)는 음성표의 「새 녹음」 줄을 줄 번호 차례대로
+TB=[l.split('|') for l in (D/'음성표.txt').read_text(encoding='utf8').split('\n')[1:] if l.strip()];NEW=sorted((int(q[2]),q[4]) for q in TB if q[5]=='새 녹음');OLD={int(q[2]) for q in TB if q[5]=='옛 녹음'}
 R0=[l for l in (D/'원고_한국어_옛.txt').read_text(encoding='utf8').split('\n') if l.strip()];assert (len(R0),len(NEW),len(OLD))==(239,181,140)
 SRC=[('warrior',list(range(1,240)),R0)]+([('warrior_add',*map(list,zip(*NEW)))] if list(A.glob(f'warrior_add_{LG}.srt')) else [])
 SLOWL={79,107,108,112,129,147,148,149,150,151,152,153,154,155,156,157,158,163,169,170,171,172,173,186,187,201,206,209,211,213,218,227,230,231,232,233};CAP={0:.17,1:.5}

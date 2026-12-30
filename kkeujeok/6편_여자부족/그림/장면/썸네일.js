@@ -1,28 +1,37 @@
 // 썸네일: 68번 줄 「이거… 할 만한데?」 고기 산 왕좌 장면을 크게 다시 잡는다. 편.html?s=7&f=썸네일 (&mask=1 이면 인물과 고기 산만, &d=1 이면 공룡까지)
-import{X,play,A,PR,set,prop,PI,cast,kit,village,meat,meatHill,pw,at3,headAt,THREE,G,mat,put,toonK}from'../공통.js';
+import{X,play,A,PR,set,prop,PI,cast,kit,village,meat,meatHill,pw,at3,headAt,THREE,G,mat,put,toonK}from'../공통.js';import{mk}from'../인물.js';import{actor,sc}from'../틀.js';
 const{bal,tube:tb,flat,add}=toonK,Q=new URLSearchParams(location.search),MK=Q.get('mask');let R,S;
-set('밤',g=>{S=g;R=village(g,{n:1});R.boil=1},'night');cast('H','U','W');kit('pl','d');prop('hill',g=>meatHill(g));prop('mt',g=>meat(g));
+set('밤',g=>{S=g;R=village(g,{n:1});R.boil=1},'night');cast('H');
+// 썸네일에서만 쓰는 여전사 차림: 긴 머리, 큰 눈, 키 크고 늘씬한 몸, 어깨 갑옷과 망토
+const GL='#f4e6cc';actor('U',mk(sc,{id:'uji',hip:1.14,hs:.8,al:.31,sp:{kind:'war',fem:1,top:'#5d4aa8',b:'#e6dcff',arm:'#efe9fb',pants:'#3c3566',boot:'#7a5238',shoe:'#5a3a2a',glv:GL,sk:'#e3ab82',hair:'comb',hc:'#c7bdf0',scar:1,lash:1,wd:1.2,ak:1.12,eb:1.16,ic:'#7a6af0'}}),1.5);
+actor('W',mk(sc,{id:'war',hip:1.16,hs:.8,al:.31,sp:{kind:'war',fem:1,top:'#1f9c86',b:'#ffd36a',arm:'#fff1d6',pants:'#7a4a2e',boot:'#5a4a3a',shoe:'#5a3a2a',glv:GL,sk:'#f0c096',hair:'comb',hc:'#ff8a2e',lash:1,wd:1.16,ak:1.08,eb:1.18,ic:'#d8661e'}}),1.42);
+// 긴 머리: 얼굴 그림과 같은 자(아래가 +)로 그린 납작한 모양. 뒤쪽 큰 물결과, 가르마에서 양옆으로 내려오는 앞머리
+const PX=1/120,curve=P=>new THREE.CatmullRomCurve3(P.map(([x,y])=>new THREE.Vector3(x*PX,-y*PX,0)),true,'catmullrom',.5),
+ blobS=(g,P,c,z,lines=[],lc,shine=[])=>{const C=curve(P),pt=C.getPoints(180),s=new THREE.Shape(pt.map(p=>new THREE.Vector2(p.x,p.y))),m=new THREE.Mesh(new THREE.ShapeGeometry(s),flat(c));m.position.z=z;g.add(m);const ln=(q,w,k,dz)=>{const t=new THREE.Mesh(new THREE.TubeGeometry(q,120,w*PX,8,q.closed),flat(k));t.scale.z=.05;t.position.z=z+dz;g.add(t)};ln(C,2.1,'#2b1f45',.004);const op=L=>new THREE.CatmullRomCurve3(L.map(([x,y])=>new THREE.Vector3(x*PX,-y*PX,0)));lines.forEach(L=>ln(op(L),1.5,lc,.003));shine.forEach(L=>ln(op(L),3.4,'#ffffff',.005))},
+ hairs=(n,c,c2,lc,d)=>{const m=P=>P.map(([x,y])=>[x*d,y]);prop('b'+n,g=>{blobS(g,m([[0,-80],[-44,-70],[-70,-34],[-72,20],[-84,70],[-74,120],[-92,168],[-58,150],[-50,190],[-24,150],[10,196],[40,160],[84,214],[92,170],[150,206],[140,158],[206,164],[168,120],[190,96],[134,76],[104,34],[84,-6],[72,-44],[42,-72]]),c2,0,[m([[-52,0],[-60,60],[-56,130]]),m([[56,20],[86,90],[150,140]]),m([[40,40],[54,110],[100,170]]),m([[70,10],[110,70],[160,104]])],lc,[m([[60,-20],[74,16],[94,48]]),m([[-60,-22],[-62,6]])])});
+  prop('f'+n,g=>{blobS(g,m([[-10,-66],[-36,-68],[-58,-44],[-60,-6],[-52,30],[-62,66],[-50,98],[-66,126],[-38,108],[-34,72],[-38,36],[-41,4],[-34,-22],[-14,-42],[-4,-54]]),c,0,[m([[-22,-58],[-46,-34],[-50,6],[-46,44],[-50,84]])],lc,[m([[-48,-36],[-53,-14]])]);blobS(g,m([[-12,-66],[14,-74],[44,-66],[62,-40],[62,0],[54,34],[64,72],[54,104],[78,132],[42,118],[34,80],[42,40],[43,6],[38,-20],[18,-38],[-4,-54]]),c,.002,[m([[8,-62],[42,-44],[52,-8],[47,36],[52,84]]),m([[0,-58],[26,-50],[44,-26]])],lc,[m([[30,-60],[46,-49],[54,-34]]),m([[56,-20],[57,-6]])])})};
+hairs('U','#cfc6f6','#b3a6ea','#8d80cc',-1);hairs('W','#ff9436','#ee7418','#b9500f',1);
+const pad=(n,c,c2)=>prop(n,g=>{bal(g,c,[0,0,0],[.2,.14,.17],[0,0,0],.014);bal(g,c2,[0,-.07,.05],[.21,.045,.16],[0,0,0],.012);bal(g,'#ffffff',[-.05,.06,.14],[.05,.025,.02],[0,0,.4],0);return g});
+const cape=(n,c,c2,d)=>prop(n,g=>{const s=new THREE.Shape();s.moveTo(-.36,0);s.lineTo(.36,0);s.bezierCurveTo(.5,-.7,.62+d*.5,-1.2,.72+d*.8,-1.85);s.quadraticCurveTo(.4+d*.6,-1.7,.12+d*.5,-1.95);s.quadraticCurveTo(-.2+d*.4,-1.75,-.55+d*.45,-1.9);s.bezierCurveTo(-.5+d*.25,-1.2,-.48,-.7,-.36,0);const e=(k,q,z)=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(s,30),flat(q));m.scale.set(k,k,1);m.position.set(0,(k-1)*.8,z);g.add(m)};e(1.04,'#24104f',0);e(1,c,.01);for(let i=0;i<4;i++)tb(g,[[-.2+i*.13,-.3,.02],[-.25+i*.18+d*.12,-1,.02],[-.3+i*.25+d*.42,-1.72,.02]],.014,c2,0);return g});
+pad('pU0','#cfd3ee','#ffd36a');pad('pU1','#cfd3ee','#ffd36a');pad('pW0','#ffd36a','#c8703a');pad('pW1','#ffd36a','#c8703a');cape('cU','#c23a6a','#8f2450',-1);cape('cW','#3a55c8','#26388f',1);
+const dress=(a,n,k)=>{const g=a.g;g.updateWorldMatrix(true,true);const B=g.pup.B,q=v=>B.localToWorld(new THREE.Vector3(...v)),ry=g.rotation.y,w=g.pup.sp.wd;[-1,1].forEach((s,i)=>{const p=q([s*.215*w,.41,.06]);PR['p'+n+i]([p.x,p.y,p.z],[0,ry,-s*.35],k)});const c=q([0,.42,-.3]);PR['c'+n]([c.x,c.y,c.z],[0,ry,0],k*1.05);const F=g.pup.F,h=headAt(g),ws=F.getWorldScale(new THREE.Vector3()).x,rz=k*.0,Y=Math.sin(ry)*-7*PX*ws;PR['b'+n]([h.x+Y,h.y,h.z-.3],0,ws);PR['f'+n]([h.x+(n==='U'?.05:-.07),h.y-.05,h.z+.32],0,[ws*1.0,ws*.93,ws])};
+kit('pl','d');prop('hill',g=>meatHill(g));prop('mt',g=>meat(g));
 // 큰 잎 부채
 prop('leaf',g=>{const q=G(g);bal(q,'#57c95a',[0,.75,0],[.42,.72,.035],[0,0,0],.016);bal(q,'#8be36a',[-.13,.8,.02],[.2,.5,.03],[0,0,.06],0);tb(q,[[0,-.55,0],[0,.2,.03],[0,1.4,.045]],.032,'#2f8a48',.008);for(let i=0;i<5;i++)for(const s of[-1,1])tb(q,[[0,.3+i*.2,.045],[s*.27,.48+i*.19,.035]],.014,'#2f8a48',0);return g});
 prop('rag',g=>{for(const[x,y,q,c]of[[0,0,.13,'#ffffff'],[.1,.05,.1,'#ffffff'],[-.08,.08,.1,'#dff4ff'],[.06,-.1,.1,'#dff4ff'],[-.04,-.17,.08,'#ffffff']])bal(g,c,[x,y,0],[q,q*.85,.06],[0,0,x*4],.012);return g});
 // 냅킨
 prop('nap',g=>{const s=new THREE.Shape();s.moveTo(-.5,0);s.quadraticCurveTo(0,-.16,.5,0);s.quadraticCurveTo(.42,-.5,0,-.95);s.quadraticCurveTo(-.42,-.5,-.5,0);const e=(k,c,z)=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(s,20),flat(c));m.scale.set(k,k,1);m.position.set(0,(k-1)*.4,z);g.add(m)};e(1.09,'#24104f',0);e(1,'#ffffff',.01);const q=new THREE.Mesh(new THREE.ShapeGeometry(s,20),flat('#ff5f86'));q.scale.set(.82,.82,1);q.position.set(0,-.07,.015);g.add(q);const r=new THREE.Mesh(new THREE.ShapeGeometry(s,20),flat('#ffffff'));r.scale.set(.74,.74,1);r.position.set(0,-.1,.02);g.add(r);return g});
-// 풍성한 뒷머리
-const mane=(n,c,c2,P)=>prop(n,g=>{P.forEach(([x,y,z,r,k],i)=>bal(g,i%3===2?c2:c,[x,y,z],[r,r*(k||1),r*.8],[0,0,x*.5],.014));return g});
-mane('hU','#c7bdf0','#dcd4ff',[[-.4,-.02,-.1,.2,1.3],[.4,-.02,-.1,.2,1.3],[-.47,-.36,-.1,.19,1.5],[.47,-.36,-.1,.19,1.5],[-.44,-.72,-.1,.16,1.6],[.44,-.72,-.1,.16,1.6]]);
-mane('hW','#ff8a2e','#ffa552',[...Array(15)].map((_,i)=>{const a=-.5+i/14*(PI+1);return[Math.cos(a)*.46,Math.sin(a)*.36+.02,-.14-.02*(i%2),.17]}).concat([[-.46,-.34,-.14,.18],[.46,-.34,-.14,.18],[-.42,-.58,-.14,.16],[.42,-.58,-.14,.16]]));
 const S0=new Map(),big=(a,k)=>{const g=a.g;S0.has(g)||S0.set(g,g.scale.clone());g.scale.copy(S0.get(g)).multiplyScalar(k);g.updateWorldMatrix(true,true)};
 const cam=(p,q,f,r)=>()=>({p,q,f,r}),L={s:['#fff3d8',2.7,[-4,6,9]],h:['#e4dcff','#9a86d8',1.7],e:.34,...(MK?{bg:'#ff00ff'}:{})};
-const hairAt=(n,a,k,o=[0,0,0])=>{const h=headAt(a.g);PR[n]([h.x+o[0],h.y+o[1],h.z+o[2]],[0,a.g.rotation.y,0],k)};
 const sh=(t0,c,f)=>X(68,'밤',c,(v,u,t)=>{R.go(t);R.meat.visible=R.pot.visible=R.pf.visible=R.fire.visible=false;if(MK)S.children.forEach(c=>c.visible=false);f(t)},{amt:.3,l:L});
 sh(0,cam([.1,2.3,5.2],[.15,2.88,0],47,.03),t=>{
  PR.hill([.68,-.74,.0],.3,1.42);
  A.H([.62,1.32,.55],-.06,'smug',{rise:-.38,fL:[.2,.3,.5],fR:[.14,-.1,.42],pitch:-.2,lean:-.16,roll:.06,bq:[[.35,-.15],[-.15,1.35]],open:.62,hL:[-.5,.5,.2],gL:'fist',hR:[.36,.05,.0],gR:'flat'});big(A.H,2.1);
  {const p=at3(A.H.g,'L');PR.mt([p.x-.02,p.y+.2,p.z+.12],[0,0,1.25],.85)}
- A.U([-1.98,.42,.7],.6,'firm knee',{rise:-.22,lean:.16,pitch:.16,brow:.45,look:[.35,-.7],open:.75,hL:[-.02,.12,.52],hR:[.34,.3,.42],gL:'fist',gR:'fist'});big(A.U,1.3);hairAt('hU',A.U,1.05,[-.14,.0,-.3]);
+ A.U([-1.95,.3,.7],.6,'firm knee',{rise:-.3,lean:.16,pitch:.16,brow:.22,browH:.25,look:[.35,-.6],open:.75,hL:[-.02,.12,.52],hR:[.34,.3,.42],gL:'fist',gR:'fist'});big(A.U,1.3);dress(A.U,'U',1.55);
  {const a=at3(A.U.g,'L');PR.pl([a.x+.12,a.y+.02,a.z+.12],[.1,0,2.2],1.6)}
  {const a=at3(A.U.g,'R');PR.rag([a.x-.2,a.y+.13,a.z+.28],[0,0,.3],1.25)}
- A.W([2.88,.3,-.1],-.45,'joy',{hL:[-.4,.66,.4],hR:[-.12,.3,.46],gL:'fist',gR:'fist',lean:.05,look:[-.6,.2]});big(A.W,1.28);hairAt('hW',A.W,1.15,[.1,.0,-.3]);
+ A.W([2.84,.0,-.1],-.45,'happy',{hL:[-.4,.66,.4],hR:[-.12,.3,.46],gL:'fist',gR:'fist',lean:.05,look:[-.6,.2]});big(A.W,1.36);dress(A.W,'W',1.45);
  {const a=at3(A.W.g,'L');PR.leaf([a.x+.12,a.y+.05,a.z-.35],[0,-.2,-.3],1.15)}
  if(!MK||Q.get('d')){PR.d([.95,+(Q.get('dy')||-5.2),+(Q.get('dz')||-6.8)],-.02,+(Q.get('ds')||5.7)).go({t,open:+(Q.get('do')||1),eye:1.2,lean:.1,pitch:+(Q.get('dp')||.7),look:[0,-.9],tail:.6});const n=pw(PR.d,'N',[0,.02,.4]);PR.nap([n[0]+(+Q.get('nx')||.15),n[1]+(+Q.get('ny')||.45),n[2]+1.2],[-.1,-.05,0],5)}else PR.d.g.visible=PR.nap.g.visible=false});
 play({noTitle:1,noCap:1});

@@ -2,7 +2,8 @@
 # 쓰는 법: python3 목소리.py ko [원본폴더 나갈폴더]   그다음 python3 시간표.py, node 그림/소리자리.js ko, python3 소리.py ko
 import json,re,subprocess,pathlib,sys,numpy as np
 D=pathlib.Path(__file__).parent;LG=sys.argv[1];A=pathlib.Path(sys.argv[2]) if len(sys.argv)>2 else D/'음성/원본';OUTD=pathlib.Path(sys.argv[3]) if len(sys.argv)>3 else D/'음성';OUTD.mkdir(exist_ok=True);SR=24000;h=SR//200
-READ=[l for l in (D/'원고_한국어.txt').read_text(encoding='utf8').split('\n') if l.strip()];SHOW=READ;assert len(READ)==346
+READ=[l for l in (D/('읽기_일본어.txt' if LG=='ja' else '원고_한국어.txt')).read_text(encoding='utf8').split('\n') if l.strip()];SHOW=READ;assert len(READ)==346
+if LG=='ja': SHOW=[l.split('|')[2].strip() for l in (D/'대본.txt').read_text(encoding='utf8').split('\n') if l.strip() and l[0] not in '#@'];assert len(SHOW)==346 and all(SHOW)  # 자막은 대본.txt 셋째 칸
 SLOWL={72,162,163,209,217,218,249,269,270,271,272,274,275,277,278,303,304,306,327,328,329,330,341,342,343,344,345};CAP={0:.17,1:.5}
 # 귀로 확인해 고친 자리: 자막이 바뀌는 때(초), 너무 작은 말 키우기(줄: 시작, 끝, 데시벨)
 FIX=dict(ja={},ko={})[LG];UP=dict(ja={},ko={})[LG]

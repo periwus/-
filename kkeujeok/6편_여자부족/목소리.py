@@ -5,7 +5,10 @@ D=pathlib.Path(__file__).parent;LG=sys.argv[1];A=pathlib.Path(sys.argv[2]) if le
 # 녹음 둘을 합친다: warrior(옛 녹음, 옛 원고 239줄)에서는 음성표에 「옛 녹음」인 줄만, warrior_add(새 녹음)는 음성표의 「새 녹음」 줄을 줄 번호 차례대로
 TB=[l.split('|') for l in (D/'음성표.txt').read_text(encoding='utf8').split('\n')[1:] if l.strip()];NEW=sorted((int(q[2]),q[4]) for q in TB if q[5]=='새 녹음');OLD={int(q[2]) for q in TB if q[5]=='옛 녹음'}
 R0=[l for l in (D/'원고_한국어_옛.txt').read_text(encoding='utf8').split('\n') if l.strip()];assert (len(R0),len(NEW),len(OLD))==(239,181,140)
-SRC=[('warrior',list(range(1,240)),R0)]+([('warrior_add',*map(list,zip(*NEW)))] if list(A.glob(f'warrior_add_{LG}.srt')) else [])
+SRC=[('warrior',list(range(1,240)),R0)]+([('warrior_add',*map(list,zip(*NEW)))] if list(A.glob(f'warrior_add_{LG}.srt')) else []);SHOW={}
+if LG=='ja':  # 일본어는 녹음 하나(321줄, 나오는 차례). 읽은 글은 읽기_일본어.txt, 자막 글은 원고_일본어.txt
+    rl=lambda f:[l for l in (D/f).read_text(encoding='utf8').split('\n') if l.strip()];ON=[int(q[2]) for q in TB if q[2].isdigit()];Y,W=rl('읽기_일본어.txt'),rl('원고_일본어.txt');assert len(ON)==len(Y)==len(W)==321
+    SRC=[('warrior',ON,Y)];SHOW=dict(zip(ON,W));OLD=set(ON);NEW=[]
 SLOWL={79,107,108,112,129,147,148,149,150,151,152,153,154,155,156,157,158,163,169,170,171,172,173,186,187,201,206,209,211,213,218,227,230,231,232,233};CAP={0:.17,1:.5}
 # 귀로 확인해 고친 자리: 자막이 바뀌는 때(초), 너무 작은 말 키우기(줄: 시작, 끝, 데시벨)
 FIX=dict(ja={},ko={})[LG];UP=dict(ja={},ko={})[LG]
@@ -45,7 +48,7 @@ for P0,NUM,READ in SRC:
         a=max(0,c-24);z=np.convolve(db[a:c+25],np.ones(5)/5,'same')[2:-2];q=(a+2+int(z.argmin()))/200;FB.append((round(t,2),round(q,2),None if r is None else round(r,2)));return q
     pos=0
     for n,rd in zip(NUM,READ):
-        sh=rd;k=nm(rd);ch=S[pos:pos+len(k)];pos+=len(k)
+        sh=SHOW.get(n,rd);k=nm(rd);ch=S[pos:pos+len(k)];pos+=len(k)
         if P0=='warrior' and n not in OLD: continue
         sl=int(n in SLOWL);i,j=round(quiet(ch[0][1])*200),min(len(LOUD),round(quiet(ch[-1][2])*200));runs=[]
         for f in np.flatnonzero(LOUD[i:j])+i:
